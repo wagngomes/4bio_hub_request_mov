@@ -81,16 +81,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Projeto em configuração" },
-      { name: "description", content: "Projeto em configuração." },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Projeto em configuração" },
-      { property: "og:description", content: "Projeto em configuração." },
+      { title: "Transferências entre CDs · 4BIO" },
+      {
+        name: "description",
+        content: "Solicitações de transferência de estoque entre os CDs da 4BIO.",
+      },
+      { name: "author", content: "4BIO" },
+      { property: "og:title", content: "Transferências entre CDs · 4BIO" },
+      {
+        property: "og:description",
+        content: "Solicitações de transferência de estoque entre os CDs da 4BIO.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap",
+      },
       {
         rel: "stylesheet",
         href: appCss,

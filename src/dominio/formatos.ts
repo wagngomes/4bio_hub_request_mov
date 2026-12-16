@@ -1,0 +1,76 @@
+import {
+  DIAS_PARA_ALERTA_AMBAR,
+  DIAS_PARA_ALERTA_VERMELHO,
+  FUSO_HORARIO_DO_SISTEMA,
+} from "./constantes";
+
+const LOCALIDADE = "pt-BR";
+export const TEXTO_PARA_VALOR_AUSENTE = "—";
+
+const formatadorDeMoeda = new Intl.NumberFormat(LOCALIDADE, { style: "currency", currency: "BRL" });
+const formatadorDeDataHora = new Intl.DateTimeFormat(LOCALIDADE, {
+  timeZone: FUSO_HORARIO_DO_SISTEMA,
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+function estaAusente(valor: number | null | undefined): valor is null | undefined {
+  return valor === null || valor === undefined || Number.isNaN(valor);
+}
+
+/** 1447 → "1.447"; com casas: 1447.5 → "1.447,50". */
+export function formatarNumero(valor: number | null | undefined, casasDecimais = 0): string {
+  if (estaAusente(valor)) return TEXTO_PARA_VALOR_AUSENTE;
+  return valor.toLocaleString(LOCALIDADE, {
+    minimumFractionDigits: casasDecimais,
+    maximumFractionDigits: casasDecimais,
+  });
+}
+
+/** 1447 → "R$ 1.447,00". */
+export function formatarMoeda(valor: number | null | undefined): string {
+  if (estaAusente(valor)) return TEXTO_PARA_VALOR_AUSENTE;
+  return formatadorDeMoeda.format(valor);
+}
+
+/** Data do banco ("AAAA-MM-DD", sem fuso) → "DD/MM/AAAA". */
+export function formatarData(data: string | null | undefined): string {
+  if (!data) return TEXTO_PARA_VALOR_AUSENTE;
+  const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(data);
+  if (!partes) return TEXTO_PARA_VALOR_AUSENTE;
+  const [, ano, mes, dia] = partes;
+  return `${dia}/${mes}/${ano}`;
+}
+
+/** Instante (timestamptz) → "DD/MM/AAAA HH:mm" no horário de Brasília. */
+export function formatarDataHora(instante: string | Date | null | undefined): string {
+  if (!instante) return TEXTO_PARA_VALOR_AUSENTE;
+  const data = typeof instante === "string" ? new Date(instante) : instante;
+  if (Number.isNaN(data.getTime())) return TEXTO_PARA_VALOR_AUSENTE;
+  return formatadorDeDataHora.format(data).replace(",", "");
+}
+
+export type NivelDeAlertaDosDias = "normal" | "ambar" | "vermelho";
+
+/** Chip de dias em aberto: âmbar a partir de 3 dias, vermelho a partir de 7. */
+export function calcularNivelDeAlertaDosDias(dias: number): NivelDeAlertaDosDias {
+  if (dias >= DIAS_PARA_ALERTA_VERMELHO) return "vermelho";
+  if (dias >= DIAS_PARA_ALERTA_AMBAR) return "ambar";
+  return "normal";
+}
+
+/** "1 dia" / "5 dias". */
+export function formatarDias(dias: number): string {
+  return `${formatarNumero(dias)} ${dias === 1 ? "dia" : "dias"}`;
+}
+
+const PERCENTUAL_COMPLETO = 100;
+
+/** 3 de 4 linhas → 75. Sem linhas → 0. */
+export function calcularPercentualFinalizado(finalizadas: number, total: number): number {
+  if (total <= 0) return 0;
+  return Math.min(PERCENTUAL_COMPLETO, Math.round((finalizadas / total) * PERCENTUAL_COMPLETO));
+}

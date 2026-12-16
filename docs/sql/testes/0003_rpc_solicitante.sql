@@ -186,10 +186,13 @@ select pg_temp.garantir(
   'linha repetida em relação às já gravadas'
 );
 
+-- Gravar e conferir em comandos separados: dentro do mesmo SELECT, a
+-- subconsulta ainda enxerga o banco de antes da chamada da RPC.
+select pg_temp.guardar('edicao', public.salvar_itens(pg_temp.id('sol_a'), jsonb_build_array(
+  pg_temp.item(999001, '1', '62', '7') || jsonb_build_object('id', pg_temp.id('linha_1'))
+))::text);
 select pg_temp.garantir(
-  (public.salvar_itens(pg_temp.id('sol_a'), jsonb_build_array(
-    pg_temp.item(999001, '1', '62', '7') || jsonb_build_object('id', pg_temp.id('linha_1'))
-  )) ->> 'ok')::boolean
+  (current_setting('teste.edicao')::jsonb ->> 'ok')::boolean
   and (select quantidade_solicitada = 7 from public.solicitacao_item where id = pg_temp.id('linha_1')),
   'linha existente é editada pelo id'
 );

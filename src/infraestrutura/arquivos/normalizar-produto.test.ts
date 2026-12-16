@@ -86,9 +86,7 @@ describe("normalizarCsvDeProdutos", () => {
       "R$ 1.447,00",
       "R$ xyz",
     );
-    const { linhas } = normalizarCsvDeProdutos(
-      montarCsv(LINHA_INATIVA_SEM_CMV, linhaComErro),
-    );
+    const { linhas } = normalizarCsvDeProdutos(montarCsv(LINHA_INATIVA_SEM_CMV, linhaComErro));
 
     expect(linhas[0]?.erros).toEqual([]);
     expect(linhas[1]?.numeroDaLinha).toBe(3);

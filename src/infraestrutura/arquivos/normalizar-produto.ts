@@ -34,7 +34,11 @@ export const DEFINICOES_DAS_COLUNAS_DE_PRODUTO: readonly DefinicaoDaColuna[] = [
   { coluna: "ean", campo: "ean", converter: converterTextoOpcional },
   { coluna: "codigo_tuss", campo: "codigoTuss", converter: converterTextoOpcional },
   { coluna: "ncm", campo: "ncm", converter: converterTextoOpcional },
-  { coluna: "tipo_registro_anvisa", campo: "tipoRegistroAnvisa", converter: converterTextoOpcional },
+  {
+    coluna: "tipo_registro_anvisa",
+    campo: "tipoRegistroAnvisa",
+    converter: converterTextoOpcional,
+  },
   {
     coluna: "descricao_tipo_registro_anvisa",
     campo: "descricaoTipoRegistroAnvisa",
@@ -158,7 +162,9 @@ export function normalizarCsvDeProdutos(texto: string): ResultadoDoCsvDeProdutos
 
   const primeiraLinhaDeDados = 2;
   const linhas = linhasDeDados.map((valores, indice) => {
-    const registro = Object.fromEntries(colunas.map((coluna, posicao) => [coluna, valores[posicao]]));
+    const registro = Object.fromEntries(
+      colunas.map((coluna, posicao) => [coluna, valores[posicao]]),
+    );
     return normalizarLinhaDeProduto(registro, indice + primeiraLinhaDeDados);
   });
   return { colunasAusentes: [], linhas };
