@@ -30,3 +30,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Arquivos de dados (nunca versionar planilhas reais)
+*.csv
+*.xlsx
+!docs/**/modelo-*.csv
+
+# Supabase CLI
+supabase/.temp/
+
+# Variáveis locais (o .env é gerenciado pelo Lovable e fica versionado)
+.env.local
+.env.*.local

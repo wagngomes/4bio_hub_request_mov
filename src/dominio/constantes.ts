@@ -1,0 +1,21 @@
+/**
+ * Constantes do sistema. Nenhum número mágico fora deste arquivo.
+ * As que também valem no banco são espelhadas em `constantes_do_sistema()`.
+ */
+
+export const LIMITE_DE_LINHAS_POR_SOLICITACAO = 30;
+export const TAMANHO_DO_LOTE_DE_IMPORTACAO = 500;
+export const ITENS_POR_PAGINA = 25;
+
+export const DIAS_PARA_ALERTA_AMBAR = 3;
+export const DIAS_PARA_ALERTA_VERMELHO = 7;
+
+export const TAMANHO_MAXIMO_DO_ARQUIVO_EM_BYTES = 10 * 1024 * 1024;
+export const LINHAS_PARA_USAR_WEB_WORKER = 1000;
+export const SEPARADOR_DO_CSV = ";";
+
+export const DOMINIO_DE_EMAIL_PADRAO = "4bio.com.br";
+export const FUSO_HORARIO_DO_SISTEMA = "America/Sao_Paulo";
+export const MAXIMO_DE_TENTATIVAS_DE_EMAIL = 3;
+
+export const BUCKET_DE_ARQUIVOS_DE_IMPORTACAO = "arquivos-importacao";
