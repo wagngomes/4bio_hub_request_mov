@@ -19,8 +19,10 @@ O template do Lovable é **TanStack Start**, não Vite + React Router:
   A rede corporativa faz inspeção de SSL: rode o bun com
   `NODE_USE_SYSTEM_CA=1` (ex.: `NODE_USE_SYSTEM_CA=1 bun add pacote`).
   Nunca desligar a verificação de SSL.
-- Back: Lovable Cloud (Supabase gerenciado). **Sem Drizzle e sem Prisma**: a
-  pasta `drizzle/` é do template, fica intocada e vazia.
+- Back: Lovable Cloud (Supabase gerenciado). **Sem ORM** (nem Drizzle nem
+  Prisma no código). A pasta `drizzle/` e o `drizzle.config.ts` são do Lovable:
+  é lá que ele grava as migrations aplicadas (`drizzle/migrations/NNNN_*.sql`
+  + `meta/`). **Nunca editar.**
 - Testes: `bun run test` (vitest).
 
 ## Fluxo de banco: SQL pelo Lovable (decisão da T0)
@@ -30,10 +32,12 @@ criar ou editar `supabase/migrations/`. Por isso:
 
 1. O Claude Code escreve o SQL de cada migration em **`docs/sql/NNNN_assunto.sql`**
    (rascunho versionado, com cabeçalho explicando o objetivo).
-2. O usuário cola no Lovable um prompt pedindo para criar uma migration com
-   **exatamente** aquele conteúdo (modelo em `docs/sql/README.md`).
-3. O Lovable cria a migration em `supabase/migrations/`, aplica no Cloud e
-   regenera `src/integrations/supabase/types.ts`. Depois, `git pull`.
+2. Push do rascunho. O usuário envia ao Lovable o prompt que aponta o
+   **caminho** do arquivo (modelo em `docs/sql/README.md`), sem colar o SQL.
+3. O Lovable grava a migration em `drizzle/migrations/` (a numeração dele
+   começa em 0000: `0001_base.sql` virou `0000_base.sql`), aplica no Cloud e
+   regenera `src/integrations/supabase/types.ts`. Depois, `git pull` e
+   conferir que a migration é idêntica ao rascunho.
 4. Testes SQL: scripts em `docs/sql/testes/`, sempre dentro de
    `begin; ... rollback;`, rodados no SQL editor do Cloud. O SQL editor é
    **só para consultas e testes com rollback**: nada que precise persistir.
@@ -96,7 +100,17 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     Os 12 CDs entram na `0001`. Falta no PRD a RPC `salvar_cd` (entra na T3).
 13. Booleanos no banco seguem a regra de prefixo: `esta_ativo` (e não `ativo`).
     `historico.registro_id` é `text`, porque as chaves variam (uuid, inteiro, código).
-14. E-mails e jobs: avaliar na T9/T10 as server functions e o cron do template
+14. **Status da solicitação nunca é gravado direto.** Um trigger o calcula a
+    partir de `enviada_em`, `inativada_em` e das linhas (com o status das
+    execuções). As RPCs gravam só os fatos: enviar = `enviada_em` + `numero`
+    (`gerar_proximo_numero('SOL')`); inativar = `inativada_em` + motivo.
+15. A coerência entre status da linha e resultado (quantidade, motivo,
+    execução, lote) é uma constraint da tabela (`resultado_coerente_com_o_status`).
+    A linha guarda o produto em `produto_codigo`.
+16. O front lê as views `solicitacao_resumo` (progresso, valor total, dias em
+    aberto) e `solicitacao_item_detalhado` (produto, valor, `pode_ser_editada`,
+    `esta_em_conferencia`), que respeitam o RLS de quem consulta.
+17. E-mails e jobs: avaliar na T9/T10 as server functions e o cron do template
     (`src/server.ts`, `src/integrations/supabase/cron-auth.ts`) como
     alternativa às Edge Functions e aos Jobs do Cloud.
 

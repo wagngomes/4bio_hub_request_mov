@@ -5,9 +5,10 @@ mão. Então cada migration é escrita aqui e enviada ao Lovable.
 
 ## Como aplicar uma migration
 
-1. Abra o arquivo `NNNN_assunto.sql` desejado e copie o conteúdo.
-2. No Lovable, envie o prompt abaixo, colando o SQL no lugar indicado.
-3. Depois que o Lovable aplicar, rode `git pull` localmente.
+1. Confira que o arquivo `NNNN_assunto.sql` já está no GitHub (push feito).
+2. No Lovable, envie o prompt abaixo, trocando o nome do arquivo.
+3. Depois que o Lovable aplicar, rode `git pull` localmente. Ele grava a
+   migration em `drizzle/migrations/`, com a numeração dele.
 4. Rode os testes de `testes/NNNN_*.sql` no SQL editor do Cloud
    (Database → Manage → SQL editor). Eles terminam em `rollback`, então não
    deixam dados.
@@ -15,10 +16,10 @@ mão. Então cada migration é escrita aqui e enviada ao Lovable.
 ### Prompt padrão
 
 ```
-Crie uma nova migration no Lovable Cloud com EXATAMENTE o SQL abaixo, sem alterar, resumir ou reescrever nada, e aplique. Depois regenere os tipos do Supabase. Não altere nenhum outro arquivo, não crie telas e não gere código novo. Ao final, liste o que foi aplicado e qualquer erro.
-
-<cole aqui o conteúdo do arquivo .sql>
+Sincronize com o GitHub e crie uma nova migration no Lovable Cloud com EXATAMENTE o conteúdo do arquivo docs/sql/NNNN_assunto.sql, sem alterar, resumir ou reescrever nada, e aplique. Depois regenere os tipos do Supabase. Não altere nenhum outro arquivo, não crie telas e não gere código novo. Ao final, liste o que foi aplicado e qualquer erro.
 ```
+
+Já aplicados: `0001_base.sql` (→ `drizzle/migrations/0000_base.sql`).
 
 ## Regras
 
