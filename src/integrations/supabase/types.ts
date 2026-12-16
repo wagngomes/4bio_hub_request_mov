@@ -95,6 +95,96 @@ export type Database = {
         }
         Relationships: []
       }
+      execucao: {
+        Row: {
+          arquivo_caminho: string | null
+          arquivo_nome: string | null
+          created_at: string
+          criado_por: string
+          estornada_em: string | null
+          estornada_por: string | null
+          fechada_em: string | null
+          fechada_por: string | null
+          id: string
+          lote_id: string | null
+          motivo_estorno: string | null
+          numero: string
+          origem: Database["public"]["Enums"]["origem_execucao"]
+          quantidade_de_linhas: number
+          resumo: NonNullable<Json>
+          status: Database["public"]["Enums"]["status_execucao"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          arquivo_caminho?: string | null
+          arquivo_nome?: string | null
+          created_at?: string
+          criado_por: string
+          estornada_em?: string | null
+          estornada_por?: string | null
+          fechada_em?: string | null
+          fechada_por?: string | null
+          id?: string
+          lote_id?: string | null
+          motivo_estorno?: string | null
+          numero: string
+          origem: Database["public"]["Enums"]["origem_execucao"]
+          quantidade_de_linhas?: number
+          resumo?: NonNullable<Json>
+          status?: Database["public"]["Enums"]["status_execucao"]
+          updated_at?: string
+        }
+        Update: {
+          arquivo_caminho?: string | null
+          arquivo_nome?: string | null
+          created_at?: string
+          criado_por?: string
+          estornada_em?: string | null
+          estornada_por?: string | null
+          fechada_em?: string | null
+          fechada_por?: string | null
+          id?: string
+          lote_id?: string | null
+          motivo_estorno?: string | null
+          numero?: string
+          origem?: Database["public"]["Enums"]["origem_execucao"]
+          quantidade_de_linhas?: number
+          resumo?: NonNullable<Json>
+          status?: Database["public"]["Enums"]["status_execucao"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "execucao_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "execucao_estornada_por_fkey"
+            columns: ["estornada_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "execucao_fechada_por_fkey"
+            columns: ["fechada_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "execucao_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lote"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fila_email: {
         Row: {
           created_at: string
@@ -163,6 +253,109 @@ export type Database = {
           registro_id?: string
           tabela?: string
           usuario_id?: string | null
+        }
+        Relationships: []
+      }
+      lote: {
+        Row: {
+          cancelado_em: string | null
+          cancelado_por: string | null
+          created_at: string
+          criado_por: string
+          destino_cd: string
+          fechado_em: string | null
+          filtros: NonNullable<Json>
+          id: string
+          numero: string
+          origem_cd: string
+          quantidade_de_linhas: number
+          status: Database["public"]["Enums"]["status_lote"]
+          teto_valor: number
+          updated_at: string
+          valor_total: number
+        }
+        ComputedFields: never
+        Insert: {
+          cancelado_em?: string | null
+          cancelado_por?: string | null
+          created_at?: string
+          criado_por: string
+          destino_cd: string
+          fechado_em?: string | null
+          filtros?: NonNullable<Json>
+          id?: string
+          numero: string
+          origem_cd: string
+          quantidade_de_linhas?: number
+          status?: Database["public"]["Enums"]["status_lote"]
+          teto_valor: number
+          updated_at?: string
+          valor_total?: number
+        }
+        Update: {
+          cancelado_em?: string | null
+          cancelado_por?: string | null
+          created_at?: string
+          criado_por?: string
+          destino_cd?: string
+          fechado_em?: string | null
+          filtros?: NonNullable<Json>
+          id?: string
+          numero?: string
+          origem_cd?: string
+          quantidade_de_linhas?: number
+          status?: Database["public"]["Enums"]["status_lote"]
+          teto_valor?: number
+          updated_at?: string
+          valor_total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lote_cancelado_por_fkey"
+            columns: ["cancelado_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lote_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lote_destino_cd_fkey"
+            columns: ["destino_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "lote_origem_cd_fkey"
+            columns: ["origem_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+        ]
+      }
+      numeracao: {
+        Row: {
+          ano: number
+          prefixo: string
+          ultimo_numero: number
+        }
+        ComputedFields: never
+        Insert: {
+          ano: number
+          prefixo: string
+          ultimo_numero: number
+        }
+        Update: {
+          ano?: number
+          prefixo?: string
+          ultimo_numero?: number
         }
         Relationships: []
       }
@@ -263,6 +456,188 @@ export type Database = {
         }
         Relationships: []
       }
+      solicitacao: {
+        Row: {
+          concluida_em: string | null
+          created_at: string
+          criado_por: string
+          enviada_em: string | null
+          id: string
+          inativada_em: string | null
+          inativada_por: string | null
+          motivo_inativacao: string | null
+          numero: string | null
+          observacao: string | null
+          status: Database["public"]["Enums"]["status_solicitacao"]
+          titulo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          concluida_em?: string | null
+          created_at?: string
+          criado_por: string
+          enviada_em?: string | null
+          id?: string
+          inativada_em?: string | null
+          inativada_por?: string | null
+          motivo_inativacao?: string | null
+          numero?: string | null
+          observacao?: string | null
+          status?: Database["public"]["Enums"]["status_solicitacao"]
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          concluida_em?: string | null
+          created_at?: string
+          criado_por?: string
+          enviada_em?: string | null
+          id?: string
+          inativada_em?: string | null
+          inativada_por?: string | null
+          motivo_inativacao?: string | null
+          numero?: string | null
+          observacao?: string | null
+          status?: Database["public"]["Enums"]["status_solicitacao"]
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solicitacao_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_inativada_por_fkey"
+            columns: ["inativada_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      solicitacao_item: {
+        Row: {
+          cmv_unitario: number | null
+          created_at: string
+          destino_cd: string
+          execucao_id: string | null
+          executado_em: string | null
+          executado_por: string | null
+          id: string
+          linha: number
+          lote_id: string | null
+          motivo: string | null
+          origem_cd: string
+          produto_codigo: number
+          quantidade_executada: number | null
+          quantidade_solicitada: number
+          solicitacao_id: string
+          status: Database["public"]["Enums"]["status_item"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cmv_unitario?: number | null
+          created_at?: string
+          destino_cd: string
+          execucao_id?: string | null
+          executado_em?: string | null
+          executado_por?: string | null
+          id?: string
+          linha: number
+          lote_id?: string | null
+          motivo?: string | null
+          origem_cd: string
+          produto_codigo: number
+          quantidade_executada?: number | null
+          quantidade_solicitada: number
+          solicitacao_id: string
+          status?: Database["public"]["Enums"]["status_item"]
+          updated_at?: string
+        }
+        Update: {
+          cmv_unitario?: number | null
+          created_at?: string
+          destino_cd?: string
+          execucao_id?: string | null
+          executado_em?: string | null
+          executado_por?: string | null
+          id?: string
+          linha?: number
+          lote_id?: string | null
+          motivo?: string | null
+          origem_cd?: string
+          produto_codigo?: number
+          quantidade_executada?: number | null
+          quantidade_solicitada?: number
+          solicitacao_id?: string
+          status?: Database["public"]["Enums"]["status_item"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solicitacao_item_destino_cd_fkey"
+            columns: ["destino_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_execucao_id_fkey"
+            columns: ["execucao_id"]
+            isOneToOne: false
+            referencedRelation: "execucao"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_executado_por_fkey"
+            columns: ["executado_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lote"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_origem_cd_fkey"
+            columns: ["origem_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_produto_codigo_fkey"
+            columns: ["produto_codigo"]
+            isOneToOne: false
+            referencedRelation: "produto"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao_resumo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       usuario: {
         Row: {
           created_at: string
@@ -296,7 +671,136 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      solicitacao_item_detalhado: {
+        Row: {
+          cmv_unitario: number | null
+          created_at: string | null
+          destino_cd: string | null
+          esta_em_conferencia: boolean | null
+          execucao_id: string | null
+          execucao_numero: string | null
+          executado_em: string | null
+          executado_por: string | null
+          id: string | null
+          linha: number | null
+          lote_id: string | null
+          lote_numero: string | null
+          motivo: string | null
+          origem_cd: string | null
+          pode_ser_editada: boolean | null
+          produto_codigo: number | null
+          produto_comprador: string | null
+          produto_descricao: string | null
+          produto_laboratorio: string | null
+          produto_situacao: string | null
+          produto_tipo_de_conservacao: string | null
+          produto_tributacao: string | null
+          quantidade_executada: number | null
+          quantidade_solicitada: number | null
+          solicitacao_id: string | null
+          status: Database["public"]["Enums"]["status_item"] | null
+          updated_at: string | null
+          valor: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "solicitacao_item_destino_cd_fkey"
+            columns: ["destino_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_execucao_id_fkey"
+            columns: ["execucao_id"]
+            isOneToOne: false
+            referencedRelation: "execucao"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_executado_por_fkey"
+            columns: ["executado_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lote"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_origem_cd_fkey"
+            columns: ["origem_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_produto_codigo_fkey"
+            columns: ["produto_codigo"]
+            isOneToOne: false
+            referencedRelation: "produto"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao_resumo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      solicitacao_resumo: {
+        Row: {
+          concluida_em: string | null
+          created_at: string | null
+          criado_por: string | null
+          criado_por_nome: string | null
+          dias_em_aberto: number | null
+          enviada_em: string | null
+          id: string | null
+          inativada_em: string | null
+          inativada_por: string | null
+          motivo_inativacao: string | null
+          numero: string | null
+          observacao: string | null
+          quantidade_de_linhas: number | null
+          quantidade_de_linhas_finalizadas: number | null
+          status: Database["public"]["Enums"]["status_solicitacao"] | null
+          titulo: string | null
+          updated_at: string | null
+          valor_total: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "solicitacao_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_inativada_por_fkey"
+            columns: ["inativada_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       calcular_dominio_e_permitido: {
@@ -311,11 +815,34 @@ export type Database = {
         Returns: boolean
       }
       calcular_e_admin_inicial: { Args: { email: string }; Returns: boolean }
+      calcular_linha_pode_ser_editada: {
+        Args: {
+          lote_id: string
+          status: Database["public"]["Enums"]["status_item"]
+        }
+        Returns: boolean
+      }
       calcular_nome_do_novo_usuario: {
         Args: { email: string; metadados: Json }
         Returns: string
       }
+      calcular_solicitacao_aceita_alteracao_de_linhas: {
+        Args: { status: Database["public"]["Enums"]["status_solicitacao"] }
+        Returns: boolean
+      }
+      calcular_status_e_final: {
+        Args: { status: Database["public"]["Enums"]["status_item"] }
+        Returns: boolean
+      }
+      calcular_status_pelas_linhas: {
+        Args: { id_da_solicitacao: string }
+        Returns: Database["public"]["Enums"]["status_solicitacao"]
+      }
       constantes_do_sistema: { Args: Record<PropertyKey, never>; Returns: Json }
+      gerar_proximo_numero: {
+        Args: { prefixo_do_numero: string }
+        Returns: string
+      }
       lancar_erro_de_negocio: {
         Args: { codigo: string; mensagem: string }
         Returns: undefined
@@ -324,9 +851,17 @@ export type Database = {
         Args: { nome_da_constante: string }
         Returns: number
       }
+      obter_constante_texto: {
+        Args: { nome_da_constante: string }
+        Returns: string
+      }
       perfil_atual: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["perfil_usuario"]
+      }
+      recalcular_status_da_solicitacao: {
+        Args: { id_da_solicitacao: string }
+        Returns: undefined
       }
     }
     Enums: {
