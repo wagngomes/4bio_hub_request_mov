@@ -1,14 +1,20 @@
-# Welcome to your Lovable project
+# 4BIO_HUB_REQUEST_MOV
+
+Crie apenas o esqueleto mínimo de um projeto React + Vite + TypeScript + Tailwind + shadcn/ui, com uma única página mostrando o texto "Projeto em configuração" centralizado.
+
+Ative o Lovable Cloud como backend deste projeto, mas não crie tabelas, autenticação, storage, edge functions nem dados.
+
+Não crie outras páginas, rotas, componentes, layout, dados mock nem bibliotecas além das padrão do template. Mantenha a menor alteração possível.
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/f210c016-4846-437e-88ea-607dc655f84f).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +26,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
