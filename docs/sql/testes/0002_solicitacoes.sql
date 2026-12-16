@@ -458,6 +458,8 @@ select pg_temp.agir_como(null);
 
 -- ---------------------------------------------------------------- fim
 
-do $$ begin raise notice 'TODOS OS TESTES DA 0002 PASSARAM'; end $$;
+-- O SQL editor só mostra o resultado do último SELECT: esta linha só aparece
+-- se nenhum teste falhou (uma falha interrompe o script com erro).
+select 'TODOS OS TESTES DA 0002 PASSARAM' as resultado;
 
 rollback;

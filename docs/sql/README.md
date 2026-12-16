@@ -19,7 +19,10 @@ mão. Então cada migration é escrita aqui e enviada ao Lovable.
 Sincronize com o GitHub e crie uma nova migration no Lovable Cloud com EXATAMENTE o conteúdo do arquivo docs/sql/NNNN_assunto.sql, sem alterar, resumir ou reescrever nada, e aplique. Depois regenere os tipos do Supabase. Não altere nenhum outro arquivo, não crie telas e não gere código novo. Ao final, liste o que foi aplicado e qualquer erro.
 ```
 
-Já aplicados: `0001_base.sql` (→ `drizzle/migrations/0000_base.sql`).
+Já aplicados e testados no Cloud:
+
+- `0001_base.sql` (→ `drizzle/migrations/0000_base.sql`)
+- `0002_solicitacoes.sql` (→ `drizzle/migrations/0001_solicitacoes.sql`)
 
 ## Regras
 
