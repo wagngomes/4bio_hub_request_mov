@@ -15,6 +15,13 @@
       "when": 1797449515527,
       "tag": "0001_solicitacoes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797450362765,
+      "tag": "0002_rpc_solicitante",
+      "breakpoints": true
     }
   ]
 }

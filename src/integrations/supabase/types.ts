@@ -471,8 +471,12 @@ export type Database = {
           status: Database["public"]["Enums"]["status_solicitacao"]
           titulo: string
           updated_at: string
+          validar_solicitacao_aceita_alteracao: undefined | null
+          validar_solicitacao_pode_ser_enviada: undefined | null
         }
-        ComputedFields: never
+        ComputedFields:
+          | "validar_solicitacao_aceita_alteracao"
+          | "validar_solicitacao_pode_ser_enviada"
         Insert: {
           concluida_em?: string | null
           created_at?: string
@@ -803,6 +807,26 @@ export type Database = {
       }
     }
     Functions: {
+      atualizar_solicitacao: {
+        Args: { id_da_solicitacao: string; observacao?: string; titulo: string }
+        Returns: undefined
+      }
+      calcular_codigo_do_cd: {
+        Args: { codigo_ou_sigla: string }
+        Returns: string
+      }
+      calcular_colunas_alteradas: {
+        Args: { antes: Json; depois: Json }
+        Returns: string[]
+      }
+      calcular_dados_do_email_da_solicitacao: {
+        Args: { id_da_solicitacao: string }
+        Returns: Json
+      }
+      calcular_destinatarios_configurados: {
+        Args: { evento: string }
+        Returns: string[]
+      }
       calcular_dominio_e_permitido: {
         Args: { email: string }
         Returns: boolean
@@ -815,6 +839,16 @@ export type Database = {
         Returns: boolean
       }
       calcular_e_admin_inicial: { Args: { email: string }; Returns: boolean }
+      calcular_email_e_valido: { Args: { email: string }; Returns: boolean }
+      calcular_erro_do_item: {
+        Args: { id_da_solicitacao: string; item: Json }
+        Returns: Json
+      }
+      calcular_erro_do_produto: { Args: { item: Json }; Returns: Json }
+      calcular_erros_dos_itens: {
+        Args: { id_da_solicitacao: string; itens: Json }
+        Returns: Json
+      }
       calcular_linha_pode_ser_editada: {
         Args: {
           lote_id: string
@@ -822,9 +856,18 @@ export type Database = {
         }
         Returns: boolean
       }
+      calcular_lista_de_emails: {
+        Args: { emails: string[] }
+        Returns: string[]
+      }
       calcular_nome_do_novo_usuario: {
         Args: { email: string; metadados: Json }
         Returns: string
+      }
+      calcular_previa_dos_produtos: { Args: { itens: Json }; Returns: Json }
+      calcular_proxima_linha_livre: {
+        Args: { id_da_solicitacao: string }
+        Returns: number
       }
       calcular_solicitacao_aceita_alteracao_de_linhas: {
         Args: { status: Database["public"]["Enums"]["status_solicitacao"] }
@@ -839,14 +882,108 @@ export type Database = {
         Returns: Database["public"]["Enums"]["status_solicitacao"]
       }
       constantes_do_sistema: { Args: Record<PropertyKey, never>; Returns: Json }
+      criar_solicitacao: {
+        Args: { observacao?: string; titulo: string }
+        Returns: string
+      }
+      definir_ativo: {
+        Args: { id_do_usuario: string; novo_esta_ativo: boolean }
+        Returns: undefined
+      }
+      definir_perfil: {
+        Args: {
+          id_do_usuario: string
+          novo_perfil: Database["public"]["Enums"]["perfil_usuario"]
+        }
+        Returns: undefined
+      }
+      enfileirar_email: {
+        Args: { destinatarios: string[]; evento: string; payload: Json }
+        Returns: string
+      }
+      enfileirar_email_de_promocao_a_admin: {
+        Args: { id_do_usuario: string }
+        Returns: string
+      }
+      enfileirar_email_de_solicitacao_enviada: {
+        Args: { id_da_solicitacao: string }
+        Returns: string
+      }
+      enviar_solicitacao: { Args: { id_da_solicitacao: string }; Returns: Json }
+      exigir_acesso_a_solicitacao: {
+        Args: { id_da_solicitacao: string }
+        Returns: {
+          concluida_em: string | null
+          created_at: string
+          criado_por: string
+          enviada_em: string | null
+          id: string
+          inativada_em: string | null
+          inativada_por: string | null
+          motivo_inativacao: string | null
+          numero: string | null
+          observacao: string | null
+          status: Database["public"]["Enums"]["status_solicitacao"]
+          titulo: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "solicitacao"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      exigir_perfil: {
+        Args: {
+          perfis_permitidos: Database["public"]["Enums"]["perfil_usuario"][]
+        }
+        Returns: Database["public"]["Enums"]["perfil_usuario"]
+      }
+      exigir_usuario_existente: {
+        Args: { id_do_usuario: string }
+        Returns: {
+          created_at: string
+          email: string
+          esta_ativo: boolean
+          id: string
+          nome: string
+          perfil: Database["public"]["Enums"]["perfil_usuario"] | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "usuario"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       gerar_proximo_numero: {
         Args: { prefixo_do_numero: string }
         Returns: string
+      }
+      gravar_itens_da_solicitacao: {
+        Args: { id_da_solicitacao: string; itens: Json }
+        Returns: Json
+      }
+      gravar_produtos: { Args: { itens: Json }; Returns: Json }
+      inativar_solicitacao: {
+        Args: { id_da_solicitacao: string; motivo: string }
+        Returns: Json
       }
       lancar_erro_de_negocio: {
         Args: { codigo: string; mensagem: string }
         Returns: undefined
       }
+      marcar_solicitacao_como_enviada: {
+        Args: { id_da_solicitacao: string }
+        Returns: string
+      }
+      marcar_solicitacao_como_inativa: {
+        Args: { id_da_solicitacao: string; motivo: string }
+        Returns: undefined
+      }
+      montar_erro: { Args: { codigo: string; mensagem: string }; Returns: Json }
       obter_constante_inteira: {
         Args: { nome_da_constante: string }
         Returns: number
@@ -861,6 +998,77 @@ export type Database = {
       }
       recalcular_status_da_solicitacao: {
         Args: { id_da_solicitacao: string }
+        Returns: undefined
+      }
+      remover_item: { Args: { id_do_item: string }; Returns: undefined }
+      salvar_cd: {
+        Args: {
+          codigo: string
+          e_novo: boolean
+          esta_ativo: boolean
+          nome: string
+          sigla: string
+          uf: string
+        }
+        Returns: string
+      }
+      salvar_config_app: {
+        Args: { dominios_permitidos: string[]; emails_admin_iniciais: string[] }
+        Returns: undefined
+      }
+      salvar_config_notificacao: {
+        Args: { emails: string[]; esta_ativo: boolean; evento: string }
+        Returns: undefined
+      }
+      salvar_itens: {
+        Args: { id_da_solicitacao: string; itens: Json }
+        Returns: Json
+      }
+      salvar_produto: {
+        Args: { e_novo: boolean; produto: Json }
+        Returns: number
+      }
+      simular_importacao_produtos: { Args: { itens: Json }; Returns: Json }
+      upsert_produtos: { Args: { itens: Json }; Returns: Json }
+      validar_lista_de_emails: {
+        Args: { emails: string[] }
+        Returns: undefined
+      }
+      validar_previa_sem_erros: { Args: { previa: Json }; Returns: undefined }
+      validar_solicitacao_aceita_alteracao: {
+        Args: {
+          registro: Omit<
+            Database["public"]["Tables"]["solicitacao"]["Row"],
+            Database["public"]["Tables"]["solicitacao"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
+      }
+      validar_solicitacao_pode_ser_enviada: {
+        Args: {
+          registro: Omit<
+            Database["public"]["Tables"]["solicitacao"]["Row"],
+            Database["public"]["Tables"]["solicitacao"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
+      }
+      validar_solicitacao_pode_ser_inativada: {
+        Args: {
+          motivo: string
+          registro: Omit<
+            Database["public"]["Tables"]["solicitacao"]["Row"],
+            Database["public"]["Tables"]["solicitacao"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
+      }
+      validar_tamanho_do_lote_de_importacao: {
+        Args: { itens: Json }
+        Returns: undefined
+      }
+      validar_texto_obrigatorio: {
+        Args: { codigo: string; mensagem: string; valor: string }
         Returns: undefined
       }
     }
