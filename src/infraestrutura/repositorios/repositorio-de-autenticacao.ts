@@ -1,4 +1,3 @@
-import type { PostgrestError } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -77,18 +76,11 @@ export function observarMudancasDaSessao(aoMudar: (evento: EventoDaSessao) => vo
   return () => data.subscription.unsubscribe();
 }
 
-// listar_dominios_permitidos entra em types.ts quando o Lovable aplicar a
-// docs/sql/0004 e regenerar os tipos; até lá a chamada não é tipada.
-interface ClienteComRpcSemTipo {
-  rpc(nome: string): PromiseLike<{ data: unknown; error: PostgrestError | null }>;
-}
-
 const esquemaDosDominios = z.array(z.string());
 
 /** Domínios aceitos no cadastro (config_app), lidos sem sessão. */
 export async function listarDominiosPermitidos(): Promise<string[]> {
-  const cliente = supabase as unknown as ClienteComRpcSemTipo;
-  const { data, error } = await cliente.rpc("listar_dominios_permitidos");
+  const { data, error } = await supabase.rpc("listar_dominios_permitidos");
   if (error) throw traduzirErroDoBanco(error);
   return esquemaDosDominios.parse(data ?? []);
 }

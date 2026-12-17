@@ -24,6 +24,7 @@ Já aplicados e testados no Cloud:
 - `0001_base.sql` (→ `drizzle/migrations/0000_base.sql`)
 - `0002_solicitacoes.sql` (→ `drizzle/migrations/0001_solicitacoes.sql`)
 - `0003_rpc_solicitante.sql` (→ `drizzle/migrations/0002_rpc_solicitante.sql`)
+- `0004_dominios_permitidos.sql` (→ `drizzle/migrations/0003_dominios_permitidos.sql`)
 
 ## Domínios de e-mail aceitos
 
