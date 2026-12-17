@@ -43,6 +43,9 @@ criar ou editar `supabase/migrations/`. Por isso:
    **só para consultas e testes com rollback**: nada que precise persistir.
 5. Nunca editar uma migration já aplicada: correção = SQL novo.
 6. Agrupar o máximo de SQL por prompt, para economizar créditos.
+7. **Buckets do Storage não entram em migration** (o Cloud recusa `insert into
+   storage.buckets`). O bucket é criado na tela de Storage do Cloud; a
+   migration traz só as policies de `storage.objects`.
 
 Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
 `.env` (gerenciado pelo Lovable; só chave publishable). Variáveis locais vão em

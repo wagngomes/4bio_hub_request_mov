@@ -11,18 +11,15 @@
 -- Regras:
 --   - Só upload e leitura. Ninguém sobrescreve nem apaga pelo front: o arquivo
 --     é a prova da carga.
---   - Limite de 10 MB (espelha TAMANHO_MAXIMO_DO_ARQUIVO_EM_BYTES do front).
---   - Tipos aceitos: CSV e XLSX (o front sempre informa o tipo no upload).
+--
+-- O BUCKET NÃO É CRIADO AQUI: o Lovable Cloud não aceita insert em
+-- storage.buckets numa migration. Ele é criado antes, pela tela de Storage do
+-- Cloud (ou pela ferramenta de Storage do Lovable), com:
+--   nome: arquivos-importacao · privado (não público) · limite: 10 MB
+--   (espelha TAMANHO_MAXIMO_DO_ARQUIVO_EM_BYTES) · tipos: text/csv e
+--   application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+-- Este arquivo cria só a regra de acesso por pasta e as policies.
 -- =============================================================================
-
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'arquivos-importacao',
-  'arquivos-importacao',
-  false,
-  10485760,
-  array['text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
-);
 
 
 -- -----------------------------------------------------------------------------

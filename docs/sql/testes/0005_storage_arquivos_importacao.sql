@@ -65,7 +65,7 @@ select pg_temp.garantir(
     select 1 from storage.buckets
     where id = 'arquivos-importacao' and not public and file_size_limit = 10485760
   ),
-  'bucket existe, é privado e tem limite de 10 MB'
+  'bucket existe (criado na tela de Storage), é privado e tem limite de 10 MB'
 );
 
 -- ------------------------------------------------------------------ função pura
