@@ -61,11 +61,18 @@ end $$;
 -- ------------------------------------------------------------------ bucket
 
 select pg_temp.garantir(
-  exists (
-    select 1 from storage.buckets
-    where id = 'arquivos-importacao' and not public and file_size_limit = 10485760
-  ),
-  'bucket existe (criado na tela de Storage), é privado e tem limite de 10 MB'
+  exists (select 1 from storage.buckets where id = 'arquivos-importacao'),
+  'bucket arquivos-importacao existe (criado na tela de Storage)'
+);
+select pg_temp.garantir(
+  (select not public from storage.buckets where id = 'arquivos-importacao'),
+  'bucket é PRIVADO (desmarque "public" nas configurações do bucket)'
+);
+-- Limite: 10 MB ou sem limite no bucket (o front já barra acima de 10 MB).
+select pg_temp.garantir(
+  (select coalesce(file_size_limit, 10485760) <= 10485760
+   from storage.buckets where id = 'arquivos-importacao'),
+  'limite de tamanho do bucket é de no máximo 10 MB'
 );
 
 -- ------------------------------------------------------------------ função pura

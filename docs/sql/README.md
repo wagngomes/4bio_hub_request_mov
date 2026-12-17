@@ -25,6 +25,8 @@ Já aplicados e testados no Cloud:
 - `0002_solicitacoes.sql` (→ `drizzle/migrations/0001_solicitacoes.sql`)
 - `0003_rpc_solicitante.sql` (→ `drizzle/migrations/0002_rpc_solicitante.sql`)
 - `0004_dominios_permitidos.sql` (→ `drizzle/migrations/0003_dominios_permitidos.sql`)
+- `0005_storage_arquivos_importacao.sql` (→ `drizzle/migrations/0004_storage_arquivos_importacao.sql`).
+  O bucket `arquivos-importacao` é criado à parte, na tela de Storage do Cloud.
 
 ## Domínios de e-mail aceitos
 
