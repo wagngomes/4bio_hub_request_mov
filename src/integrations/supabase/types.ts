@@ -975,6 +975,10 @@ export type Database = {
         Args: { codigo: string; mensagem: string }
         Returns: undefined
       }
+      listar_dominios_permitidos: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       marcar_solicitacao_como_enviada: {
         Args: { id_da_solicitacao: string }
         Returns: string
