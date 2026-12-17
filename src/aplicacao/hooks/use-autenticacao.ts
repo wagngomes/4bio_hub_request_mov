@@ -20,7 +20,7 @@ import {
 } from "@/infraestrutura/repositorios/repositorio-de-autenticacao";
 import { CHAVE_DO_USUARIO_ATUAL, consultaDoUsuarioAtual } from "./use-usuario-atual";
 
-const CHAVE_DOS_DOMINIOS_PERMITIDOS = ["autenticacao", "dominios-permitidos"] as const;
+export const CHAVE_DOS_DOMINIOS_PERMITIDOS = ["autenticacao", "dominios-permitidos"] as const;
 
 /** Domínios aceitos no cadastro. Sem eles (falha de rede), o banco ainda barra. */
 export function useDominiosPermitidos() {
