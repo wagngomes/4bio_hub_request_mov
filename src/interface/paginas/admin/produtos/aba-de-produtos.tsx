@@ -23,8 +23,8 @@ import {
 } from "@/components/ui/table";
 import { useExportarProdutos, useProdutos } from "@/aplicacao/hooks/use-produtos";
 import { useValorComAtraso } from "@/aplicacao/hooks/use-valor-com-atraso";
-import { ITENS_POR_PAGINA, TEMPO_DE_ESPERA_DA_BUSCA_EM_MS } from "@/dominio/constantes";
-import { formatarMoeda, formatarNumero, TEXTO_PARA_VALOR_AUSENTE } from "@/dominio/formatos";
+import { TEMPO_DE_ESPERA_DA_BUSCA_EM_MS } from "@/dominio/constantes";
+import { formatarMoeda, TEXTO_PARA_VALOR_AUSENTE } from "@/dominio/formatos";
 import {
   estaRefrigerado,
   possuiCmv,
@@ -35,6 +35,7 @@ import { obterMensagemDoErro } from "@/infraestrutura/repositorios/erros";
 import { AvisoDeErro } from "@/interface/comum/aviso-de-erro";
 import { EsqueletoDeTabela } from "@/interface/comum/esqueletos";
 import { EstadoVazio } from "@/interface/comum/estado-vazio";
+import { Paginacao, PRIMEIRA_PAGINA } from "@/interface/comum/paginacao";
 import { SeloDeStatus } from "@/interface/comum/selo-de-status";
 import { FormularioDeProduto } from "./formulario-de-produto";
 import { ImportadorDeProdutos } from "./importador-de-produtos";
@@ -44,8 +45,6 @@ type FiltroDeSituacao = SituacaoDoProduto | "todas";
 /** Diálogo aberto: nenhum, produto novo, edição de um produto ou importação. */
 type DialogoAberto =
   { tipo: "nenhum" } | { tipo: "produto"; produto: Produto | null } | { tipo: "importacao" };
-
-const PRIMEIRA_PAGINA = 1;
 
 export function AbaDeProdutos() {
   const [busca, setBusca] = useState("");
@@ -65,8 +64,6 @@ export function AbaDeProdutos() {
   });
   const exportar = useExportarProdutos();
 
-  const total = produtos.data?.total ?? 0;
-  const quantidadeDePaginas = Math.max(PRIMEIRA_PAGINA, Math.ceil(total / ITENS_POR_PAGINA));
   const fecharDialogo = () => setDialogo({ tipo: "nenhum" });
 
   // Qualquer filtro novo volta para a primeira página.
@@ -214,30 +211,12 @@ export function AbaDeProdutos() {
         </div>
       )}
 
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span className="tabular-nums">{formatarNumero(total)} produtos</span>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPagina((atual) => atual - 1)}
-            disabled={pagina <= PRIMEIRA_PAGINA}
-          >
-            Anterior
-          </Button>
-          <span className="tabular-nums">
-            Página {formatarNumero(pagina)} de {formatarNumero(quantidadeDePaginas)}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPagina((atual) => atual + 1)}
-            disabled={pagina >= quantidadeDePaginas}
-          >
-            Próxima
-          </Button>
-        </div>
-      </div>
+      <Paginacao
+        pagina={pagina}
+        total={produtos.data?.total ?? 0}
+        rotuloDoTotal="produtos"
+        aoMudarDePagina={setPagina}
+      />
 
       <Dialog
         open={dialogo.tipo !== "nenhum"}

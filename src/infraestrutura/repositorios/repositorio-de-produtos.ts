@@ -10,6 +10,7 @@ import {
   converterProdutoParaOBanco,
 } from "./conversores-de-produto";
 import { traduzirErroDoBanco } from "./erros";
+import { limparTermoDeBusca, montarBuscaPorTexto } from "./filtros";
 
 // ------------------------------------------------------------------ leitura
 
@@ -26,11 +27,6 @@ export interface PaginaDeProdutos {
   total: number;
 }
 
-/** Tira os caracteres que mudam o sentido do filtro do PostgREST (, ( ) % _ *). */
-function limparTermoDeBusca(busca: string): string {
-  return busca.replace(/[,()%_*\\]/g, " ").trim();
-}
-
 export async function listarProdutos(filtros: FiltrosDeProdutos): Promise<PaginaDeProdutos> {
   const primeiraLinha = (filtros.pagina - 1) * ITENS_POR_PAGINA;
   let consulta = supabase
@@ -41,7 +37,7 @@ export async function listarProdutos(filtros: FiltrosDeProdutos): Promise<Pagina
 
   const termo = limparTermoDeBusca(filtros.busca);
   if (termo !== "") {
-    const buscaPorTexto = `descricao.ilike.%${termo}%,laboratorio.ilike.%${termo}%`;
+    const buscaPorTexto = montarBuscaPorTexto(["descricao", "laboratorio"], termo);
     consulta = /^\d+$/.test(termo)
       ? consulta.or(`codigo.eq.${termo},${buscaPorTexto}`)
       : consulta.or(buscaPorTexto);

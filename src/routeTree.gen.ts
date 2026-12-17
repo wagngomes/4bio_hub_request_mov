@@ -19,6 +19,7 @@ import { Route as AutenticadoAdminIndexRouteImport } from './routes/_autenticado
 import { Route as AutenticadoOperacaoIndexRouteImport } from './routes/_autenticado/operacao/index'
 import { Route as AutenticadoOperacaoLakeRouteImport } from './routes/_autenticado/operacao/lake'
 import { Route as AutenticadoOperacaoLotesRouteImport } from './routes/_autenticado/operacao/lotes'
+import { Route as AutenticadoSolicitacoesIdRouteImport } from './routes/_autenticado/solicitacoes/$id'
 import { Route as AutenticadoSolicitacoesNovaRouteImport } from './routes/_autenticado/solicitacoes/nova'
 
 const AutenticadoRoute = AutenticadoRouteImport.update({
@@ -72,6 +73,12 @@ const AutenticadoOperacaoLotesRoute =
     path: '/operacao/lotes',
     getParentRoute: () => AutenticadoRoute,
   } as any)
+const AutenticadoSolicitacoesIdRoute =
+  AutenticadoSolicitacoesIdRouteImport.update({
+    id: '/solicitacoes/$id',
+    path: '/solicitacoes/$id',
+    getParentRoute: () => AutenticadoRoute,
+  } as any)
 const AutenticadoSolicitacoesNovaRoute =
   AutenticadoSolicitacoesNovaRouteImport.update({
     id: '/solicitacoes/nova',
@@ -87,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
+  '/solicitacoes/$id': typeof AutenticadoSolicitacoesIdRoute
   '/solicitacoes/nova': typeof AutenticadoSolicitacoesNovaRoute
   '/admin/': typeof AutenticadoAdminIndexRoute
   '/operacao/': typeof AutenticadoOperacaoIndexRoute
@@ -99,6 +107,7 @@ export interface FileRoutesByTo {
   '/': typeof AutenticadoIndexRoute
   '/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
+  '/solicitacoes/$id': typeof AutenticadoSolicitacoesIdRoute
   '/solicitacoes/nova': typeof AutenticadoSolicitacoesNovaRoute
   '/admin': typeof AutenticadoAdminIndexRoute
   '/operacao': typeof AutenticadoOperacaoIndexRoute
@@ -113,6 +122,7 @@ export interface FileRoutesById {
   '/_autenticado/': typeof AutenticadoIndexRoute
   '/_autenticado/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/_autenticado/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
+  '/_autenticado/solicitacoes/$id': typeof AutenticadoSolicitacoesIdRoute
   '/_autenticado/solicitacoes/nova': typeof AutenticadoSolicitacoesNovaRoute
   '/_autenticado/admin/': typeof AutenticadoAdminIndexRoute
   '/_autenticado/operacao/': typeof AutenticadoOperacaoIndexRoute
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/operacao/lake'
     | '/operacao/lotes'
+    | '/solicitacoes/$id'
     | '/solicitacoes/nova'
     | '/admin/'
     | '/operacao/'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/'
     | '/operacao/lake'
     | '/operacao/lotes'
+    | '/solicitacoes/$id'
     | '/solicitacoes/nova'
     | '/admin'
     | '/operacao'
@@ -152,6 +164,7 @@ export interface FileRouteTypes {
     | '/_autenticado/'
     | '/_autenticado/operacao/lake'
     | '/_autenticado/operacao/lotes'
+    | '/_autenticado/solicitacoes/$id'
     | '/_autenticado/solicitacoes/nova'
     | '/_autenticado/admin/'
     | '/_autenticado/operacao/'
@@ -237,6 +250,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AutenticadoOperacaoLotesRouteImport
       parentRoute: typeof AutenticadoRoute
     }
+    '/_autenticado/solicitacoes/$id': {
+      id: '/_autenticado/solicitacoes/$id'
+      path: '/solicitacoes/$id'
+      fullPath: '/solicitacoes/$id'
+      preLoaderRoute: typeof AutenticadoSolicitacoesIdRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
     '/_autenticado/solicitacoes/nova': {
       id: '/_autenticado/solicitacoes/nova'
       path: '/solicitacoes/nova'
@@ -251,6 +271,7 @@ interface AutenticadoRouteChildren {
   AutenticadoIndexRoute: typeof AutenticadoIndexRoute
   AutenticadoOperacaoLakeRoute: typeof AutenticadoOperacaoLakeRoute
   AutenticadoOperacaoLotesRoute: typeof AutenticadoOperacaoLotesRoute
+  AutenticadoSolicitacoesIdRoute: typeof AutenticadoSolicitacoesIdRoute
   AutenticadoSolicitacoesNovaRoute: typeof AutenticadoSolicitacoesNovaRoute
   AutenticadoAdminIndexRoute: typeof AutenticadoAdminIndexRoute
   AutenticadoOperacaoIndexRoute: typeof AutenticadoOperacaoIndexRoute
@@ -260,6 +281,7 @@ const AutenticadoRouteChildren: AutenticadoRouteChildren = {
   AutenticadoIndexRoute: AutenticadoIndexRoute,
   AutenticadoOperacaoLakeRoute: AutenticadoOperacaoLakeRoute,
   AutenticadoOperacaoLotesRoute: AutenticadoOperacaoLotesRoute,
+  AutenticadoSolicitacoesIdRoute: AutenticadoSolicitacoesIdRoute,
   AutenticadoSolicitacoesNovaRoute: AutenticadoSolicitacoesNovaRoute,
   AutenticadoAdminIndexRoute: AutenticadoAdminIndexRoute,
   AutenticadoOperacaoIndexRoute: AutenticadoOperacaoIndexRoute,

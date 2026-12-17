@@ -1,0 +1,91 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { formatarData, formatarMoeda } from "@/dominio/formatos";
+import { formatarNumeroDaSolicitacao, type ResumoDaSolicitacao } from "@/dominio/solicitacao";
+import { BarraDeProgresso } from "@/interface/comum/barra-de-progresso";
+import { ChipDeDiasEmAberto } from "@/interface/comum/chip-de-dias-em-aberto";
+import { SeloDoStatusDaSolicitacao } from "@/interface/comum/selo-de-status";
+import { cn } from "@/lib/utils";
+
+interface PropriedadesDaTabelaDeSolicitacoes {
+  solicitacoes: ResumoDaSolicitacao[];
+  estaAtualizando: boolean;
+  aoAbrir: (solicitacao: ResumoDaSolicitacao) => void;
+}
+
+export function TabelaDeSolicitacoes({
+  solicitacoes,
+  estaAtualizando,
+  aoAbrir,
+}: PropriedadesDaTabelaDeSolicitacoes) {
+  return (
+    <div className="rounded-xl border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-36">Número</TableHead>
+            <TableHead>Título</TableHead>
+            <TableHead>Solicitante</TableHead>
+            <TableHead className="w-36">Status</TableHead>
+            <TableHead className="w-40">Progresso</TableHead>
+            <TableHead className="w-32 text-right">Valor</TableHead>
+            <TableHead className="w-28">Em aberto</TableHead>
+            <TableHead className="w-28">Enviada em</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody className={cn(estaAtualizando && "opacity-60")}>
+          {solicitacoes.map((solicitacao) => (
+            <TableRow
+              key={solicitacao.id}
+              className="cursor-pointer"
+              onClick={() => aoAbrir(solicitacao)}
+            >
+              <TableCell>
+                {/* Botão: a linha também abre pelo teclado. */}
+                <button
+                  type="button"
+                  onClick={(evento) => {
+                    evento.stopPropagation();
+                    aoAbrir(solicitacao);
+                  }}
+                  className={cn(
+                    "rounded font-mono text-sm hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    solicitacao.numero === null && "text-muted-foreground italic",
+                  )}
+                >
+                  {formatarNumeroDaSolicitacao(solicitacao.numero)}
+                </button>
+              </TableCell>
+              <TableCell className="max-w-72 truncate font-medium">{solicitacao.titulo}</TableCell>
+              <TableCell className="text-muted-foreground">{solicitacao.criadoPorNome}</TableCell>
+              <TableCell>
+                <SeloDoStatusDaSolicitacao status={solicitacao.status} />
+              </TableCell>
+              <TableCell>
+                <BarraDeProgresso
+                  finalizadas={solicitacao.quantidadeDeLinhasFinalizadas}
+                  total={solicitacao.quantidadeDeLinhas}
+                />
+              </TableCell>
+              <TableCell className="text-right tabular-nums">
+                {formatarMoeda(solicitacao.valorTotal)}
+              </TableCell>
+              <TableCell>
+                <ChipDeDiasEmAberto dias={solicitacao.diasEmAberto} />
+              </TableCell>
+              <TableCell className="text-muted-foreground tabular-nums">
+                {formatarData(solicitacao.enviadaEm)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
