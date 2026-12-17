@@ -88,6 +88,7 @@
   --brand-primary: #4f7f43;
   --brand-primary-dark: #2f5530;
   --brand-accent: #bfe45c;
+  --brand-primary-light: #6e9a52; /* fim do gradiente da tela de login */
   --brand-graphite: #2b2b2b;
   --brand-gray-light: #f5f5f5;
 
@@ -128,14 +129,14 @@
   --sidebar-ring: var(--brand-accent);
 
   /* Status (texto sobre fundo cor/12: todos ≥ 4,5:1) */
-  --status-neutro: #4b5563;       /* rascunho, pendente */
-  --status-inativo: #52525b;      /* inativa */
-  --status-enviado: #44607f;      /* enviada (azul-acinzentado) */
-  --status-andamento: #a14b06;    /* em execução, em processamento (âmbar) */
-  --status-sucesso: #137034;      /* concluída, transferido (≠ verde da marca) */
-  --status-pendencia: #b03a0a;    /* com pendências, parcial (laranja) */
-  --status-falha: #b91c1c;        /* não realizado (vermelho) */
-  --status-conferencia: #6d28d9;  /* selo "em conferência" */
+  --status-neutro: #4b5563; /* rascunho, pendente */
+  --status-inativo: #52525b; /* inativa */
+  --status-enviado: #44607f; /* enviada (azul-acinzentado) */
+  --status-andamento: #a14b06; /* em execução, em processamento (âmbar) */
+  --status-sucesso: #137034; /* concluída, transferido (≠ verde da marca) */
+  --status-pendencia: #b03a0a; /* com pendências, parcial (laranja) */
+  --status-falha: #b91c1c; /* não realizado (vermelho) */
+  --status-conferencia: #6d28d9; /* selo "em conferência" */
 }
 
 .dark {
@@ -183,6 +184,16 @@
   --status-pendencia: #fb923c;
   --status-falha: #f87171;
   --status-conferencia: #b49bfa;
+}
+
+/* Painel esquerdo da tela de login (PRD, Parte E): gradiente da marca. */
+@utility fundo-do-painel-de-entrada {
+  background-image: linear-gradient(
+    135deg,
+    var(--brand-primary-dark) 0%,
+    var(--brand-primary) 60%,
+    var(--brand-primary-light) 100%
+  );
 }
 
 html {

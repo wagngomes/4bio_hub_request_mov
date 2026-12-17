@@ -1,0 +1,87 @@
+import { ChartColumn, ClipboardList, Truck, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { MarcaDoSistema, NOME_DO_SISTEMA, SUBTITULO_DO_SISTEMA } from "@/interface/layout/logo";
+
+interface DestaqueDoSistema {
+  titulo: string;
+  descricao: string;
+  icone: LucideIcon;
+}
+
+const DESTAQUES_DO_SISTEMA: readonly DestaqueDoSistema[] = [
+  { titulo: "Solicitar", descricao: "Monte o pedido entre CDs", icone: ClipboardList },
+  { titulo: "Executar", descricao: "A operação gera os lotes", icone: Truck },
+  { titulo: "Rastrear", descricao: "Acompanhe cada linha", icone: ChartColumn },
+];
+
+/**
+ * Tela de entrada em dois painéis (PRD, Parte E): gradiente da marca à
+ * esquerda (só em telas grandes) e o card do formulário à direita.
+ */
+export function EstruturaDeAutenticacao({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-screen overflow-hidden">
+      <aside className="fundo-do-painel-de-entrada relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex lg:w-1/2">
+        <CirculosDecorativos />
+
+        <div className="relative flex items-center gap-3">
+          <MarcaDoSistema className="size-10" />
+          <div>
+            <p className="text-xl font-bold">{NOME_DO_SISTEMA}</p>
+            <p className="text-sm text-white/70">{SUBTITULO_DO_SISTEMA}</p>
+          </div>
+        </div>
+
+        <div className="relative space-y-4">
+          <h1 className="text-4xl leading-tight font-bold">
+            Transferências entre CDs
+            <br />
+            <span className="text-marca-destaque">rastreadas do pedido à execução</span>
+          </h1>
+          <p className="max-w-sm text-lg text-white/80">
+            Peça, acompanhe e execute as transferências de estoque num lugar só.
+          </p>
+        </div>
+
+        <ul className="relative grid grid-cols-3 gap-3">
+          {DESTAQUES_DO_SISTEMA.map(({ titulo, descricao, icone: Icone }) => (
+            <li key={titulo} className="rounded-xl bg-white/10 p-4 backdrop-blur">
+              <Icone aria-hidden="true" className="mb-2 size-5 text-marca-destaque" />
+              <p className="font-semibold">{titulo}</p>
+              <p className="text-xs text-white/70">{descricao}</p>
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      <main className="flex flex-1 flex-col items-center justify-center overflow-y-auto bg-muted p-8">
+        <div className="mb-6 flex items-center gap-2 lg:hidden">
+          <MarcaDoSistema />
+          <span className="text-lg font-bold">{NOME_DO_SISTEMA}</span>
+        </div>
+        <div className="w-full max-w-md rounded-2xl border bg-card p-8 shadow-xl">{children}</div>
+      </main>
+    </div>
+  );
+}
+
+function CirculosDecorativos() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <div className="absolute -top-24 -right-24 size-80 rounded-full border border-white/10" />
+      <div className="absolute -top-8 -right-8 size-48 rounded-full border border-white/10" />
+      <div className="absolute -bottom-32 -left-20 size-96 rounded-full border border-white/10" />
+    </div>
+  );
+}
+
+/** Título e descrição centralizados do card. */
+export function CabecalhoDoCard({ titulo, descricao }: { titulo: string; descricao: string }) {
+  return (
+    <div className="mb-6 space-y-1 text-center">
+      <h2 className="text-2xl font-bold text-marca-escura dark:text-foreground">{titulo}</h2>
+      <p className="text-sm text-muted-foreground">{descricao}</p>
+    </div>
+  );
+}

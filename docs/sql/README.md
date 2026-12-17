@@ -23,6 +23,15 @@ Já aplicados e testados no Cloud:
 
 - `0001_base.sql` (→ `drizzle/migrations/0000_base.sql`)
 - `0002_solicitacoes.sql` (→ `drizzle/migrations/0001_solicitacoes.sql`)
+- `0003_rpc_solicitante.sql` (→ `drizzle/migrations/0002_rpc_solicitante.sql`)
+
+## Domínios de e-mail aceitos
+
+A lista fica em `config_app.dominios_permitidos` (hoje `4bio.com.br` e
+`profarma.com.br`, definidos no bloco "CONFIGURAÇÃO EDITÁVEL" da `0004`). Para
+incluir ou excluir um domínio: use a tela Admin → Configurações (T6) ou copie
+aquele bloco para um SQL novo, edite as linhas e aplique pelo Lovable. O front
+não guarda a lista: lê pela RPC `listar_dominios_permitidos()`.
 
 ## Regras
 

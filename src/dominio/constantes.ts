@@ -14,8 +14,12 @@ export const TAMANHO_MAXIMO_DO_ARQUIVO_EM_BYTES = 10 * 1024 * 1024;
 export const LINHAS_PARA_USAR_WEB_WORKER = 1000;
 export const SEPARADOR_DO_CSV = ";";
 
-export const DOMINIO_DE_EMAIL_PADRAO = "4bio.com.br";
 export const FUSO_HORARIO_DO_SISTEMA = "America/Sao_Paulo";
 export const MAXIMO_DE_TENTATIVAS_DE_EMAIL = 3;
+
+// Autenticação. Os domínios de e-mail aceitos ficam só no banco
+// (config_app.dominios_permitidos); o front os lê por listar_dominios_permitidos().
+export const TAMANHO_MINIMO_DA_SENHA = 8;
+export const TEMPO_DE_VALIDADE_DO_USUARIO_EM_CACHE_EM_MS = 60 * 1000;
 
 export const BUCKET_DE_ARQUIVOS_DE_IMPORTACAO = "arquivos-importacao";

@@ -9,50 +9,272 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AutenticadoRouteImport } from './routes/_autenticado'
+import { Route as AguardandoRouteImport } from './routes/aguardando'
+import { Route as EsqueciSenhaRouteImport } from './routes/esqueci-senha'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
+import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/index'
+import { Route as AutenticadoAdminIndexRouteImport } from './routes/_autenticado/admin/index'
+import { Route as AutenticadoOperacaoIndexRouteImport } from './routes/_autenticado/operacao/index'
+import { Route as AutenticadoOperacaoLakeRouteImport } from './routes/_autenticado/operacao/lake'
+import { Route as AutenticadoOperacaoLotesRouteImport } from './routes/_autenticado/operacao/lotes'
+import { Route as AutenticadoSolicitacoesNovaRouteImport } from './routes/_autenticado/solicitacoes/nova'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AutenticadoRoute = AutenticadoRouteImport.update({
+  id: '/_autenticado',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AguardandoRoute = AguardandoRouteImport.update({
+  id: '/aguardando',
+  path: '/aguardando',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsqueciSenhaRoute = EsqueciSenhaRouteImport.update({
+  id: '/esqueci-senha',
+  path: '/esqueci-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
+  id: '/redefinir-senha',
+  path: '/redefinir-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AutenticadoIndexRoute = AutenticadoIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AutenticadoRoute,
+} as any)
+const AutenticadoAdminIndexRoute = AutenticadoAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => AutenticadoRoute,
+} as any)
+const AutenticadoOperacaoIndexRoute =
+  AutenticadoOperacaoIndexRouteImport.update({
+    id: '/operacao/',
+    path: '/operacao/',
+    getParentRoute: () => AutenticadoRoute,
+  } as any)
+const AutenticadoOperacaoLakeRoute = AutenticadoOperacaoLakeRouteImport.update({
+  id: '/operacao/lake',
+  path: '/operacao/lake',
+  getParentRoute: () => AutenticadoRoute,
+} as any)
+const AutenticadoOperacaoLotesRoute =
+  AutenticadoOperacaoLotesRouteImport.update({
+    id: '/operacao/lotes',
+    path: '/operacao/lotes',
+    getParentRoute: () => AutenticadoRoute,
+  } as any)
+const AutenticadoSolicitacoesNovaRoute =
+  AutenticadoSolicitacoesNovaRouteImport.update({
+    id: '/solicitacoes/nova',
+    path: '/solicitacoes/nova',
+    getParentRoute: () => AutenticadoRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AutenticadoIndexRoute
+  '/aguardando': typeof AguardandoRoute
+  '/esqueci-senha': typeof EsqueciSenhaRoute
+  '/login': typeof LoginRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/operacao/lake': typeof AutenticadoOperacaoLakeRoute
+  '/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
+  '/solicitacoes/nova': typeof AutenticadoSolicitacoesNovaRoute
+  '/admin/': typeof AutenticadoAdminIndexRoute
+  '/operacao/': typeof AutenticadoOperacaoIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/aguardando': typeof AguardandoRoute
+  '/esqueci-senha': typeof EsqueciSenhaRoute
+  '/login': typeof LoginRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/': typeof AutenticadoIndexRoute
+  '/operacao/lake': typeof AutenticadoOperacaoLakeRoute
+  '/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
+  '/solicitacoes/nova': typeof AutenticadoSolicitacoesNovaRoute
+  '/admin': typeof AutenticadoAdminIndexRoute
+  '/operacao': typeof AutenticadoOperacaoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_autenticado': typeof AutenticadoRouteWithChildren
+  '/aguardando': typeof AguardandoRoute
+  '/esqueci-senha': typeof EsqueciSenhaRoute
+  '/login': typeof LoginRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/_autenticado/': typeof AutenticadoIndexRoute
+  '/_autenticado/operacao/lake': typeof AutenticadoOperacaoLakeRoute
+  '/_autenticado/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
+  '/_autenticado/solicitacoes/nova': typeof AutenticadoSolicitacoesNovaRoute
+  '/_autenticado/admin/': typeof AutenticadoAdminIndexRoute
+  '/_autenticado/operacao/': typeof AutenticadoOperacaoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/aguardando'
+    | '/esqueci-senha'
+    | '/login'
+    | '/redefinir-senha'
+    | '/operacao/lake'
+    | '/operacao/lotes'
+    | '/solicitacoes/nova'
+    | '/admin/'
+    | '/operacao/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/aguardando'
+    | '/esqueci-senha'
+    | '/login'
+    | '/redefinir-senha'
+    | '/'
+    | '/operacao/lake'
+    | '/operacao/lotes'
+    | '/solicitacoes/nova'
+    | '/admin'
+    | '/operacao'
+  id:
+    | '__root__'
+    | '/_autenticado'
+    | '/aguardando'
+    | '/esqueci-senha'
+    | '/login'
+    | '/redefinir-senha'
+    | '/_autenticado/'
+    | '/_autenticado/operacao/lake'
+    | '/_autenticado/operacao/lotes'
+    | '/_autenticado/solicitacoes/nova'
+    | '/_autenticado/admin/'
+    | '/_autenticado/operacao/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AutenticadoRoute: typeof AutenticadoRouteWithChildren
+  AguardandoRoute: typeof AguardandoRoute
+  EsqueciSenhaRoute: typeof EsqueciSenhaRoute
+  LoginRoute: typeof LoginRoute
+  RedefinirSenhaRoute: typeof RedefinirSenhaRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_autenticado': {
+      id: '/_autenticado'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AutenticadoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aguardando': {
+      id: '/aguardando'
+      path: '/aguardando'
+      fullPath: '/aguardando'
+      preLoaderRoute: typeof AguardandoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/esqueci-senha': {
+      id: '/esqueci-senha'
+      path: '/esqueci-senha'
+      fullPath: '/esqueci-senha'
+      preLoaderRoute: typeof EsqueciSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/redefinir-senha': {
+      id: '/redefinir-senha'
+      path: '/redefinir-senha'
+      fullPath: '/redefinir-senha'
+      preLoaderRoute: typeof RedefinirSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_autenticado/': {
+      id: '/_autenticado/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AutenticadoIndexRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
+    '/_autenticado/admin/': {
+      id: '/_autenticado/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AutenticadoAdminIndexRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
+    '/_autenticado/operacao/': {
+      id: '/_autenticado/operacao/'
+      path: '/operacao'
+      fullPath: '/operacao/'
+      preLoaderRoute: typeof AutenticadoOperacaoIndexRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
+    '/_autenticado/operacao/lake': {
+      id: '/_autenticado/operacao/lake'
+      path: '/operacao/lake'
+      fullPath: '/operacao/lake'
+      preLoaderRoute: typeof AutenticadoOperacaoLakeRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
+    '/_autenticado/operacao/lotes': {
+      id: '/_autenticado/operacao/lotes'
+      path: '/operacao/lotes'
+      fullPath: '/operacao/lotes'
+      preLoaderRoute: typeof AutenticadoOperacaoLotesRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
+    '/_autenticado/solicitacoes/nova': {
+      id: '/_autenticado/solicitacoes/nova'
+      path: '/solicitacoes/nova'
+      fullPath: '/solicitacoes/nova'
+      preLoaderRoute: typeof AutenticadoSolicitacoesNovaRouteImport
+      parentRoute: typeof AutenticadoRoute
     }
   }
 }
 
+interface AutenticadoRouteChildren {
+  AutenticadoIndexRoute: typeof AutenticadoIndexRoute
+  AutenticadoOperacaoLakeRoute: typeof AutenticadoOperacaoLakeRoute
+  AutenticadoOperacaoLotesRoute: typeof AutenticadoOperacaoLotesRoute
+  AutenticadoSolicitacoesNovaRoute: typeof AutenticadoSolicitacoesNovaRoute
+  AutenticadoAdminIndexRoute: typeof AutenticadoAdminIndexRoute
+  AutenticadoOperacaoIndexRoute: typeof AutenticadoOperacaoIndexRoute
+}
+
+const AutenticadoRouteChildren: AutenticadoRouteChildren = {
+  AutenticadoIndexRoute: AutenticadoIndexRoute,
+  AutenticadoOperacaoLakeRoute: AutenticadoOperacaoLakeRoute,
+  AutenticadoOperacaoLotesRoute: AutenticadoOperacaoLotesRoute,
+  AutenticadoSolicitacoesNovaRoute: AutenticadoSolicitacoesNovaRoute,
+  AutenticadoAdminIndexRoute: AutenticadoAdminIndexRoute,
+  AutenticadoOperacaoIndexRoute: AutenticadoOperacaoIndexRoute,
+}
+
+const AutenticadoRouteWithChildren = AutenticadoRoute._addFileChildren(
+  AutenticadoRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AutenticadoRoute: AutenticadoRouteWithChildren,
+  AguardandoRoute: AguardandoRoute,
+  EsqueciSenhaRoute: EsqueciSenhaRoute,
+  LoginRoute: LoginRoute,
+  RedefinirSenhaRoute: RedefinirSenhaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

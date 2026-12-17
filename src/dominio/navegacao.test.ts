@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   calcularCaminhoInicialDoPerfil,
+  calcularCaminhoInicialDoUsuario,
+  calcularDestinoSeguro,
+  calcularRedirecionamentoDaAreaLogada,
+  calcularTituloDoCaminho,
   listarNavegacaoDoPerfil,
   perfilPodeAcessar,
 } from "./navegacao";
@@ -66,5 +70,65 @@ describe("perfilPodeAcessar", () => {
 
   it("sem perfil não acessa nada", () => {
     expect(perfilPodeAcessar(null, "/")).toBe(false);
+  });
+});
+
+describe("guarda da área logada", () => {
+  const base = { id: "1", nome: "Fulano", email: "fulano@4bio.com.br", estaAtivo: true };
+  const comercial = { ...base, perfil: "comercial" as const };
+  const operacao = { ...base, perfil: "operacao" as const };
+  const admin = { ...base, perfil: "admin" as const };
+  const semPerfil = { ...base, perfil: null };
+  const inativo = { ...comercial, estaAtivo: false };
+
+  it("sem sessão vai para o login", () => {
+    expect(calcularRedirecionamentoDaAreaLogada(null, "/")).toBe("/login");
+    expect(calcularCaminhoInicialDoUsuario(null)).toBe("/login");
+  });
+
+  it("sem perfil ou inativo só vê /aguardando", () => {
+    expect(calcularRedirecionamentoDaAreaLogada(semPerfil, "/")).toBe("/aguardando");
+    expect(calcularRedirecionamentoDaAreaLogada(inativo, "/operacao")).toBe("/aguardando");
+    expect(calcularCaminhoInicialDoUsuario(inativo)).toBe("/aguardando");
+  });
+
+  it("cada perfil cai na própria tela e é devolvido a ela fora do seu alcance", () => {
+    expect(calcularCaminhoInicialDoUsuario(comercial)).toBe("/");
+    expect(calcularCaminhoInicialDoUsuario(operacao)).toBe("/operacao");
+    expect(calcularRedirecionamentoDaAreaLogada(comercial, "/operacao/lotes")).toBe("/");
+    expect(calcularRedirecionamentoDaAreaLogada(operacao, "/")).toBe("/operacao");
+    expect(calcularRedirecionamentoDaAreaLogada(operacao, "/admin")).toBe("/operacao");
+  });
+
+  it("libera o que o perfil pode abrir", () => {
+    expect(calcularRedirecionamentoDaAreaLogada(comercial, "/solicitacoes/nova")).toBeNull();
+    expect(calcularRedirecionamentoDaAreaLogada(operacao, "/operacao/lake")).toBeNull();
+    expect(calcularRedirecionamentoDaAreaLogada(admin, "/admin")).toBeNull();
+    expect(calcularRedirecionamentoDaAreaLogada(admin, "/operacao")).toBeNull();
+  });
+
+  it("o caminho inicial de cada perfil é sempre liberado para ele (sem laço)", () => {
+    for (const usuario of [comercial, operacao, admin]) {
+      const caminhoInicial = calcularCaminhoInicialDoUsuario(usuario);
+      expect(calcularRedirecionamentoDaAreaLogada(usuario, caminhoInicial)).toBeNull();
+    }
+  });
+});
+
+describe("calcularTituloDoCaminho", () => {
+  it("usa o item mais específico", () => {
+    expect(calcularTituloDoCaminho("/operacao/lake")).toBe("Lake");
+    expect(calcularTituloDoCaminho("/operacao")).toBe("Fila da operação");
+    expect(calcularTituloDoCaminho("/nao-existe")).toBeUndefined();
+  });
+});
+
+describe("calcularDestinoSeguro", () => {
+  it("aceita só caminhos internos", () => {
+    expect(calcularDestinoSeguro("/operacao/lotes")).toBe("/operacao/lotes");
+    expect(calcularDestinoSeguro("//site.com")).toBeUndefined();
+    expect(calcularDestinoSeguro("/\\site.com")).toBeUndefined();
+    expect(calcularDestinoSeguro("https://site.com")).toBeUndefined();
+    expect(calcularDestinoSeguro(42)).toBeUndefined();
   });
 });

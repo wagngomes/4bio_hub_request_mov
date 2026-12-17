@@ -1,0 +1,58 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
+import { Hourglass, ShieldOff } from "lucide-react";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { useSair } from "@/aplicacao/hooks/use-autenticacao";
+import { CHAVE_DO_USUARIO_ATUAL } from "@/aplicacao/hooks/use-usuario-atual";
+import type { UsuarioAtual } from "@/dominio/usuario";
+import { EstruturaDeAutenticacao } from "./estrutura-de-autenticacao";
+
+/** Conta confirmada, mas ainda sem perfil (ou desativada por um admin). */
+export function PaginaAguardando({ usuario }: { usuario: UsuarioAtual }) {
+  const clienteDeConsultas = useQueryClient();
+  const roteador = useRouter();
+  const sair = useSair();
+  const [estaVerificando, setEstaVerificando] = useState(false);
+
+  const contaFoiDesativada = !usuario.estaAtivo;
+  const Icone = contaFoiDesativada ? ShieldOff : Hourglass;
+
+  async function verificarDeNovo() {
+    setEstaVerificando(true);
+    try {
+      await clienteDeConsultas.invalidateQueries({ queryKey: CHAVE_DO_USUARIO_ATUAL });
+      await roteador.invalidate();
+    } finally {
+      setEstaVerificando(false);
+    }
+  }
+
+  return (
+    <EstruturaDeAutenticacao>
+      <div className="space-y-4 text-center" role="status">
+        <Icone aria-hidden="true" className="mx-auto size-10 text-primary" />
+        <h2 className="text-xl font-bold">
+          {contaFoiDesativada ? "Seu acesso está desativado" : "Quase lá, " + usuario.nome}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {contaFoiDesativada
+            ? "Um administrador desativou sua conta. Se for engano, fale com ele."
+            : "Seu acesso será liberado por um administrador. Assim que ele definir seu perfil, é só verificar de novo."}
+        </p>
+        <p className="text-xs text-muted-foreground">{usuario.email}</p>
+        <div className="flex flex-col gap-2 pt-2">
+          {!contaFoiDesativada && (
+            <Button onClick={() => void verificarDeNovo()} disabled={estaVerificando}>
+              Verificar de novo
+            </Button>
+          )}
+          <Button variant="outline" onClick={() => sair.mutate()} disabled={sair.isPending}>
+            Sair
+          </Button>
+        </div>
+      </div>
+    </EstruturaDeAutenticacao>
+  );
+}

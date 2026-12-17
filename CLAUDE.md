@@ -114,6 +114,13 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     (`src/server.ts`, `src/integrations/supabase/cron-auth.ts`) como
     alternativa às Edge Functions e aos Jobs do Cloud.
 
+18. **Domínios de e-mail** (`4bio.com.br`, `profarma.com.br`) ficam só em
+    `config_app.dominios_permitidos` (bloco editável da `0004`). O front lê a
+    lista pela RPC `listar_dominios_permitidos()` (anon), nunca a fixa no código.
+19. **Autenticação:** a sessão fica no navegador, então as rotas que dependem
+    dela têm `ssr: false`. As guardas (`src/aplicacao/guardas-de-rota.ts`)
+    rodam no `beforeLoad` e usam as regras puras de `dominio/navegacao.ts`.
+
 ## Estrutura de pastas
 
 ```
