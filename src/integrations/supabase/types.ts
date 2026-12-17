@@ -864,6 +864,13 @@ export type Database = {
         Args: { email: string; metadados: Json }
         Returns: string
       }
+      calcular_perfil_pode_usar_pasta_de_importacao: {
+        Args: {
+          pasta: string
+          perfil: Database["public"]["Enums"]["perfil_usuario"]
+        }
+        Returns: boolean
+      }
       calcular_previa_dos_produtos: { Args: { itens: Json }; Returns: Json }
       calcular_proxima_linha_livre: {
         Args: { id_da_solicitacao: string }
