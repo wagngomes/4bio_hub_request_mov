@@ -6,6 +6,7 @@
 export const LIMITE_DE_LINHAS_POR_SOLICITACAO = 30;
 export const TAMANHO_DO_LOTE_DE_IMPORTACAO = 500;
 export const ITENS_POR_PAGINA = 25;
+export const TEMPO_DE_ESPERA_DA_BUSCA_EM_MS = 300;
 
 export const DIAS_PARA_ALERTA_AMBAR = 3;
 export const DIAS_PARA_ALERTA_VERMELHO = 7;

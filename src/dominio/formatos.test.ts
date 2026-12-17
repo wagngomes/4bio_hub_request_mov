@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  converterValorDigitadoEmNumero,
   TEXTO_PARA_VALOR_AUSENTE,
   calcularNivelDeAlertaDosDias,
   calcularPercentualFinalizado,
@@ -87,5 +88,21 @@ describe("calcularPercentualFinalizado", () => {
     [4, 4, 100],
   ])("%d de %d → %d%%", (finalizadas, total, percentual) => {
     expect(calcularPercentualFinalizado(finalizadas, total)).toBe(percentual);
+  });
+});
+
+describe("converterValorDigitadoEmNumero", () => {
+  it("entende vírgula, ponto decimal e milhar", () => {
+    expect(converterValorDigitadoEmNumero("1.447,50")).toBe(1447.5);
+    expect(converterValorDigitadoEmNumero("1447,50")).toBe(1447.5);
+    expect(converterValorDigitadoEmNumero("1447.50")).toBe(1447.5);
+    expect(converterValorDigitadoEmNumero("R$ 1.447")).toBe(1447);
+    expect(converterValorDigitadoEmNumero("0,5")).toBe(0.5);
+  });
+
+  it("vazio é null e texto inválido é undefined", () => {
+    expect(converterValorDigitadoEmNumero("  ")).toBeNull();
+    expect(converterValorDigitadoEmNumero("abc")).toBeUndefined();
+    expect(converterValorDigitadoEmNumero("1,2,3")).toBeUndefined();
   });
 });

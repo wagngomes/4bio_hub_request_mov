@@ -6,11 +6,11 @@ import {
   ROTULO_DA_ABA,
   type AbaDaAdministracao,
 } from "@/dominio/administracao";
-import { PaginaEmConstrucao } from "@/interface/paginas/comum/pagina-em-construcao";
 import { AbaDeCds } from "./aba-de-cds";
 import { AbaDeConfiguracoes } from "./aba-de-configuracoes";
 import { AbaDeNotificacoes } from "./aba-de-notificacoes";
 import { AbaDeUsuarios } from "./aba-de-usuarios";
+import { AbaDeProdutos } from "./produtos/aba-de-produtos";
 
 const ICONE_DA_ABA: Record<AbaDaAdministracao, LucideIcon> = {
   usuarios: Users,
@@ -54,7 +54,7 @@ export function PaginaDeAdministracao({
         <AbaDeCds />
       </TabsContent>
       <TabsContent value="produtos">
-        <PaginaEmConstrucao tarefa="T6b" />
+        <AbaDeProdutos />
       </TabsContent>
       <TabsContent value="configuracoes">
         <AbaDeConfiguracoes />

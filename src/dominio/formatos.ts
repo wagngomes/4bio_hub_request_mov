@@ -74,3 +74,23 @@ export function calcularPercentualFinalizado(finalizadas: number, total: number)
   if (total <= 0) return 0;
   return Math.min(PERCENTUAL_COMPLETO, Math.round((finalizadas / total) * PERCENTUAL_COMPLETO));
 }
+
+/**
+ * Valor digitado num formulário: aceita "1.447,50", "1447,50", "1447.50",
+ * "R$ 1.447" e "1.447" (milhar). Vazio → null; inválido → undefined.
+ */
+export function converterValorDigitadoEmNumero(texto: string): number | null | undefined {
+  const limpo = texto.replace(/R\$/g, "").replace(/\s/g, "");
+  if (limpo === "") return null;
+
+  let normalizado: string;
+  if (limpo.includes(",")) {
+    normalizado = limpo.replace(/\./g, "").replace(",", ".");
+  } else if (/^-?\d{1,3}(\.\d{3})+$/.test(limpo)) {
+    normalizado = limpo.replace(/\./g, "");
+  } else {
+    normalizado = limpo;
+  }
+  if (!/^-?\d+(\.\d+)?$/.test(normalizado)) return undefined;
+  return Number(normalizado);
+}
