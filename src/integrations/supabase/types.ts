@@ -194,8 +194,10 @@ export type Database = {
           evento: string
           id: string
           payload: NonNullable<Json>
+          processando_desde: string | null
           status: string
           tentativas: number
+          ultima_tentativa_em: string | null
         }
         ComputedFields: never
         Insert: {
@@ -206,8 +208,10 @@ export type Database = {
           evento: string
           id?: string
           payload?: NonNullable<Json>
+          processando_desde?: string | null
           status?: string
           tentativas?: number
+          ultima_tentativa_em?: string | null
         }
         Update: {
           created_at?: string
@@ -217,8 +221,10 @@ export type Database = {
           evento?: string
           id?: string
           payload?: NonNullable<Json>
+          processando_desde?: string | null
           status?: string
           tentativas?: number
+          ultima_tentativa_em?: string | null
         }
         Relationships: []
       }
@@ -273,8 +279,12 @@ export type Database = {
           teto_valor: number
           updated_at: string
           valor_total: number
+          validar_lote_pode_ser_cancelado: undefined | null
+          validar_lote_pode_ser_fechado: undefined | null
         }
-        ComputedFields: never
+        ComputedFields:
+          | "validar_lote_pode_ser_cancelado"
+          | "validar_lote_pode_ser_fechado"
         Insert: {
           cancelado_em?: string | null
           cancelado_por?: string | null
@@ -817,6 +827,10 @@ export type Database = {
         Args: { codigo_ou_sigla: string }
         Returns: string
       }
+      calcular_codigo_do_cd_cadastrado: {
+        Args: { codigo_ou_sigla: string }
+        Returns: string
+      }
       calcular_colunas_alteradas: {
         Args: { antes: Json; depois: Json }
         Returns: string[]
@@ -824,6 +838,10 @@ export type Database = {
       calcular_dados_do_email_da_solicitacao: {
         Args: { id_da_solicitacao: string }
         Returns: Json
+      }
+      calcular_data_de_hoje: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       calcular_destinatarios_configurados: {
         Args: { evento: string }
@@ -847,8 +865,24 @@ export type Database = {
         Returns: Json
       }
       calcular_erro_do_produto: { Args: { item: Json }; Returns: Json }
+      calcular_erro_do_resultado: {
+        Args: {
+          id_do_lote: string
+          item: Json
+          origem: Database["public"]["Enums"]["origem_execucao"]
+        }
+        Returns: Json
+      }
       calcular_erros_dos_itens: {
         Args: { id_da_solicitacao: string; itens: Json }
+        Returns: Json
+      }
+      calcular_erros_dos_resultados: {
+        Args: {
+          id_do_lote: string
+          itens: Json
+          origem: Database["public"]["Enums"]["origem_execucao"]
+        }
         Returns: Json
       }
       calcular_linha_pode_ser_editada: {
@@ -858,9 +892,30 @@ export type Database = {
         }
         Returns: boolean
       }
+      calcular_linha_possui_cmv: {
+        Args: { cmv_unitario: number }
+        Returns: boolean
+      }
+      calcular_linhas_candidatas_aos_lotes: {
+        Args: { destino: string; filtros: Json; origem: string }
+        Returns: {
+          cmv_unitario: number
+          item_id: string
+          linha: number
+          produto_codigo: number
+          produto_descricao: string
+          quantidade_solicitada: number
+          solicitacao_numero: string
+          valor: number
+        }[]
+      }
       calcular_lista_de_emails: {
         Args: { emails: string[] }
         Returns: string[]
+      }
+      calcular_lotes: {
+        Args: { destino: string; filtros: Json; origem: string; teto: number }
+        Returns: Json
       }
       calcular_nome_do_novo_usuario: {
         Args: { email: string; metadados: Json }
@@ -882,6 +937,7 @@ export type Database = {
         Args: { id_da_solicitacao: string }
         Returns: number
       }
+      calcular_resumo_dos_resultados: { Args: { itens: Json }; Returns: Json }
       calcular_solicitacao_aceita_alteracao_de_linhas: {
         Args: { status: Database["public"]["Enums"]["status_solicitacao"] }
         Returns: boolean
@@ -893,6 +949,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      calcular_status_do_resultado: {
+        Args: { quantidade_executada: number; quantidade_solicitada: number }
+        Returns: Database["public"]["Enums"]["status_item"]
+      }
       calcular_status_e_final: {
         Args: { status: Database["public"]["Enums"]["status_item"] }
         Returns: boolean
@@ -901,7 +961,20 @@ export type Database = {
         Args: { id_da_solicitacao: string }
         Returns: Database["public"]["Enums"]["status_solicitacao"]
       }
+      calcular_valor_da_linha: {
+        Args: { cmv_unitario: number; quantidade: number }
+        Returns: number
+      }
+      calcular_valor_passa_no_filtro: {
+        Args: { valor: string; valores_permitidos: Json }
+        Returns: boolean
+      }
+      cancelar_lote: { Args: { id_do_lote: string }; Returns: undefined }
       constantes_do_sistema: { Args: Record<PropertyKey, never>; Returns: Json }
+      criar_lotes: {
+        Args: { destino: string; filtros: Json; origem: string; teto: number }
+        Returns: Json
+      }
       criar_solicitacao: {
         Args: { observacao?: string; titulo: string }
         Returns: string
@@ -917,8 +990,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      desfazer_execucao: {
+        Args: { id_da_execucao: string; motivo: string }
+        Returns: undefined
+      }
       enfileirar_email: {
         Args: { destinatarios: string[]; evento: string; payload: Json }
+        Returns: string
+      }
+      enfileirar_email_da_solicitacao: {
+        Args: { evento: string; id_da_solicitacao: string }
         Returns: string
       }
       enfileirar_email_de_promocao_a_admin: {
@@ -928,6 +1009,10 @@ export type Database = {
       enfileirar_email_de_solicitacao_enviada: {
         Args: { id_da_solicitacao: string }
         Returns: string
+      }
+      enfileirar_emails_de_retorno: {
+        Args: { ids_das_execucoes: string[] }
+        Returns: string[]
       }
       enviar_solicitacao: { Args: { id_da_solicitacao: string }; Returns: Json }
       exigir_acesso_a_solicitacao: {
@@ -950,6 +1035,60 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "solicitacao"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      exigir_execucao_existente: {
+        Args: { id_da_execucao: string }
+        Returns: {
+          arquivo_caminho: string | null
+          arquivo_nome: string | null
+          created_at: string
+          criado_por: string
+          estornada_em: string | null
+          estornada_por: string | null
+          fechada_em: string | null
+          fechada_por: string | null
+          id: string
+          lote_id: string | null
+          motivo_estorno: string | null
+          numero: string
+          origem: Database["public"]["Enums"]["origem_execucao"]
+          quantidade_de_linhas: number
+          resumo: NonNullable<Json>
+          status: Database["public"]["Enums"]["status_execucao"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "execucao"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      exigir_lote_existente: {
+        Args: { id_do_lote: string }
+        Returns: {
+          cancelado_em: string | null
+          cancelado_por: string | null
+          created_at: string
+          criado_por: string
+          destino_cd: string
+          fechado_em: string | null
+          filtros: NonNullable<Json>
+          id: string
+          numero: string
+          origem_cd: string
+          quantidade_de_linhas: number
+          status: Database["public"]["Enums"]["status_lote"]
+          teto_valor: number
+          updated_at: string
+          valor_total: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "lote"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -978,6 +1117,11 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      fechar_execucoes_pendentes: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      fechar_lote: { Args: { id_do_lote: string }; Returns: Json }
       gerar_proximo_numero: {
         Args: { prefixo_do_numero: string }
         Returns: string
@@ -1012,6 +1156,56 @@ export type Database = {
           usuario_nome: string
         }[]
       }
+      marcar_candidatas_da_rota_como_travadas: {
+        Args: { destino: string; origem: string }
+        Returns: undefined
+      }
+      marcar_email_com_erro: {
+        Args: { erro: string; id_do_email: string }
+        Returns: undefined
+      }
+      marcar_email_como_enviado: {
+        Args: { id_do_email: string }
+        Returns: undefined
+      }
+      marcar_email_para_reenvio: {
+        Args: { id_do_email: string }
+        Returns: undefined
+      }
+      marcar_execucao_como_estornada: {
+        Args: {
+          motivo: string
+          registro: Omit<
+            Database["public"]["Tables"]["execucao"]["Row"],
+            Database["public"]["Tables"]["execucao"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
+      }
+      marcar_execucoes_como_fechadas: {
+        Args: { fechada_por: string; ids_das_execucoes: string[] }
+        Returns: string[]
+      }
+      marcar_linhas_no_lote: {
+        Args: { id_do_lote: string; ids_dos_itens: string[] }
+        Returns: undefined
+      }
+      marcar_lote_como_cancelado: {
+        Args: { id_do_lote: string }
+        Returns: undefined
+      }
+      marcar_lote_como_importado_se_completo: {
+        Args: { id_do_lote: string }
+        Returns: undefined
+      }
+      marcar_lotes_completos_como_fechados: {
+        Args: { ids_dos_lotes: string[] }
+        Returns: number
+      }
+      marcar_resultados_das_linhas: {
+        Args: { id_da_execucao: string; itens: Json }
+        Returns: undefined
+      }
       marcar_solicitacao_como_enviada: {
         Args: { id_da_solicitacao: string }
         Returns: string
@@ -1037,7 +1231,41 @@ export type Database = {
         Args: { id_da_solicitacao: string }
         Returns: undefined
       }
+      reenviar_email: { Args: { id_do_email: string }; Returns: string }
+      registrar_execucao: {
+        Args: {
+          arquivo_caminho: string
+          arquivo_nome: string
+          id_da_execucao?: string
+          id_do_lote: string
+          itens: Json
+          origem: Database["public"]["Enums"]["origem_execucao"]
+        }
+        Returns: Json
+      }
       remover_item: { Args: { id_do_item: string }; Returns: undefined }
+      reservar_emails_para_envio: {
+        Args: { ids_dos_emails?: string[] }
+        Returns: {
+          created_at: string
+          destinatarios: string[]
+          enviado_em: string | null
+          erro: string | null
+          evento: string
+          id: string
+          payload: NonNullable<Json>
+          processando_desde: string | null
+          status: string
+          tentativas: number
+          ultima_tentativa_em: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "fila_email"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       salvar_cd: {
         Args: {
           codigo: string
@@ -1065,14 +1293,77 @@ export type Database = {
         Args: { e_novo: boolean; produto: Json }
         Returns: number
       }
+      simular_execucao: {
+        Args: {
+          id_do_lote: string
+          itens: Json
+          origem: Database["public"]["Enums"]["origem_execucao"]
+        }
+        Returns: Json
+      }
       simular_importacao_produtos: { Args: { itens: Json }; Returns: Json }
       simular_itens: {
         Args: { id_da_solicitacao: string; itens: Json }
         Returns: Json
       }
+      simular_lotes: {
+        Args: { destino: string; filtros: Json; origem: string; teto: number }
+        Returns: Json
+      }
       upsert_produtos: { Args: { itens: Json }; Returns: Json }
+      validar_arquivo_da_execucao: {
+        Args: {
+          arquivo_caminho: string
+          arquivo_nome: string
+          origem: Database["public"]["Enums"]["origem_execucao"]
+        }
+        Returns: undefined
+      }
+      validar_email_pode_ser_reenviado: {
+        Args: { id_do_email: string }
+        Returns: undefined
+      }
+      validar_execucao_pode_ser_desfeita: {
+        Args: {
+          motivo: string
+          registro: Omit<
+            Database["public"]["Tables"]["execucao"]["Row"],
+            Database["public"]["Tables"]["execucao"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
+      }
       validar_lista_de_emails: {
         Args: { emails: string[] }
+        Returns: undefined
+      }
+      validar_lote_da_execucao: {
+        Args: {
+          id_do_lote: string
+          origem: Database["public"]["Enums"]["origem_execucao"]
+        }
+        Returns: undefined
+      }
+      validar_lote_pode_ser_cancelado: {
+        Args: {
+          registro: Omit<
+            Database["public"]["Tables"]["lote"]["Row"],
+            Database["public"]["Tables"]["lote"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
+      }
+      validar_lote_pode_ser_fechado: {
+        Args: {
+          registro: Omit<
+            Database["public"]["Tables"]["lote"]["Row"],
+            Database["public"]["Tables"]["lote"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
+      }
+      validar_parametros_dos_lotes: {
+        Args: { destino: string; filtros: Json; origem: string; teto: number }
         Returns: undefined
       }
       validar_previa_sem_erros: { Args: { previa: Json }; Returns: undefined }

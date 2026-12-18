@@ -43,6 +43,20 @@
       "when": 1797556556932,
       "tag": "0005_tela_da_solicitacao",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797596797756,
+      "tag": "0006_fila_de_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797596813590,
+      "tag": "0007_rpc_operacao",
+      "breakpoints": true
     }
   ]
 }
