@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 import {
-  APARENCIA_DA_CONFERENCIA,
   APARENCIA_DO_STATUS_DA_LINHA,
   APARENCIA_DO_STATUS_DA_SOLICITACAO,
   type StatusDaLinha,
@@ -50,20 +49,7 @@ export function SeloDoStatusDaSolicitacao({ status }: { status: StatusDaSolicita
   return <SeloDeStatus {...APARENCIA_DO_STATUS_DA_SOLICITACAO[status]} />;
 }
 
-interface PropriedadesDoSeloDaLinha {
-  status: StatusDaLinha;
-  estaEmConferencia?: boolean;
-}
-
-/** Status da linha; com resultado ainda não fechado, mostra também "Em conferência". */
-export function SeloDoStatusDaLinha({
-  status,
-  estaEmConferencia = false,
-}: PropriedadesDoSeloDaLinha) {
-  return (
-    <span className="inline-flex flex-wrap items-center gap-1">
-      <SeloDeStatus {...APARENCIA_DO_STATUS_DA_LINHA[status]} />
-      {estaEmConferencia && <SeloDeStatus {...APARENCIA_DA_CONFERENCIA} />}
-    </span>
-  );
+/** Status da linha: pendente → em processamento → transferido, parcial ou não realizado. */
+export function SeloDoStatusDaLinha({ status }: { status: StatusDaLinha }) {
+  return <SeloDeStatus {...APARENCIA_DO_STATUS_DA_LINHA[status]} />;
 }

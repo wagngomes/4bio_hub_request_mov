@@ -67,7 +67,7 @@ operação e admin. Para os testes de RLS, crie também uma segunda conta comerc
       conferência") e a mais antiga em aberto.
 - [ ] "Por solicitação": da mais antiga para a mais nova; busca funciona.
 - [ ] Expandir uma solicitação → linhas com status.
-- [ ] Processar uma linha como **Transferido** → fica "em conferência".
+- [ ] Processar uma linha como **Transferido** → status vira "Transferido".
 - [ ] Processar várias de uma vez como **Não realizado** sem motivo → pede motivo.
 - [ ] **Parcial** com quantidade em cada linha + motivo → grava.
 - [ ] Linha em lote: botão "Processar" desabilitado.
@@ -91,12 +91,13 @@ operação e admin. Para os testes de RLS, crie também uma segunda conta comerc
       editáveis; quantidade e data já preenchidas.
 - [ ] Mudar uma linha para 3 de 5 (com motivo) e outra para 0 (com motivo) →
       Importar retorno → prévia com os totais certos → Confirmar.
-- [ ] Comercial vê "Solicitou 5 · Executou 3 · em conferência".
+- [ ] Comercial vê a linha como "Parcial" (solicitou 5, executou 3) e a outra
+      como "Não realizado", com os motivos.
 - [ ] Importar um arquivo com erro (ex.: parcial sem motivo) → a prévia aponta a
       linha da planilha; Confirmar fica desabilitado; Descartar arquivo limpa.
 - [ ] Desfazer importação (com motivo) → linhas voltam para "em processamento".
 - [ ] Reimportar corrigido → lote vai para "Em conferência" → Fechar lote.
-- [ ] Depois de fechar: selo "em conferência" some; e-mail de retorno na fila
+- [ ] Depois de fechar: e-mail de retorno na fila
       (Admin → E-mails com erro fica vazio se o envio deu certo).
 - [ ] Baixar o arquivo original de uma importação.
 - [ ] Não vê o Admin.

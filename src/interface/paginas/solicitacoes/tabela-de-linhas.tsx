@@ -113,10 +113,7 @@ export function TabelaDeLinhas({
                   {formatarMoeda(linha.valor)}
                 </TableCell>
                 <TableCell>
-                  <SeloDoStatusDaLinha
-                    status={linha.status}
-                    estaEmConferencia={linha.estaEmConferencia}
-                  />
+                  <SeloDoStatusDaLinha status={linha.status} />
                   {linha.motivo && (
                     <span className="mt-1 block max-w-36 truncate text-xs text-status-falha">
                       {linha.motivo}

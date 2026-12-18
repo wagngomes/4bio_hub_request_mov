@@ -167,7 +167,7 @@ function ItemDaLinha({
             <Snowflake aria-label="Refrigerado" className="size-3.5 shrink-0 text-status-enviado" />
           )}
         </p>
-        <SeloDoStatusDaLinha status={linha.status} estaEmConferencia={linha.estaEmConferencia} />
+        <SeloDoStatusDaLinha status={linha.status} />
       </div>
       <p className="text-xs text-muted-foreground">
         {nomeDoCd(linha.origemCd)} → {nomeDoCd(linha.destinoCd)}

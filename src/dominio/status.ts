@@ -56,8 +56,3 @@ export function nomearStatusDaLinha(valor: string | null | undefined): string | 
   const status = STATUS_DA_LINHA.find((item) => item === valor);
   return status ? APARENCIA_DO_STATUS_DA_LINHA[status].rotulo : null;
 }
-
-export const APARENCIA_DA_CONFERENCIA: AparenciaDoStatus = {
-  rotulo: "Em conferência",
-  tom: "conferencia",
-};

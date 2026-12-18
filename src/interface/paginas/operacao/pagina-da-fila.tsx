@@ -299,10 +299,7 @@ function LinhasDaSolicitacaoNaFila({ solicitacao }: { solicitacao: ResumoDaSolic
               </p>
               {linha.motivo && <p className="text-xs text-status-falha">Motivo: {linha.motivo}</p>}
             </div>
-            <SeloDoStatusDaLinha
-              status={linha.status}
-              estaEmConferencia={linha.estaEmConferencia}
-            />
+            <SeloDoStatusDaLinha status={linha.status} />
             <Button
               size="sm"
               variant="outline"

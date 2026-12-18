@@ -185,6 +185,10 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
       o arquivo fica sem execução, o que é inofensivo.
     - O exceljs só é carregado ao exportar ou importar (import dinâmico).
 
+26. **Status da linha na tela:** só o status da linha (pendente → em processamento →
+    transferido, parcial ou não realizado). A linha **não** mostra "em conferência":
+    a conferência é do lote e da execução (abas e selos da tela de lotes), não da linha.
+
 ## Estrutura de pastas
 
 ```

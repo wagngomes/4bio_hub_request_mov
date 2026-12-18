@@ -68,7 +68,6 @@ function converterLinha(linha: LinhaDoItem): LinhaDaSolicitacao {
     valor: linha.valor ?? 0,
     status: linha.status ?? "pendente",
     motivo: linha.motivo,
-    estaEmConferencia: linha.esta_em_conferencia ?? false,
     podeSerEditada: linha.pode_ser_editada ?? false,
     loteNumero: linha.lote_numero,
     execucaoNumero: linha.execucao_numero,

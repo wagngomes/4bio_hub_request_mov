@@ -49,7 +49,6 @@ export interface LinhaDaSolicitacao {
   valor: number;
   status: StatusDaLinha;
   motivo: string | null;
-  estaEmConferencia: boolean;
   /** Pendente e fora de lote: o solicitante ainda pode alterar ou remover. */
   podeSerEditada: boolean;
   loteNumero: string | null;
