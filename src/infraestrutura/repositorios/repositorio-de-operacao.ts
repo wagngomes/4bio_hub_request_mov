@@ -1,4 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -25,9 +24,8 @@ import { traduzirErroDoBanco } from "./erros";
 import { limparTermoDeBusca, montarBuscaPorTexto } from "./filtros";
 import { listarSolicitacoesPorStatus } from "./repositorio-de-solicitacoes";
 
-// As views da 0009 entram nos tipos gerados depois que o Lovable aplicar a
-// migration; até lá, a leitura passa sem o tipo da view e o zod confere cada linha.
-const clienteDasViewsDaOperacao = supabase as unknown as SupabaseClient;
+// Nas views, o gerador de tipos marca toda coluna como opcional e nula; o zod
+// confere as que nunca chegam nulas e converte para o domínio.
 
 const numeroDoBanco = z.coerce.number();
 const textoOpcional = z.string().nullable();
@@ -88,7 +86,7 @@ export async function listarLinhasDisponiveisDaRota(
   origem: string,
   destino: string,
 ): Promise<LinhaDisponivel[]> {
-  const { data, error } = await clienteDasViewsDaOperacao
+  const { data, error } = await supabase
     .from("linha_disponivel_da_operacao")
     .select("*")
     .eq("origem_cd", origem)
@@ -121,10 +119,7 @@ const esquemaDosIndicadores = z
   }));
 
 export async function obterIndicadoresDaOperacao(): Promise<IndicadoresDaOperacao> {
-  const { data, error } = await clienteDasViewsDaOperacao
-    .from("indicadores_da_operacao")
-    .select("*")
-    .single();
+  const { data, error } = await supabase.from("indicadores_da_operacao").select("*").single();
   if (error) throw traduzirErroDoBanco(error);
   return esquemaDosIndicadores.parse(data);
 }
@@ -362,7 +357,7 @@ export async function listarLotes(
   filtros: FiltrosDosLotesDaLista,
 ): Promise<{ lotes: ResumoDoLote[]; total: number }> {
   const primeiraLinha = (filtros.pagina - 1) * ITENS_POR_PAGINA;
-  let consulta = clienteDasViewsDaOperacao
+  let consulta = supabase
     .from("lote_resumo")
     .select("*", { count: "exact" })
     .eq("status", filtros.status)
@@ -433,7 +428,7 @@ const esquemaDoResumoDaExecucao = z
 
 /** Execuções (importações) do lote, da mais recente à mais antiga. */
 export async function listarExecucoesDoLote(idDoLote: string): Promise<ResumoDaExecucao[]> {
-  const { data, error } = await clienteDasViewsDaOperacao
+  const { data, error } = await supabase
     .from("execucao_resumo")
     .select("*")
     .eq("lote_id", idDoLote)
