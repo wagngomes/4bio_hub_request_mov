@@ -63,9 +63,10 @@ Nunca use texto branco sobre o lima `#BAE55C`. Sobre ele, o texto é sempre
 - **Fonte:** **Inter** em tudo, inclusive títulos, códigos, SKUs e IDs
   técnicos (`--font-mono` também aponta para a Inter; os números usam
   `tabular-nums`). Nos e-mails: Inter, com Arial de reserva no Outlook.
-- **Cabeçalho e rodapé:** fundo `card`, com a faixa da marca no topo
-  (`faixa-da-marca`: verde escuro → verde → lima). Título do cabeçalho em
-  `text-base font-semibold`; ícones do rodapé em círculos verdes (`marca/10`).
+- **Cabeçalho e rodapé:** fundo `card`. Título do cabeçalho em
+  `text-base font-semibold`. Rodapé compacto, com a faixa da marca no topo
+  (`faixa-da-marca`: verde escuro → verde → lima) e os ícones em círculos
+  verdes (`marca/10`).
 - **Cards de indicador:** grade de pontos sutil (`fundo-pontilhado`, um ponto
   a cada 1,25rem, cor `--grade-pontilhada`), que se apaga em direção ao número.
   O ícone fica num quadrado verde claro (`marca/10`).
@@ -260,6 +261,10 @@ html {
   centralizado, divisórias verticais em `--brand-primary-dark`.
 - Corpo: linhas brancas, hover `bg-muted`, borda `--border`. Números à
   direita, texto à esquerda.
+- **Tabela de solicitações (Início):** cabeçalho discreto (`bg-muted/60`,
+  `text-xs` em maiúsculas), linhas separadas por borda **pontilhada**
+  (`border-dashed`), número da solicitação em negrito no verde da marca e
+  valor em reais **sem centavos** (`formatarMoedaSemCentavos`).
 - Tabela longa: cabeçalho `sticky top-0`, paginação embaixo (25 por página) e
   botão "Exportar CSV" no topo, à direita.
 

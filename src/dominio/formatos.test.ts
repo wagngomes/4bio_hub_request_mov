@@ -10,6 +10,8 @@ import {
   formatarDataHora,
   formatarDias,
   formatarMoeda,
+  formatarMoedaCompacta,
+  formatarMoedaSemCentavos,
   formatarNumero,
 } from "./formatos";
 
@@ -37,6 +39,22 @@ describe("formatarMoeda", () => {
 
   it("mostra traço sem valor", () => {
     expect(formatarMoeda(null)).toBe(TEXTO_PARA_VALOR_AUSENTE);
+  });
+});
+
+describe("formatarMoedaSemCentavos", () => {
+  it("arredonda para reais inteiros", () => {
+    expect(formatarMoedaSemCentavos(1447.5)).toBe(`R$${ESPACO_NAO_SEPARAVEL}1.448`);
+    expect(formatarMoedaSemCentavos(1447.49)).toBe(`R$${ESPACO_NAO_SEPARAVEL}1.447`);
+    expect(formatarMoedaSemCentavos(null)).toBe(TEXTO_PARA_VALOR_AUSENTE);
+  });
+});
+
+describe("formatarMoedaCompacta", () => {
+  it("abrevia milhares e milhões", () => {
+    expect(formatarMoedaCompacta(50000)).toMatch(/^R\$\s50\smil$/);
+    expect(formatarMoedaCompacta(1500000)).toMatch(/^R\$\s1,5\smi$/);
+    expect(formatarMoedaCompacta(null)).toBe(TEXTO_PARA_VALOR_AUSENTE);
   });
 });
 

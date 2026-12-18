@@ -12,7 +12,6 @@ export const TEMPO_DO_AVISO_DE_COPIADO_EM_MS = 2000;
 
 export const DIAS_PARA_ALERTA_AMBAR = 3;
 export const DIAS_PARA_ALERTA_VERMELHO = 7;
-export const DIAS_DA_JANELA_DE_CONCLUIDAS = 30;
 
 export const TAMANHO_MAXIMO_DO_ARQUIVO_EM_BYTES = 10 * 1024 * 1024;
 export const LINHAS_PARA_USAR_WEB_WORKER = 1000;
@@ -34,3 +33,11 @@ export const BUCKET_DE_ARQUIVOS_DE_IMPORTACAO = "arquivos-importacao";
 export const PASTA_DOS_ARQUIVOS_DE_EXECUCAO = "execucoes";
 export const TIPO_DO_EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 export const EXTENSAO_DO_EXCEL = ".xlsx";
+
+// Dashboard (/painel).
+export const MESES_DOS_PERIODOS_DO_PAINEL = [3, 6, 12] as const;
+export const MESES_DO_PERIODO_PADRAO_DO_PAINEL = 6;
+export const QUANTIDADE_DE_ROTAS_NO_PAINEL = 5;
+export const MINUTOS_POR_HORA = 60;
+export const HORAS_POR_DIA = 24;
+export const MESES_POR_ANO = 12;

@@ -174,18 +174,3 @@ export const ROTULO_DA_ABA_DO_INICIO: Record<AbaDoInicio, string> = {
 export function calcularAbaDoInicio(valor: unknown): AbaDoInicio {
   return ABAS_DO_INICIO.find((aba) => aba === valor) ?? ABA_INICIAL_DO_INICIO;
 }
-
-// ----------------------------------------------------------------- indicadores
-
-export interface IndicadoresDoInicio {
-  enviadas: number;
-  emExecucao: number;
-  concluidasNaJanela: number;
-  maisAntigaEmAberto: { numero: string | null; diasEmAberto: number } | null;
-}
-
-/** Início da janela de "concluídas nos últimos N dias". */
-export function calcularInicioDaJanelaDeConcluidas(agora: Date, diasDaJanela: number): Date {
-  const MILISSEGUNDOS_POR_DIA = 24 * 60 * 60 * 1000;
-  return new Date(agora.getTime() - diasDaJanela * MILISSEGUNDOS_POR_DIA);
-}

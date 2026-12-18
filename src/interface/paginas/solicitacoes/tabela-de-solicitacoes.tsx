@@ -6,7 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatarData, formatarMoeda } from "@/dominio/formatos";
+import { formatarData, formatarMoedaSemCentavos } from "@/dominio/formatos";
 import { formatarNumeroDaSolicitacao, type ResumoDaSolicitacao } from "@/dominio/solicitacao";
 import { BarraDeProgresso } from "@/interface/comum/barra-de-progresso";
 import { ChipDeDiasEmAberto } from "@/interface/comum/chip-de-dias-em-aberto";
@@ -25,10 +25,10 @@ export function TabelaDeSolicitacoes({
   aoAbrir,
 }: PropriedadesDaTabelaDeSolicitacoes) {
   return (
-    <div className="rounded-xl border bg-card">
+    <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
       <Table>
-        <TableHeader>
-          <TableRow>
+        <TableHeader className="bg-muted/60 [&_th]:h-11 [&_th]:px-3 [&_th]:text-xs [&_th]:font-semibold [&_th]:tracking-wide [&_th]:uppercase">
+          <TableRow className="hover:bg-transparent">
             <TableHead className="w-36">Número</TableHead>
             <TableHead>Título</TableHead>
             <TableHead>Solicitante</TableHead>
@@ -39,11 +39,12 @@ export function TabelaDeSolicitacoes({
             <TableHead className="w-28">Enviada em</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody className={cn(estaAtualizando && "opacity-60")}>
+        <TableBody className={cn("[&_td]:px-3 [&_td]:py-3", estaAtualizando && "opacity-60")}>
           {solicitacoes.map((solicitacao) => (
             <TableRow
               key={solicitacao.id}
-              className="cursor-pointer"
+              // Divisória pontilhada e sutil entre as linhas.
+              className="cursor-pointer border-dashed hover:bg-marca/5 dark:hover:bg-primary/5"
               onClick={() => aoAbrir(solicitacao)}
             >
               <TableCell>
@@ -55,8 +56,8 @@ export function TabelaDeSolicitacoes({
                     aoAbrir(solicitacao);
                   }}
                   className={cn(
-                    "rounded font-mono text-sm hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    solicitacao.numero === null && "text-muted-foreground italic",
+                    "rounded font-mono text-sm font-semibold text-marca hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:text-primary",
+                    solicitacao.numero === null && "font-normal text-muted-foreground italic",
                   )}
                 >
                   {formatarNumeroDaSolicitacao(solicitacao.numero)}
@@ -73,8 +74,8 @@ export function TabelaDeSolicitacoes({
                   total={solicitacao.quantidadeDeLinhas}
                 />
               </TableCell>
-              <TableCell className="text-right tabular-nums">
-                {formatarMoeda(solicitacao.valorTotal)}
+              <TableCell className="text-right font-medium tabular-nums">
+                {formatarMoedaSemCentavos(solicitacao.valorTotal)}
               </TableCell>
               <TableCell>
                 <ChipDeDiasEmAberto dias={solicitacao.diasEmAberto} />

@@ -21,7 +21,6 @@ import { AvisoDeErro } from "@/interface/comum/aviso-de-erro";
 import { EsqueletoDeTabela } from "@/interface/comum/esqueletos";
 import { EstadoVazio } from "@/interface/comum/estado-vazio";
 import { Paginacao, PRIMEIRA_PAGINA } from "@/interface/comum/paginacao";
-import { CardsDeIndicadores } from "./cards-de-indicadores";
 import { DialogoDeNovaSolicitacao } from "./dialogo-de-nova-solicitacao";
 import { PainelDaSolicitacao } from "./painel-da-solicitacao";
 import { TabelaDeSolicitacoes } from "./tabela-de-solicitacoes";
@@ -74,8 +73,6 @@ export function PaginaDeInicio({
           Nova solicitação
         </Button>
       </div>
-
-      <CardsDeIndicadores />
 
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">

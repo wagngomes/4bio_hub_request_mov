@@ -8,6 +8,17 @@ const LOCALIDADE = "pt-BR";
 export const TEXTO_PARA_VALOR_AUSENTE = "—";
 
 const formatadorDeMoeda = new Intl.NumberFormat(LOCALIDADE, { style: "currency", currency: "BRL" });
+const formatadorDeMoedaSemCentavos = new Intl.NumberFormat(LOCALIDADE, {
+  style: "currency",
+  currency: "BRL",
+  maximumFractionDigits: 0,
+});
+const formatadorDeMoedaCompacta = new Intl.NumberFormat(LOCALIDADE, {
+  style: "currency",
+  currency: "BRL",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
 const formatadorDeDataHora = new Intl.DateTimeFormat(LOCALIDADE, {
   timeZone: FUSO_HORARIO_DO_SISTEMA,
   day: "2-digit",
@@ -34,6 +45,18 @@ export function formatarNumero(valor: number | null | undefined, casasDecimais =
 export function formatarMoeda(valor: number | null | undefined): string {
   if (estaAusente(valor)) return TEXTO_PARA_VALOR_AUSENTE;
   return formatadorDeMoeda.format(valor);
+}
+
+/** Listas: 1447,50 → "R$ 1.448" (arredonda; o valor exato fica no detalhe). */
+export function formatarMoedaSemCentavos(valor: number | null | undefined): string {
+  if (estaAusente(valor)) return TEXTO_PARA_VALOR_AUSENTE;
+  return formatadorDeMoedaSemCentavos.format(valor);
+}
+
+/** Eixos e cards: 1.500.000 → "R$ 1,5 mi"; 50.000 → "R$ 50 mil". */
+export function formatarMoedaCompacta(valor: number | null | undefined): string {
+  if (estaAusente(valor)) return TEXTO_PARA_VALOR_AUSENTE;
+  return formatadorDeMoedaCompacta.format(valor);
 }
 
 /** Data do banco ("AAAA-MM-DD", sem fuso) → "DD/MM/AAAA". */

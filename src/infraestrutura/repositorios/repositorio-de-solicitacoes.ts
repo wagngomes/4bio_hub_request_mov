@@ -11,7 +11,6 @@ import {
   type AbaDoInicio,
   type CabecalhoDaSolicitacao,
   type ErroDoItem,
-  type IndicadoresDoInicio,
   type ItemParaSalvar,
   type LinhaDaSolicitacao,
   type ResultadoDaGravacaoDeItens,
@@ -130,52 +129,6 @@ export function listarSolicitacoes(filtros: FiltrosDoInicio): Promise<PaginaDeSo
     ordem: "mais_novas_primeiro",
     idDoCriador: filtros.idDoCriador,
   });
-}
-
-function consultarContagemDeSolicitacoes() {
-  return supabase.from("solicitacao").select("id", { count: "exact", head: true });
-}
-type ConsultaDeContagem = ReturnType<typeof consultarContagemDeSolicitacoes>;
-
-async function contarSolicitacoes(
-  filtrar: (consulta: ConsultaDeContagem) => ConsultaDeContagem,
-): Promise<number> {
-  const { count, error } = await filtrar(consultarContagemDeSolicitacoes());
-  if (error) throw traduzirErroDoBanco(error);
-  return count ?? 0;
-}
-
-/** Cards do Início, sobre o que o usuário pode ver. */
-export async function obterIndicadoresDoInicio(
-  inicioDaJanelaDeConcluidas: Date,
-): Promise<IndicadoresDoInicio> {
-  const [enviadas, emExecucao, concluidasNaJanela, maisAntiga] = await Promise.all([
-    contarSolicitacoes((consulta) => consulta.eq("status", "enviada")),
-    contarSolicitacoes((consulta) => consulta.eq("status", "em_execucao")),
-    contarSolicitacoes((consulta) =>
-      consulta
-        .in("status", ["concluida", "concluida_com_pendencias"])
-        .gte("concluida_em", inicioDaJanelaDeConcluidas.toISOString()),
-    ),
-    supabase
-      .from("solicitacao_resumo")
-      .select("numero, dias_em_aberto")
-      .not("dias_em_aberto", "is", null)
-      .order("dias_em_aberto", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-  ]);
-  if (maisAntiga.error) throw traduzirErroDoBanco(maisAntiga.error);
-
-  return {
-    enviadas,
-    emExecucao,
-    concluidasNaJanela,
-    maisAntigaEmAberto:
-      maisAntiga.data?.dias_em_aberto != null
-        ? { numero: maisAntiga.data.numero, diasEmAberto: maisAntiga.data.dias_em_aberto }
-        : null,
-  };
 }
 
 /** Linhas de um lote (tela de lotes), na ordem da solicitação e da linha. */

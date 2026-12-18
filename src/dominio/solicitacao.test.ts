@@ -4,7 +4,6 @@ import { LIMITE_DE_LINHAS_POR_SOLICITACAO } from "./constantes";
 import {
   ABAS_DO_INICIO,
   calcularAbaDoInicio,
-  calcularInicioDaJanelaDeConcluidas,
   calcularLinhasRestantes,
   converterQuantidadeDigitada,
   esquemaDaInativacao,
@@ -41,13 +40,6 @@ describe("formatos", () => {
   it("rascunho aparece como 'Rascunho'", () => {
     expect(formatarNumeroDaSolicitacao(null)).toBe("Rascunho");
     expect(formatarNumeroDaSolicitacao("SOL-2026-0001")).toBe("SOL-2026-0001");
-  });
-
-  it("janela de 30 dias", () => {
-    const agora = new Date("2026-12-31T12:00:00Z");
-    expect(calcularInicioDaJanelaDeConcluidas(agora, 30).toISOString()).toBe(
-      "2026-12-01T12:00:00.000Z",
-    );
   });
 });
 
