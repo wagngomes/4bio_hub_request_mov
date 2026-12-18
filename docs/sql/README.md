@@ -27,15 +27,7 @@ Já aplicados e testados no Cloud:
 - `0004_dominios_permitidos.sql` (→ `drizzle/migrations/0003_dominios_permitidos.sql`)
 - `0005_storage_arquivos_importacao.sql` (→ `drizzle/migrations/0004_storage_arquivos_importacao.sql`).
   O bucket `arquivos-importacao` é criado à parte, na tela de Storage do Cloud.
-
-Aguardando aplicação:
-
-- `0006_tela_da_solicitacao.sql`: corrige o nome do solicitante na view
-  `solicitacao_resumo` (quem não era admin não via as solicitações dos outros),
-  acrescenta `aceita_alteracao` e `pode_ser_inativada` na view e cria
-  `simular_itens` e `listar_historico_da_solicitacao`. Depois de aplicar e
-  regenerar os tipos, tirar o `chamarRpcSemTipo` e o tipo estendido de
-  `repositorio-de-solicitacoes.ts`.
+- `0006_tela_da_solicitacao.sql` (→ `drizzle/migrations/0005_tela_da_solicitacao.sql`)
 
 ## Domínios de e-mail aceitos
 

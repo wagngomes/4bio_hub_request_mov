@@ -1,4 +1,3 @@
-import type { PostgrestError } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -22,20 +21,8 @@ import { limparTermoDeBusca, montarBuscaPorTexto } from "./filtros";
 
 // Nas views, o gerador de tipos marca toda coluna como opcional; as que vêm da
 // tabela com "not null" nunca chegam nulas.
-// As duas colunas da 0006 entram aqui até o Lovable regenerar os tipos.
-type LinhaDoResumo = Tables<"solicitacao_resumo"> & {
-  aceita_alteracao?: boolean | null;
-  pode_ser_inativada?: boolean | null;
-};
+type LinhaDoResumo = Tables<"solicitacao_resumo">;
 type LinhaDoItem = Tables<"solicitacao_item_detalhado">;
-
-// RPCs da 0006 (simular_itens, listar_historico_da_solicitacao): sem tipo até o
-// Lovable regenerar types.ts. Depois, trocar por supabase.rpc direto.
-type ChamadaDeRpcSemTipo = (
-  nome: string,
-  argumentos: Record<string, unknown>,
-) => PromiseLike<{ data: unknown; error: PostgrestError | null }>;
-const chamarRpcSemTipo = supabase.rpc.bind(supabase) as unknown as ChamadaDeRpcSemTipo;
 
 function converterResumo(linha: LinhaDoResumo): ResumoDaSolicitacao {
   return {
@@ -203,7 +190,9 @@ const esquemaDoEventoDoHistorico = z.object({
 
 /** Histórico da solicitação e das linhas, do mais recente ao mais antigo. */
 export async function listarHistoricoDaSolicitacao(id: string): Promise<EventoDoHistorico[]> {
-  const { data, error } = await chamarRpcSemTipo("listar_historico_da_solicitacao", {
+  // O zod confere o formato: o tipo gerado marca usuario_nome como não nulo, mas
+  // ele vem nulo quando a alteração não tem usuário (ex.: rotina automática).
+  const { data, error } = await supabase.rpc("listar_historico_da_solicitacao", {
     id_da_solicitacao: id,
   });
   if (error) throw traduzirErroDoBanco(error);
@@ -285,7 +274,7 @@ export async function simularItens(
   id: string,
   itens: readonly ItemParaSalvar[],
 ): Promise<ErroDoItem[]> {
-  const { data, error } = await chamarRpcSemTipo("simular_itens", {
+  const { data, error } = await supabase.rpc("simular_itens", {
     id_da_solicitacao: id,
     itens: itens.map(converterItemParaOBanco),
   });
