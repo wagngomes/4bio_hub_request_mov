@@ -16,7 +16,7 @@ import {
 import { listarNavegacaoDoPerfil, type ItemDeNavegacao } from "@/dominio/navegacao";
 import type { Perfil } from "@/dominio/perfil";
 import { ICONES_DE_NAVEGACAO } from "./icones-de-navegacao";
-import { MarcaDoSistema, NOME_DO_SISTEMA, SUBTITULO_DO_SISTEMA } from "./logo";
+import { LogoDa4bio, MarcaDoSistema, NOME_DO_SISTEMA, SUBTITULO_DO_SISTEMA } from "./logo";
 
 export interface UsuarioDaBarraLateral {
   nome: string;
@@ -45,10 +45,12 @@ export function BarraLateral({ usuario, aoSair }: PropriedadesDaBarraLateral) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-14 justify-center border-b border-sidebar-border">
-        <div className="flex items-center gap-2 px-1">
-          <MarcaDoSistema />
-          <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-            <p className="truncate text-sm font-bold">{NOME_DO_SISTEMA}</p>
+        <div className="flex items-center gap-2.5 px-1">
+          {/* Recolhida: só o quadrado; aberta: o logo oficial em branco sobre o verde. */}
+          <MarcaDoSistema className="hidden group-data-[collapsible=icon]:grid" />
+          <LogoDa4bio variante="branco" className="h-6 group-data-[collapsible=icon]:hidden" />
+          <div className="min-w-0 border-l border-sidebar-foreground/20 pl-2.5 group-data-[collapsible=icon]:hidden">
+            <p className="truncate text-xs font-semibold">{NOME_DO_SISTEMA}</p>
             <p className="truncate text-xs text-sidebar-foreground/70">{SUBTITULO_DO_SISTEMA}</p>
           </div>
         </div>

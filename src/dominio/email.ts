@@ -112,9 +112,9 @@ function lerConteudo<Esquema extends z.ZodType>(esquema: Esquema, payload: unkno
  * os tokens do style.md vão escritos aqui, uma vez só.
  */
 const CORES_DO_EMAIL = {
-  marca: "#4f7f43",
-  marcaEscura: "#2f5530",
-  texto: "#2b2b2b",
+  marca: "#386b3d",
+  marcaEscura: "#24472a",
+  texto: "#1d1d1b",
   textoSecundario: "#6b7280",
   borda: "#e5e7eb",
   fundo: "#fbfbfb",

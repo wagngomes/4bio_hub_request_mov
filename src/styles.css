@@ -88,11 +88,11 @@
 
 :root {
   /* Marca (verde) */
-  --brand-primary: #4f7f43;
-  --brand-primary-dark: #2f5530;
-  --brand-accent: #bfe45c;
-  --brand-primary-light: #6e9a52; /* fim do gradiente da tela de login */
-  --brand-graphite: #2b2b2b;
+  --brand-primary: #386b3d; /* verde do logo */
+  --brand-primary-dark: #24472a;
+  --brand-accent: #bae55c; /* lima do "4" do logo */
+  --brand-primary-light: #4f8a54; /* fim do gradiente da tela de login */
+  --brand-graphite: #1d1d1b; /* preto do logo */
   --brand-gray-light: #f5f5f5;
   --brand-gray-background: #fbfbfb; /* --brand-gray-light a 40% sobre branco */
 

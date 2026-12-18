@@ -23,24 +23,38 @@ em toda tela e componente novo.
 
 ## 2. Paleta de marca
 
-| Token | DRP_AI (antes) | **Verde (agora)** | Uso |
-|---|---|---|---|
-| `--brand-primary` | `#7FD9CD` turquesa | **`#4F7F43`** | Botão principal, cabeçalho de tabela, faixa do topo, chip ativo, foco |
-| `--brand-primary-dark` | `#16455C` petróleo | **`#2F5530`** | Sidebar, logo, títulos, borda e texto do botão outline |
-| `--brand-accent` | `#2E9B7C` verde-água | **`#BFE45C`** lima | Destaque pontual: item ativo da sidebar, badge "novo" |
-| `--brand-graphite` | `#2B2B2B` | `#2B2B2B` | Texto principal e navegação |
-| `--brand-gray-light` | `#F5F5F5` | `#F5F5F5` | Fundos secundários, hover de linha |
-| `--background` | `#FFFFFF` | `#FFFFFF` | Cards, diálogos, campos |
-| `--fundo-da-aplicacao` | — | `#FBFBFB` | Fundo da casca das telas (`--brand-gray-light` a 40% sobre branco). No escuro, igual a `--background` |
+As cores vêm do logo oficial da 4BIO (`src/assets/marca/`): o verde das
+letras "BIO", o lima do "4" e o preto da versão monocromática.
+
+| Token | Cor | Uso |
+|---|---|---|
+| `--brand-primary` | **`#386B3D`** verde do logo | Botão principal, cabeçalho de tabela, faixa do topo, chip ativo, foco |
+| `--brand-primary-dark` | **`#24472A`** | Sidebar, títulos, borda e texto do botão outline |
+| `--brand-accent` | **`#BAE55C`** lima do logo | Destaque pontual: item ativo da sidebar, badge "novo" |
+| `--brand-primary-light` | `#4F8A54` | Fim do gradiente do painel de entrada |
+| `--brand-graphite` | `#1D1D1B` preto do logo | Texto principal e navegação |
+| `--brand-gray-light` | `#F5F5F5` | Fundos secundários, hover de linha |
+| `--background` | `#FFFFFF` | Cards, diálogos, campos |
+| `--fundo-da-aplicacao` | `#FBFBFB` | Fundo da casca das telas (`--brand-gray-light` a 40% sobre branco). No escuro, igual a `--background` |
+
+**Logo (`LogoDa4bio`, em `interface/layout/logo.tsx`):**
+
+- **colorido** sobre fundo claro; **branco** sobre o verde (sidebar, painel de
+  entrada) e no tema escuro (`LogoDa4bioAdaptavel` troca sozinho); **preto**
+  para impressão.
+- Nunca recolorir, esticar ou pôr sombra no logo. A altura define o tamanho
+  (`h-6` na sidebar, `h-12` no painel de entrada); a largura acompanha.
+- Barra lateral recolhida: o quadrado lima com o ícone (`MarcaDoSistema`).
 
 **Contraste (WCAG), conferido:**
 
-- branco sobre `#4F7F43`: **4,72:1** (passa no AA)
-- branco sobre `#2F5530`: **8,53:1**
-- `#2F5530` sobre `#BFE45C`: **5,87:1**
+- branco sobre `#386B3D`: **6,29:1** (passa no AA)
+- branco sobre `#24472A`: **10,45:1**
+- `#24472A` sobre `#BAE55C`: **7,19:1**
+- `#1D1D1B` sobre `#FBFBFB`: **16,32:1**
 
-Nunca use texto branco sobre o lima `#BFE45C`. Sobre ele, o texto é sempre
-`#2F5530`.
+Nunca use texto branco sobre o lima `#BAE55C`. Sobre ele, o texto é sempre
+`#24472A`.
 
 ---
 
@@ -75,10 +89,10 @@ Nunca use texto branco sobre o lima `#BFE45C`. Sobre ele, o texto é sempre
 ```css
 :root {
   /* Marca (verde) */
-  --brand-primary: #4f7f43;
-  --brand-primary-dark: #2f5530;
-  --brand-accent: #bfe45c;
-  --brand-graphite: #2b2b2b;
+  --brand-primary: #386b3d;
+  --brand-primary-dark: #24472a;
+  --brand-accent: #bae55c;
+  --brand-graphite: #1d1d1b;
   --brand-gray-light: #f5f5f5;
 
   --background: #ffffff;
@@ -124,7 +138,7 @@ Nunca use texto branco sobre o lima `#BFE45C`. Sobre ele, o texto é sempre
   --viz-cat-5: #e87ba4;
   --viz-cat-6: #008300;
   --viz-outras: #8b8b86;
-  --viz-barra: #4f7f43; /* barra de magnitude: uma cor só */
+  --viz-barra: #386b3d; /* barra de magnitude: uma cor só */
 
   /* Faixas de dias de estoque: cores de NEGÓCIO, não mudam com o tema */
   --faixa-zero: #2b2b2b;
@@ -200,9 +214,9 @@ html {
 
 | Token | Hex | HSL |
 |---|---|---|
-| primary | `#4F7F43` | `108 31% 38%` |
-| primary-dark / sidebar | `#2F5530` | `122 29% 26%` |
-| accent (lima) | `#BFE45C` | `76 72% 63%` |
+| primary | `#386B3D` | `126 31% 32%` |
+| primary-dark / sidebar | `#24472A` | `130 33% 21%` |
+| accent (lima) | `#BAE55C` | `79 72% 63%` |
 | foreground (grafite) | `#2B2B2B` | `0 0% 17%` |
 | secondary / muted | `#F5F5F5` | `0 0% 96%` |
 | muted-foreground | `#6B7280` | `220 9% 46%` |
@@ -221,8 +235,8 @@ html {
 
 | Variante | Aparência | Quando usar |
 |---|---|---|
-| **default** | fundo `--primary` (#4F7F43), texto branco, `font-medium`, hover `bg-primary/80` | Ação principal da tela ("Gerar arquivo", "Importar") |
-| **outline** | fundo branco, borda e texto `--brand-primary-dark` (#2F5530), hover `bg-muted` | Ação secundária ao lado da principal ("Limpar códigos") |
+| **default** | fundo `--primary` (#386B3D), texto branco, `font-medium`, hover `bg-primary/80` | Ação principal da tela ("Gerar arquivo", "Importar") |
+| **outline** | fundo branco, borda e texto `--brand-primary-dark` (#24472A), hover `bg-muted` | Ação secundária ao lado da principal ("Limpar códigos") |
 | **secondary** | fundo `--secondary`, texto `--brand-primary-dark` | Ações neutras em toolbars |
 | **ghost** | sem fundo, hover `bg-muted` | Ícones, ações em linha de tabela |
 | **destructive** | `bg-destructive/10 text-destructive` | Excluir, limpar base |
@@ -235,7 +249,7 @@ html {
 
 ### Cabeçalho de tabela (padrão da referência)
 
-- Fundo **`--primary` (#4F7F43)**, texto **branco**, `font-semibold`,
+- Fundo **`--primary` (#386B3D)**, texto **branco**, `font-semibold`,
   centralizado, divisórias verticais em `--brand-primary-dark`.
 - Corpo: linhas brancas, hover `bg-muted`, borda `--border`. Números à
   direita, texto à esquerda.
@@ -267,7 +281,7 @@ html {
 
 ### Sidebar
 
-- Fundo `--sidebar` (#2F5530), texto branco. O item ativo usa
+- Fundo `--sidebar` (#24472A), texto branco. O item ativo usa
   `--sidebar-primary` (lima) com texto verde-escuro. Hover em
   `--sidebar-accent`.
 - Pode ser recolhida para `4.5rem` (só ícones) a partir de `md`. No celular,
@@ -332,6 +346,6 @@ html {
 
 - Usar verde para indicar "status bom". Para isso existem as faixas e as
   cores de status.
-- Colocar texto branco sobre o lima `#BFE45C`.
+- Colocar texto branco sobre o lima `#BAE55C`.
 - Reintroduzir turquesa ou azul-petróleo do DRP_AI.
 - Criar tamanhos em `px` fixos. Use `rem` para respeitar a escala de 85%.

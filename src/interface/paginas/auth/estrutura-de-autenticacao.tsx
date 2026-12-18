@@ -1,7 +1,12 @@
 import { ChartColumn, ClipboardList, Truck, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { MarcaDoSistema, NOME_DO_SISTEMA, SUBTITULO_DO_SISTEMA } from "@/interface/layout/logo";
+import {
+  LogoDa4bio,
+  LogoDa4bioAdaptavel,
+  NOME_DO_SISTEMA,
+  SUBTITULO_DO_SISTEMA,
+} from "@/interface/layout/logo";
 
 interface DestaqueDoSistema {
   titulo: string;
@@ -25,10 +30,10 @@ export function EstruturaDeAutenticacao({ children }: { children: ReactNode }) {
       <aside className="fundo-do-painel-de-entrada relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex lg:w-1/2">
         <CirculosDecorativos />
 
-        <div className="relative flex items-center gap-3">
-          <MarcaDoSistema className="size-10" />
-          <div>
-            <p className="text-xl font-bold">{NOME_DO_SISTEMA}</p>
+        <div className="relative flex items-center gap-4">
+          <LogoDa4bio variante="branco" className="h-12" />
+          <div className="border-l border-white/25 pl-4">
+            <p className="text-lg font-bold">{NOME_DO_SISTEMA}</p>
             <p className="text-sm text-white/70">{SUBTITULO_DO_SISTEMA}</p>
           </div>
         </div>
@@ -56,9 +61,9 @@ export function EstruturaDeAutenticacao({ children }: { children: ReactNode }) {
       </aside>
 
       <main className="flex flex-1 flex-col items-center justify-center overflow-y-auto bg-muted p-8">
-        <div className="mb-6 flex items-center gap-2 lg:hidden">
-          <MarcaDoSistema />
-          <span className="text-lg font-bold">{NOME_DO_SISTEMA}</span>
+        <div className="mb-6 flex flex-col items-center gap-1 lg:hidden">
+          <LogoDa4bioAdaptavel className="h-10" />
+          <span className="text-sm text-muted-foreground">{SUBTITULO_DO_SISTEMA}</span>
         </div>
         <div className="w-full max-w-md rounded-2xl border bg-card p-8 shadow-xl">{children}</div>
       </main>
