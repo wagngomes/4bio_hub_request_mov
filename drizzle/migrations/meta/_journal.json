@@ -57,6 +57,13 @@
       "when": 1797596813590,
       "tag": "0007_rpc_operacao",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797598316503,
+      "tag": "0008_telas_da_operacao",
+      "breakpoints": true
     }
   ]
 }

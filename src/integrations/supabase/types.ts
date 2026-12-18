@@ -183,6 +183,13 @@ export type Database = {
             referencedRelation: "lote"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "execucao_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lote_resumo"
+            referencedColumns: ["id"]
+          },
         ]
       }
       fila_email: {
@@ -609,6 +616,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "solicitacao_item_execucao_id_fkey"
+            columns: ["execucao_id"]
+            isOneToOne: false
+            referencedRelation: "execucao_resumo"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "solicitacao_item_executado_por_fkey"
             columns: ["executado_por"]
             isOneToOne: false
@@ -620,6 +634,13 @@ export type Database = {
             columns: ["lote_id"]
             isOneToOne: false
             referencedRelation: "lote"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lote_resumo"
             referencedColumns: ["id"]
           },
           {
@@ -685,6 +706,173 @@ export type Database = {
       }
     }
     Views: {
+      execucao_resumo: {
+        Row: {
+          arquivo_caminho: string | null
+          arquivo_nome: string | null
+          created_at: string | null
+          criado_por: string | null
+          criado_por_nome: string | null
+          estornada_em: string | null
+          fechada_em: string | null
+          id: string | null
+          lote_id: string | null
+          lote_numero: string | null
+          motivo_estorno: string | null
+          numero: string | null
+          origem: Database["public"]["Enums"]["origem_execucao"] | null
+          pode_ser_desfeita: boolean | null
+          quantidade_de_linhas: number | null
+          resumo: Json | null
+          status: Database["public"]["Enums"]["status_execucao"] | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "execucao_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "execucao_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lote"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "execucao_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lote_resumo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      indicadores_da_operacao: {
+        Row: {
+          linhas_pendentes: number | null
+          lotes_abertos: number | null
+          lotes_importados: number | null
+          mais_antiga_dias_em_aberto: number | null
+          mais_antiga_numero: string | null
+          valor_pendente: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      linha_disponivel_da_operacao: {
+        Row: {
+          cmv_unitario: number | null
+          destino_cd: string | null
+          destino_nome: string | null
+          id: string | null
+          linha: number | null
+          origem_cd: string | null
+          origem_nome: string | null
+          possui_cmv: boolean | null
+          produto_codigo: number | null
+          produto_comprador: string | null
+          produto_descricao: string | null
+          produto_laboratorio: string | null
+          produto_tipo_de_conservacao: string | null
+          produto_tributacao: string | null
+          quantidade_solicitada: number | null
+          solicitacao_enviada_em: string | null
+          solicitacao_id: string | null
+          solicitacao_numero: string | null
+          solicitacao_titulo: string | null
+          solicitante_nome: string | null
+          valor: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "solicitacao_item_destino_cd_fkey"
+            columns: ["destino_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_origem_cd_fkey"
+            columns: ["origem_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_produto_codigo_fkey"
+            columns: ["produto_codigo"]
+            isOneToOne: false
+            referencedRelation: "produto"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao_resumo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lote_resumo: {
+        Row: {
+          cancelado_em: string | null
+          created_at: string | null
+          criado_por: string | null
+          criado_por_nome: string | null
+          destino_cd: string | null
+          destino_nome: string | null
+          fechado_em: string | null
+          filtros: Json | null
+          id: string | null
+          numero: string | null
+          origem_cd: string | null
+          origem_nome: string | null
+          pode_ser_cancelado: boolean | null
+          pode_ser_fechado: boolean | null
+          quantidade_de_linhas: number | null
+          quantidade_de_linhas_com_resultado: number | null
+          status: Database["public"]["Enums"]["status_lote"] | null
+          teto_valor: number | null
+          valor_total: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "lote_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lote_destino_cd_fkey"
+            columns: ["destino_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "lote_origem_cd_fkey"
+            columns: ["origem_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+        ]
+      }
       solicitacao_item_detalhado: {
         Row: {
           cmv_unitario: number | null
@@ -733,6 +921,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "solicitacao_item_execucao_id_fkey"
+            columns: ["execucao_id"]
+            isOneToOne: false
+            referencedRelation: "execucao_resumo"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "solicitacao_item_executado_por_fkey"
             columns: ["executado_por"]
             isOneToOne: false
@@ -744,6 +939,13 @@ export type Database = {
             columns: ["lote_id"]
             isOneToOne: false
             referencedRelation: "lote"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lote_resumo"
             referencedColumns: ["id"]
           },
           {
@@ -885,6 +1087,25 @@ export type Database = {
         }
         Returns: Json
       }
+      calcular_execucao_e_a_ultima_do_lote: {
+        Args: { id_da_execucao: string }
+        Returns: boolean
+      }
+      calcular_execucao_pode_ser_desfeita: {
+        Args: {
+          id_da_execucao: string
+          status: Database["public"]["Enums"]["status_execucao"]
+        }
+        Returns: boolean
+      }
+      calcular_linha_esta_disponivel_para_a_operacao: {
+        Args: {
+          lote_id: string
+          status_da_linha: Database["public"]["Enums"]["status_item"]
+          status_da_solicitacao: Database["public"]["Enums"]["status_solicitacao"]
+        }
+        Returns: boolean
+      }
       calcular_linha_pode_ser_editada: {
         Args: {
           lote_id: string
@@ -912,6 +1133,17 @@ export type Database = {
       calcular_lista_de_emails: {
         Args: { emails: string[] }
         Returns: string[]
+      }
+      calcular_lote_pode_ser_cancelado: {
+        Args: {
+          possui_linha_com_resultado: boolean
+          status: Database["public"]["Enums"]["status_lote"]
+        }
+        Returns: boolean
+      }
+      calcular_lote_pode_ser_fechado: {
+        Args: { status: Database["public"]["Enums"]["status_lote"] }
+        Returns: boolean
       }
       calcular_lotes: {
         Args: { destino: string; filtros: Json; origem: string; teto: number }
