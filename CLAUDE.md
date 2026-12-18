@@ -158,6 +158,17 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     - E-mails de retorno no fechamento: `solicitacao_concluida` se a
       solicitação terminou; senão `linha_nao_realizada` se alguma linha das
       execuções fechadas não foi realizada (parcial não dispara).
+24. **Telas da operação (T11):** `operacao` e `admin` abrem e alteram as três telas
+    (`PERFIS_DA_OPERACAO`; as RPCs aceitam os dois).
+    - Leitura pelas views da `0009`: `linha_disponivel_da_operacao` (Lake),
+      `indicadores_da_operacao` (cards), `lote_resumo` e `execucao_resumo`. As flags
+      `pode_ser_cancelado`, `pode_ser_fechado` e `pode_ser_desfeita` vêm de funções
+      `calcular_*` que as validações da 0008 também usam.
+    - Processar na tela (fila e Lake) = um resultado para as linhas escolhidas:
+      `simular_execucao('tela')` e, sem erro, `registrar_execucao('tela')`. Só linhas
+      com `pode_ser_editada` (pendente e fora de lote).
+    - Os filtros do lote mostram como opções os valores das linhas da rota. A tela
+      não filtra as linhas: quem aplica o filtro é a simulação do banco.
 
 ## Estrutura de pastas
 

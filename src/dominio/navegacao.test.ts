@@ -107,6 +107,16 @@ describe("guarda da área logada", () => {
     expect(calcularRedirecionamentoDaAreaLogada(admin, "/operacao")).toBeNull();
   });
 
+  it("admin abre e altera as telas da operação (fila, Lake e lotes)", () => {
+    for (const caminho of ["/operacao", "/operacao/lake", "/operacao/lotes"]) {
+      expect(perfilPodeAcessar("admin", caminho)).toBe(true);
+      expect(calcularRedirecionamentoDaAreaLogada(admin, caminho)).toBeNull();
+    }
+    expect(caminhosDoPerfil("admin")).toEqual(
+      expect.arrayContaining(["/operacao", "/operacao/lake", "/operacao/lotes"]),
+    );
+  });
+
   it("o caminho inicial de cada perfil é sempre liberado para ele (sem laço)", () => {
     for (const usuario of [comercial, operacao, admin]) {
       const caminhoInicial = calcularCaminhoInicialDoUsuario(usuario);

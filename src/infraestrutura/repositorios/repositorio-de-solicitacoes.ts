@@ -5,6 +5,7 @@ import type { Json, Tables } from "@/integrations/supabase/types";
 import { ITENS_POR_PAGINA } from "@/dominio/constantes";
 import type { EventoDoHistorico } from "@/dominio/historico";
 import { CONSERVACAO_REFRIGERADA, SITUACOES_DO_PRODUTO } from "@/dominio/produto";
+import type { StatusDaSolicitacao } from "@/dominio/status";
 import {
   STATUS_DA_ABA_DO_INICIO,
   type AbaDoInicio,
@@ -87,25 +88,49 @@ export interface PaginaDeSolicitacoes {
   total: number;
 }
 
+export interface FiltrosPorStatus {
+  status: readonly StatusDaSolicitacao[];
+  busca: string;
+  pagina: number;
+  /** Início: as mais novas primeiro. Fila da operação: as enviadas há mais tempo. */
+  ordem: "mais_novas_primeiro" | "mais_antigas_primeiro";
+  idDoCriador?: string | null;
+}
+
 /** O RLS decide o que cada um vê (comercial: só as próprias). */
-export async function listarSolicitacoes(filtros: FiltrosDoInicio): Promise<PaginaDeSolicitacoes> {
+export async function listarSolicitacoesPorStatus(
+  filtros: FiltrosPorStatus,
+): Promise<PaginaDeSolicitacoes> {
   const primeiraLinha = (filtros.pagina - 1) * ITENS_POR_PAGINA;
-  let consulta = supabase
+  const consultaBase = supabase
     .from("solicitacao_resumo")
     .select("*", { count: "exact" })
-    .in("status", [...STATUS_DA_ABA_DO_INICIO[filtros.aba]])
-    .order("created_at", { ascending: false })
-    .range(primeiraLinha, primeiraLinha + ITENS_POR_PAGINA - 1);
+    .in("status", [...filtros.status]);
+  let consulta = (
+    filtros.ordem === "mais_antigas_primeiro"
+      ? consultaBase.order("enviada_em", { ascending: true }).order("numero")
+      : consultaBase.order("created_at", { ascending: false })
+  ).range(primeiraLinha, primeiraLinha + ITENS_POR_PAGINA - 1);
 
   const termo = limparTermoDeBusca(filtros.busca);
   if (termo !== "") {
     consulta = consulta.or(montarBuscaPorTexto(["numero", "titulo", "criado_por_nome"], termo));
   }
-  if (filtros.idDoCriador !== null) consulta = consulta.eq("criado_por", filtros.idDoCriador);
+  if (filtros.idDoCriador) consulta = consulta.eq("criado_por", filtros.idDoCriador);
 
   const { data, error, count } = await consulta;
   if (error) throw traduzirErroDoBanco(error);
   return { solicitacoes: data.map(converterResumo), total: count ?? 0 };
+}
+
+export function listarSolicitacoes(filtros: FiltrosDoInicio): Promise<PaginaDeSolicitacoes> {
+  return listarSolicitacoesPorStatus({
+    status: STATUS_DA_ABA_DO_INICIO[filtros.aba],
+    busca: filtros.busca,
+    pagina: filtros.pagina,
+    ordem: "mais_novas_primeiro",
+    idDoCriador: filtros.idDoCriador,
+  });
 }
 
 function consultarContagemDeSolicitacoes() {
@@ -152,6 +177,18 @@ export async function obterIndicadoresDoInicio(
         ? { numero: maisAntiga.data.numero, diasEmAberto: maisAntiga.data.dias_em_aberto }
         : null,
   };
+}
+
+/** Linhas de um lote (tela de lotes), na ordem da solicitação e da linha. */
+export async function listarLinhasDoLote(idDoLote: string): Promise<LinhaDaSolicitacao[]> {
+  const { data, error } = await supabase
+    .from("solicitacao_item_detalhado")
+    .select("*")
+    .eq("lote_id", idDoLote)
+    .order("solicitacao_id")
+    .order("linha");
+  if (error) throw traduzirErroDoBanco(error);
+  return data.map(converterLinha);
 }
 
 export async function listarLinhasDaSolicitacao(

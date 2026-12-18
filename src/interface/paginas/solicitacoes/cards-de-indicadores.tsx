@@ -1,11 +1,10 @@
-import { CheckCircle2, Clock, Hourglass, Send, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { CheckCircle2, Clock, Hourglass, Send } from "lucide-react";
 
-import { Skeleton } from "@/components/ui/skeleton";
 import { useIndicadoresDoInicio } from "@/aplicacao/hooks/use-solicitacoes";
 import { DIAS_DA_JANELA_DE_CONCLUIDAS } from "@/dominio/constantes";
 import { formatarDias, formatarNumero, TEXTO_PARA_VALOR_AUSENTE } from "@/dominio/formatos";
 import { formatarNumeroDaSolicitacao } from "@/dominio/solicitacao";
+import { CardDeIndicador } from "@/interface/comum/card-de-indicador";
 
 export function CardsDeIndicadores() {
   const indicadores = useIndicadoresDoInicio();
@@ -43,39 +42,6 @@ export function CardsDeIndicadores() {
           ) : null
         }
       />
-    </div>
-  );
-}
-
-interface PropriedadesDoCardDeIndicador {
-  rotulo: string;
-  icone: LucideIcon;
-  estaCarregando: boolean;
-  valor: string | null;
-  complemento?: ReactNode;
-}
-
-function CardDeIndicador({
-  rotulo,
-  icone: Icone,
-  estaCarregando,
-  valor,
-  complemento,
-}: PropriedadesDoCardDeIndicador) {
-  return (
-    <div className="rounded-xl border bg-card p-4">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{rotulo}</p>
-        <Icone aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-      </div>
-      {estaCarregando ? (
-        <Skeleton className="mt-2 h-9 w-16" />
-      ) : (
-        <p className="mt-1 text-3xl font-semibold text-marca-escura tabular-nums dark:text-foreground">
-          {valor}
-        </p>
-      )}
-      {complemento && <p className="mt-1 text-xs text-muted-foreground">{complemento}</p>}
     </div>
   );
 }
