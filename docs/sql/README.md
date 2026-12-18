@@ -31,6 +31,8 @@ Já aplicados e testados no Cloud:
 - `0007_fila_de_email.sql` (→ `drizzle/migrations/0006_fila_de_email.sql`)
 - `0008_rpc_operacao.sql` (→ `drizzle/migrations/0007_rpc_operacao.sql`)
 - `0009_telas_da_operacao.sql` (→ `drizzle/migrations/0008_telas_da_operacao.sql`)
+- `0010_execucao_da_tela_fecha_na_hora.sql` (→ `drizzle/migrations/0009_execucao_da_tela_fecha_na_hora.sql`).
+  A partir dela, o trecho "execução pela tela" do teste da 0008 deixa de valer.
 
 ## QA de segurança
 
