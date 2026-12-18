@@ -121,6 +121,11 @@ const CORES_DO_EMAIL = {
   card: "#ffffff",
 } as const;
 
+/** Inter quando o cliente carrega fontes externas (Gmail, Apple Mail); senão Arial (Outlook). */
+const ENDERECO_DA_FONTE_DO_EMAIL =
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap";
+const FONTE_DO_EMAIL = "Inter,Arial,Helvetica,sans-serif";
+
 const NOME_DO_SISTEMA = "4BIO · Transferências entre CDs";
 
 const ENTIDADES_DO_HTML: Record<string, string> = {
@@ -206,8 +211,8 @@ function montarHtml(conteudo: ConteudoDaMensagem): string {
     : "";
 
   return `<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>${escaparHtml(conteudo.assunto)}</title></head>
-<body style="margin:0;padding:24px;background:${CORES_DO_EMAIL.fundo};font-family:Arial,Helvetica,sans-serif;color:${CORES_DO_EMAIL.texto};">
+<html lang="pt-BR"><head><meta charset="utf-8"><title>${escaparHtml(conteudo.assunto)}</title><link href="${ENDERECO_DA_FONTE_DO_EMAIL}" rel="stylesheet"></head>
+<body style="margin:0;padding:24px;background:${CORES_DO_EMAIL.fundo};font-family:${FONTE_DO_EMAIL};color:${CORES_DO_EMAIL.texto};">
 <div style="max-width:640px;margin:0 auto;background:${CORES_DO_EMAIL.card};border:1px solid ${CORES_DO_EMAIL.borda};border-radius:12px;overflow:hidden;">
 <div style="background:${CORES_DO_EMAIL.marcaEscura};color:#ffffff;padding:14px 24px;font-size:13px;font-weight:600;">${escaparHtml(NOME_DO_SISTEMA)}</div>
 <div style="padding:24px;">
