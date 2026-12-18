@@ -68,7 +68,7 @@ export function AbaDeCds() {
       {cds.data.length === 0 ? (
         <EstadoVazio icone={Warehouse} titulo="Nenhum CD cadastrado" />
       ) : (
-        <div className="rounded-xl border">
+        <div className="rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

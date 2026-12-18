@@ -133,6 +133,16 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     para a próxima linha. O CSV passa por `simular_itens` (prévia, sem gravar) e
     grava só as válidas. Regras de alteração e inativação vêm da view
     (`aceita_alteracao`, `pode_ser_inativada`, `pode_ser_editada`), não do front.
+22. **E-mail (T9), sem Edge Functions:** provedor **Resend** (conector do Lovable),
+    chamado pelo servidor do próprio app. As RPCs só enfileiram (`fila_email`).
+    O front pede o envio na hora pela server function
+    `infraestrutura/email/enviar-emails.functions.ts` (logado, só os ids pedidos),
+    e um workflow do Lovable chama `POST /api/emails/processar-fila` a cada
+    5 minutos (chave do agendamento). Reserva com `reservar_emails_para_envio`
+    (service role, `skip locked`) para nunca enviar duas vezes. Variáveis do
+    servidor: `RESEND_API_KEY`, `EMAIL_REMETENTE`, `URL_DO_APLICATIVO` (opcional).
+    Caso de uso puro em `aplicacao/email/` com as portas `FilaDeEmail` e
+    `ProvedorDeEmail`; conteúdo dos e-mails em `dominio/email.ts`.
 
 ## Estrutura de pastas
 

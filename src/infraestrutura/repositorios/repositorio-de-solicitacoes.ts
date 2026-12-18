@@ -288,16 +288,24 @@ export async function removerItem(idDoItem: string): Promise<void> {
 }
 
 /** Devolve o número gerado (SOL-AAAA-NNNN). */
-export async function enviarSolicitacao(id: string): Promise<string> {
+/** fila_email_id: e-mail enfileirado (null se o evento estiver desligado). */
+const esquemaDoEmailEnfileirado = z.object({ fila_email_id: z.string().nullable() });
+
+export async function enviarSolicitacao(
+  id: string,
+): Promise<{ numero: string; idDoEmail: string | null }> {
   const { data, error } = await supabase.rpc("enviar_solicitacao", { id_da_solicitacao: id });
   if (error) throw traduzirErroDoBanco(error);
-  return z.object({ numero: z.string() }).parse(data).numero;
+  const resultado = esquemaDoEmailEnfileirado.extend({ numero: z.string() }).parse(data);
+  return { numero: resultado.numero, idDoEmail: resultado.fila_email_id };
 }
 
-export async function inativarSolicitacao(id: string, motivo: string): Promise<void> {
-  const { error } = await supabase.rpc("inativar_solicitacao", {
+/** Devolve o id do e-mail enfileirado (null se ninguém é avisado). */
+export async function inativarSolicitacao(id: string, motivo: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc("inativar_solicitacao", {
     id_da_solicitacao: id,
     motivo,
   });
   if (error) throw traduzirErroDoBanco(error);
+  return esquemaDoEmailEnfileirado.parse(data).fila_email_id;
 }

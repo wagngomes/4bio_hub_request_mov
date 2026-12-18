@@ -6,7 +6,11 @@ const CARDS_PADRAO = 4;
 
 export function EsqueletoDeTabela({ linhas = LINHAS_PADRAO, colunas = COLUNAS_PADRAO }) {
   return (
-    <div className="overflow-hidden rounded-xl border" aria-busy="true" aria-label="Carregando">
+    <div
+      className="overflow-hidden rounded-xl border bg-card"
+      aria-busy="true"
+      aria-label="Carregando"
+    >
       <div className="h-10 bg-primary/80" />
       {Array.from({ length: linhas }, (_, linha) => (
         <div key={linha} className="flex gap-4 border-t px-4 py-3">
@@ -27,7 +31,7 @@ export function EsqueletoDeCards({ quantidade = CARDS_PADRAO }) {
       aria-label="Carregando"
     >
       {Array.from({ length: quantidade }, (_, indice) => (
-        <div key={indice} className="space-y-3 rounded-xl border p-5">
+        <div key={indice} className="space-y-3 rounded-xl border bg-card p-5">
           <Skeleton className="h-3 w-24" />
           <Skeleton className="h-8 w-16" />
         </div>

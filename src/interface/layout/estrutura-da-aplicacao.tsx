@@ -25,7 +25,7 @@ export function EstruturaDaAplicacao({
       style={{ "--sidebar-width-icon": LARGURA_DA_BARRA_RECOLHIDA } as CSSProperties}
     >
       <BarraLateral usuario={usuario} aoSair={aoSair} />
-      <SidebarInset>
+      <SidebarInset className="bg-fundo-da-aplicacao">
         <Cabecalho titulo={titulo} />
         <div className="flex-1 p-4 md:p-6">{children}</div>
       </SidebarInset>

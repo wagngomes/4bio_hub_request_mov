@@ -43,7 +43,7 @@ export function TabelaDeLinhas({
   };
 
   return (
-    <div className="overflow-x-auto rounded-xl border">
+    <div className="overflow-x-auto rounded-xl border bg-card">
       <Table className="min-w-[72rem]">
         <TableHeader className="sticky top-0 bg-background">
           <TableRow>

@@ -1,4 +1,12 @@
-import { Bell, Package, Settings, Users, Warehouse, type LucideIcon } from "lucide-react";
+import {
+  Bell,
+  MailWarning,
+  Package,
+  Settings,
+  Users,
+  Warehouse,
+  type LucideIcon,
+} from "lucide-react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -8,6 +16,7 @@ import {
 } from "@/dominio/administracao";
 import { AbaDeCds } from "./aba-de-cds";
 import { AbaDeConfiguracoes } from "./aba-de-configuracoes";
+import { AbaDeEmailsComErro } from "./aba-de-emails-com-erro";
 import { AbaDeNotificacoes } from "./aba-de-notificacoes";
 import { AbaDeUsuarios } from "./aba-de-usuarios";
 import { AbaDeProdutos } from "./produtos/aba-de-produtos";
@@ -17,6 +26,7 @@ const ICONE_DA_ABA: Record<AbaDaAdministracao, LucideIcon> = {
   notificacoes: Bell,
   cds: Warehouse,
   produtos: Package,
+  emails: MailWarning,
   configuracoes: Settings,
 };
 
@@ -55,6 +65,9 @@ export function PaginaDeAdministracao({
       </TabsContent>
       <TabsContent value="produtos">
         <AbaDeProdutos />
+      </TabsContent>
+      <TabsContent value="emails">
+        <AbaDeEmailsComErro />
       </TabsContent>
       <TabsContent value="configuracoes">
         <AbaDeConfiguracoes />

@@ -72,6 +72,9 @@
   --color-marca-escura: var(--brand-primary-dark);
   --color-marca-destaque: var(--brand-accent);
 
+  /* Fundo da casca das telas (cards, diálogos e campos seguem em --background) */
+  --color-fundo-da-aplicacao: var(--fundo-da-aplicacao);
+
   /* Status: fundo = cor/12, texto = cor (contraste AA nos dois temas) */
   --color-status-neutro: var(--status-neutro);
   --color-status-inativo: var(--status-inativo);
@@ -91,9 +94,11 @@
   --brand-primary-light: #6e9a52; /* fim do gradiente da tela de login */
   --brand-graphite: #2b2b2b;
   --brand-gray-light: #f5f5f5;
+  --brand-gray-background: #fbfbfb; /* --brand-gray-light a 40% sobre branco */
 
   --radius: 0.625rem;
   --background: #ffffff;
+  --fundo-da-aplicacao: var(--brand-gray-background);
   --foreground: var(--brand-graphite);
   --card: #ffffff;
   --card-foreground: var(--brand-graphite);
@@ -142,6 +147,7 @@
 .dark {
   color-scheme: dark;
   --background: #141814;
+  --fundo-da-aplicacao: var(--background);
   --foreground: #f5f5f5;
   --card: #1b211c;
   --card-foreground: #f5f5f5;

@@ -20,6 +20,11 @@ import {
   listarUsuarios,
 } from "@/infraestrutura/repositorios/repositorio-de-usuario";
 import { obterMensagemDoErro } from "@/infraestrutura/repositorios/erros";
+import {
+  listarEmailsComErro,
+  pedirEnvioImediatoDosEmails,
+  reenviarEmail,
+} from "@/infraestrutura/repositorios/repositorio-de-emails";
 import { CHAVE_DOS_DOMINIOS_PERMITIDOS } from "./use-autenticacao";
 import { CHAVE_DO_USUARIO_ATUAL } from "./use-usuario-atual";
 
@@ -28,6 +33,7 @@ const CHAVES = {
   notificacoes: ["administracao", "notificacoes"],
   configuracaoDoAplicativo: ["administracao", "configuracao-do-aplicativo"],
   cds: ["cds"],
+  emailsComErro: ["administracao", "emails-com-erro"],
 } as const satisfies Record<string, QueryKey>;
 
 /**
@@ -117,5 +123,23 @@ export function useSalvarConfiguracaoDoAplicativo() {
     (configuracao: ConfiguracaoDoAplicativo) => salvarConfiguracaoDoAplicativo(configuracao),
     [CHAVES.configuracaoDoAplicativo, CHAVE_DOS_DOMINIOS_PERMITIDOS],
     "Configurações salvas.",
+  );
+}
+
+// ----------------------------------------------------------- e-mails com erro
+
+export function useEmailsComErro() {
+  return useQuery({ queryKey: CHAVES.emailsComErro, queryFn: listarEmailsComErro });
+}
+
+/** Zera as tentativas e já pede o envio; a lista recarrega com o resultado. */
+export function useReenviarEmail() {
+  return useMutacaoDeAdministracao(
+    async (id: string) => {
+      await reenviarEmail(id);
+      await pedirEnvioImediatoDosEmails([id]);
+    },
+    [CHAVES.emailsComErro],
+    "E-mail reenviado para a fila.",
   );
 }

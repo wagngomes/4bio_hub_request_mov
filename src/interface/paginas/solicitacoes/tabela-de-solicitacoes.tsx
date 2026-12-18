@@ -25,7 +25,7 @@ export function TabelaDeSolicitacoes({
   aoAbrir,
 }: PropriedadesDaTabelaDeSolicitacoes) {
   return (
-    <div className="rounded-xl border">
+    <div className="rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>

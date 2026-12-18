@@ -17,7 +17,7 @@ export function Cabecalho({ titulo, acoes }: PropriedadesDoCabecalho) {
   const rotuloDoTema = tema === "escuro" ? "Usar tema claro" : "Usar tema escuro";
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur">
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-fundo-da-aplicacao/95 px-4 backdrop-blur">
       <SidebarTrigger className="-ml-1" aria-label="Recolher ou abrir o menu" />
       <Separator orientation="vertical" className="h-5" />
       {titulo && <h1 className="truncate text-sm font-medium">{titulo}</h1>}

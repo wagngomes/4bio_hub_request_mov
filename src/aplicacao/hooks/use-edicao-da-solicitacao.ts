@@ -17,6 +17,7 @@ import {
   salvarItens,
   simularItens,
 } from "@/infraestrutura/repositorios/repositorio-de-solicitacoes";
+import { pedirEnvioImediatoDosEmails } from "@/infraestrutura/repositorios/repositorio-de-emails";
 import { CHAVE_DAS_SOLICITACOES } from "./use-solicitacoes";
 
 const CHAVE_DOS_PRODUTOS_POR_CODIGO = ["produtos", "por-codigo"] as const;
@@ -96,10 +97,19 @@ export function useRemoverItem() {
   return useMutacaoDaSolicitacao(removerItem);
 }
 
+// O e-mail sai na hora, sem segurar a tela: se falhar, a fila tenta de novo.
+
 export function useEnviarSolicitacao(id: string) {
-  return useMutacaoDaSolicitacao(() => enviarSolicitacao(id));
+  return useMutacaoDaSolicitacao(async () => {
+    const { numero, idDoEmail } = await enviarSolicitacao(id);
+    void pedirEnvioImediatoDosEmails([idDoEmail]);
+    return numero;
+  });
 }
 
 export function useInativarSolicitacao(id: string) {
-  return useMutacaoDaSolicitacao((motivo: string) => inativarSolicitacao(id, motivo));
+  return useMutacaoDaSolicitacao(async (motivo: string) => {
+    const idDoEmail = await inativarSolicitacao(id, motivo);
+    void pedirEnvioImediatoDosEmails([idDoEmail]);
+  });
 }

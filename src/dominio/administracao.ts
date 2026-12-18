@@ -8,6 +8,7 @@ export const ABAS_DA_ADMINISTRACAO = [
   "notificacoes",
   "cds",
   "produtos",
+  "emails",
   "configuracoes",
 ] as const;
 export type AbaDaAdministracao = (typeof ABAS_DA_ADMINISTRACAO)[number];
@@ -18,6 +19,7 @@ export const ROTULO_DA_ABA: Record<AbaDaAdministracao, string> = {
   notificacoes: "Notificações",
   cds: "CDs",
   produtos: "Produtos",
+  emails: "E-mails com erro",
   configuracoes: "Configurações",
 };
 

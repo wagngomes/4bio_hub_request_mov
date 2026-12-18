@@ -145,7 +145,7 @@ export function AbaDeProdutos() {
           descricao="Mude os filtros ou importe o CSV do ERP."
         />
       ) : (
-        <div className="rounded-xl border">
+        <div className="rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

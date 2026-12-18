@@ -20,6 +20,10 @@ export const SEPARADOR_DO_CSV = ";";
 
 export const FUSO_HORARIO_DO_SISTEMA = "America/Sao_Paulo";
 export const MAXIMO_DE_TENTATIVAS_DE_EMAIL = 3;
+/** Igual a emails_por_rodada_de_envio no banco: teto de um pedido de envio na hora. */
+export const EMAILS_POR_RODADA_DE_ENVIO = 20;
+/** Pausa entre dois envios (o Resend aceita poucas requisições por segundo). */
+export const INTERVALO_ENTRE_ENVIOS_DE_EMAIL_EM_MS = 600;
 
 // Autenticação. Os domínios de e-mail aceitos ficam só no banco
 // (config_app.dominios_permitidos); o front os lê por listar_dominios_permitidos().

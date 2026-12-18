@@ -8,8 +8,8 @@ em toda tela e componente novo.
 
 ## 1. Princípios
 
-- **Perfil corporativo, no estilo Salesforce.** Interface limpa, fundo branco,
-  conteúdo organizado em cards, hierarquia clara e pouca decoração. O verde
+- **Perfil corporativo, no estilo Salesforce.** Interface limpa, fundo cinza bem
+  claro (`#FBFBFB`) com cards brancos, conteúdo organizado em cards, hierarquia clara e pouca decoração. O verde
   marca a identidade e as ações, sem pintar a tela inteira.
 - **Base técnica:** Tailwind + shadcn/ui (estilo `base-nova`, cor base
   `neutral`, variáveis CSS) e ícones **lucide-react**.
@@ -30,7 +30,8 @@ em toda tela e componente novo.
 | `--brand-accent` | `#2E9B7C` verde-água | **`#BFE45C`** lima | Destaque pontual: item ativo da sidebar, badge "novo" |
 | `--brand-graphite` | `#2B2B2B` | `#2B2B2B` | Texto principal e navegação |
 | `--brand-gray-light` | `#F5F5F5` | `#F5F5F5` | Fundos secundários, hover de linha |
-| `--background` | `#FFFFFF` | `#FFFFFF` | Fundo |
+| `--background` | `#FFFFFF` | `#FFFFFF` | Cards, diálogos, campos |
+| `--fundo-da-aplicacao` | — | `#FBFBFB` | Fundo da casca das telas (`--brand-gray-light` a 40% sobre branco). No escuro, igual a `--background` |
 
 **Contraste (WCAG), conferido:**
 

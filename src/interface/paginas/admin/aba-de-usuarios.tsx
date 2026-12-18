@@ -114,7 +114,7 @@ export function AbaDeUsuarios({ idDoUsuarioAtual }: { idDoUsuarioAtual: string }
       {usuariosFiltrados.length === 0 ? (
         <EstadoVazio icone={Users} titulo="Nenhum usuário encontrado" />
       ) : (
-        <div className="rounded-xl border">
+        <div className="rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
