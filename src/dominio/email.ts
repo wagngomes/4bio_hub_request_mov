@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { DESCRICAO_DO_EVENTO, formatarNomeDoCd, type EventoDeNotificacao } from "./administracao";
 import { formatarNumero } from "./formatos";
+import { nomearStatusDaLinha } from "./status";
 
 /** Espelho do check de fila_email.evento. */
 export const EVENTOS_DE_EMAIL = [
@@ -73,6 +74,9 @@ const esquemaDaLinhaDoEmail = z.object({
   destino_codigo: z.string(),
   destino_nome: z.string(),
   quantidade_solicitada: z.number(),
+  status: z.string().optional(),
+  quantidade_executada: z.number().nullable().optional(),
+  motivo: z.string().nullable().optional(),
 });
 
 /** calcular_dados_do_email_da_solicitacao (0007). E-mails anteriores à 0007 não têm linhas. */
@@ -137,32 +141,49 @@ interface ConteudoDaMensagem {
   paragrafos: string[];
   detalhes: { rotulo: string; valor: string }[];
   linhas: DadosDoEmailDaSolicitacao["linhas"];
+  /** E-mails de retorno: colunas Executada e Resultado (com o motivo). */
+  mostrarResultado: boolean;
   link: { rotulo: string; endereco: string } | null;
 }
 
-function montarTabelaDeLinhas(linhas: ConteudoDaMensagem["linhas"]): string {
+function descreverResultado(linha: ConteudoDaMensagem["linhas"][number]): string {
+  const rotulo = nomearStatusDaLinha(linha.status) ?? "";
+  return linha.motivo ? `${rotulo} (${linha.motivo})` : rotulo;
+}
+
+function montarTabelaDeLinhas(conteudo: ConteudoDaMensagem): string {
+  const { linhas, mostrarResultado } = conteudo;
   if (linhas.length === 0) return "";
   const celula = `padding:8px;border-bottom:1px solid ${CORES_DO_EMAIL.borda};font-size:13px;vertical-align:top;`;
   const cabecalho = `${celula}text-align:left;color:${CORES_DO_EMAIL.textoSecundario};font-weight:600;`;
+  const numero = `${celula}text-align:right;`;
   const corpo = linhas
-    .map(
-      (linha) => `<tr>
+    .map((linha) => {
+      const colunasDoResultado = mostrarResultado
+        ? `<td style="${numero}">${formatarNumero(linha.quantidade_executada)}</td>
+<td style="${celula}">${escaparHtml(descreverResultado(linha))}</td>`
+        : "";
+      return `<tr>
 <td style="${celula}">${linha.linha}</td>
 <td style="${celula}">${linha.produto_codigo} · ${escaparHtml(linha.produto_descricao ?? "")}</td>
 <td style="${celula}">${escaparHtml(formatarNomeDoCd({ codigo: linha.origem_codigo, nome: linha.origem_nome }))}</td>
 <td style="${celula}">${escaparHtml(formatarNomeDoCd({ codigo: linha.destino_codigo, nome: linha.destino_nome }))}</td>
-<td style="${celula}text-align:right;">${formatarNumero(linha.quantidade_solicitada)}</td>
-</tr>`,
-    )
+<td style="${numero}">${formatarNumero(linha.quantidade_solicitada)}</td>
+${colunasDoResultado}</tr>`;
+    })
     .join("");
+  const cabecalhosDoResultado = mostrarResultado
+    ? `<th style="${cabecalho}text-align:right;">Executada</th>
+<th style="${cabecalho}">Resultado</th>`
+    : "";
   return `<table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin:16px 0;">
 <thead><tr>
 <th style="${cabecalho}">#</th>
 <th style="${cabecalho}">Produto</th>
 <th style="${cabecalho}">Origem</th>
 <th style="${cabecalho}">Destino</th>
-<th style="${cabecalho}text-align:right;">Quantidade</th>
-</tr></thead>
+<th style="${cabecalho}text-align:right;">${mostrarResultado ? "Solicitada" : "Quantidade"}</th>
+${cabecalhosDoResultado}</tr></thead>
 <tbody>${corpo}</tbody>
 </table>`;
 }
@@ -191,7 +212,7 @@ function montarHtml(conteudo: ConteudoDaMensagem): string {
 <div style="background:${CORES_DO_EMAIL.marcaEscura};color:#ffffff;padding:14px 24px;font-size:13px;font-weight:600;">${escaparHtml(NOME_DO_SISTEMA)}</div>
 <div style="padding:24px;">
 <h1 style="margin:0 0 16px;font-size:20px;color:${CORES_DO_EMAIL.texto};">${escaparHtml(conteudo.titulo)}</h1>
-${paragrafos}${detalhes}${montarTabelaDeLinhas(conteudo.linhas)}${botao}
+${paragrafos}${detalhes}${montarTabelaDeLinhas(conteudo)}${botao}
 </div></div>
 <p style="max-width:640px;margin:12px auto 0;font-size:12px;color:${CORES_DO_EMAIL.textoSecundario};">E-mail automático. Não responda.</p>
 </body></html>`;
@@ -210,7 +231,10 @@ function montarTexto(conteudo: ConteudoDaMensagem): string {
           `${linha.linha}. ${linha.produto_codigo} ${linha.produto_descricao ?? ""} | ` +
           `${formatarNomeDoCd({ codigo: linha.origem_codigo, nome: linha.origem_nome })} → ` +
           `${formatarNomeDoCd({ codigo: linha.destino_codigo, nome: linha.destino_nome })} | ` +
-          `${formatarNumero(linha.quantidade_solicitada)}`,
+          `${formatarNumero(linha.quantidade_solicitada)}` +
+          (conteudo.mostrarResultado
+            ? ` | Executou ${formatarNumero(linha.quantidade_executada)} · ${descreverResultado(linha)}`
+            : ""),
       ),
     );
   }
@@ -264,7 +288,12 @@ function montarConteudoDaSolicitacao(
     titulo: `${identificacao} ${textosDoEvento.acao}`,
     paragrafos: [textosDoEvento.paragrafo],
     detalhes,
-    linhas: dados.linhas,
+    // "Linha não realizada" mostra só as linhas não realizadas.
+    linhas:
+      evento === "linha_nao_realizada"
+        ? dados.linhas.filter((linha) => linha.status === "nao_realizado")
+        : dados.linhas,
+    mostrarResultado: evento === "solicitacao_concluida" || evento === "linha_nao_realizada",
     link: {
       rotulo: "Abrir solicitação",
       endereco: montarEnderecoNoAplicativo(
@@ -301,6 +330,7 @@ export function montarMensagemDoEmail(
       ],
       detalhes: [],
       linhas: [],
+      mostrarResultado: false,
       link: {
         rotulo: "Abrir administração",
         endereco: montarEnderecoNoAplicativo(urlDoAplicativo, "/admin"),

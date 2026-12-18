@@ -22,6 +22,7 @@ import { Route as AutenticadoOperacaoLotesRouteImport } from './routes/_autentic
 import { Route as AutenticadoSolicitacoesIdRouteImport } from './routes/_autenticado/solicitacoes/$id'
 import { Route as AutenticadoSolicitacoesNovaRouteImport } from './routes/_autenticado/solicitacoes/nova'
 import { Route as ApiEmailsProcessarFilaRouteImport } from './routes/api/emails/processar-fila'
+import { Route as ApiOperacaoFecharExecucoesRouteImport } from './routes/api/operacao/fechar-execucoes'
 
 const AutenticadoRoute = AutenticadoRouteImport.update({
   id: '/_autenticado',
@@ -91,6 +92,12 @@ const ApiEmailsProcessarFilaRoute = ApiEmailsProcessarFilaRouteImport.update({
   path: '/api/emails/processar-fila',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiOperacaoFecharExecucoesRoute =
+  ApiOperacaoFecharExecucoesRouteImport.update({
+    id: '/api/operacao/fechar-execucoes',
+    path: '/api/operacao/fechar-execucoes',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AutenticadoIndexRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/solicitacoes/$id': typeof AutenticadoSolicitacoesIdRoute
   '/solicitacoes/nova': typeof AutenticadoSolicitacoesNovaRoute
   '/api/emails/processar-fila': typeof ApiEmailsProcessarFilaRoute
+  '/api/operacao/fechar-execucoes': typeof ApiOperacaoFecharExecucoesRoute
   '/admin/': typeof AutenticadoAdminIndexRoute
   '/operacao/': typeof AutenticadoOperacaoIndexRoute
 }
@@ -117,6 +125,7 @@ export interface FileRoutesByTo {
   '/solicitacoes/$id': typeof AutenticadoSolicitacoesIdRoute
   '/solicitacoes/nova': typeof AutenticadoSolicitacoesNovaRoute
   '/api/emails/processar-fila': typeof ApiEmailsProcessarFilaRoute
+  '/api/operacao/fechar-execucoes': typeof ApiOperacaoFecharExecucoesRoute
   '/admin': typeof AutenticadoAdminIndexRoute
   '/operacao': typeof AutenticadoOperacaoIndexRoute
 }
@@ -133,6 +142,7 @@ export interface FileRoutesById {
   '/_autenticado/solicitacoes/$id': typeof AutenticadoSolicitacoesIdRoute
   '/_autenticado/solicitacoes/nova': typeof AutenticadoSolicitacoesNovaRoute
   '/api/emails/processar-fila': typeof ApiEmailsProcessarFilaRoute
+  '/api/operacao/fechar-execucoes': typeof ApiOperacaoFecharExecucoesRoute
   '/_autenticado/admin/': typeof AutenticadoAdminIndexRoute
   '/_autenticado/operacao/': typeof AutenticadoOperacaoIndexRoute
 }
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/solicitacoes/$id'
     | '/solicitacoes/nova'
     | '/api/emails/processar-fila'
+    | '/api/operacao/fechar-execucoes'
     | '/admin/'
     | '/operacao/'
   fileRoutesByTo: FileRoutesByTo
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/solicitacoes/$id'
     | '/solicitacoes/nova'
     | '/api/emails/processar-fila'
+    | '/api/operacao/fechar-execucoes'
     | '/admin'
     | '/operacao'
   id:
@@ -178,6 +190,7 @@ export interface FileRouteTypes {
     | '/_autenticado/solicitacoes/$id'
     | '/_autenticado/solicitacoes/nova'
     | '/api/emails/processar-fila'
+    | '/api/operacao/fechar-execucoes'
     | '/_autenticado/admin/'
     | '/_autenticado/operacao/'
   fileRoutesById: FileRoutesById
@@ -189,6 +202,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   ApiEmailsProcessarFilaRoute: typeof ApiEmailsProcessarFilaRoute
+  ApiOperacaoFecharExecucoesRoute: typeof ApiOperacaoFecharExecucoesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -284,6 +298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEmailsProcessarFilaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/operacao/fechar-execucoes': {
+      id: '/api/operacao/fechar-execucoes'
+      path: '/api/operacao/fechar-execucoes'
+      fullPath: '/api/operacao/fechar-execucoes'
+      preLoaderRoute: typeof ApiOperacaoFecharExecucoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -318,6 +339,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   ApiEmailsProcessarFilaRoute: ApiEmailsProcessarFilaRoute,
+  ApiOperacaoFecharExecucoesRoute: ApiOperacaoFecharExecucoesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -51,6 +51,12 @@ export const APARENCIA_DO_STATUS_DA_LINHA: Record<StatusDaLinha, AparenciaDoStat
   nao_realizado: { rotulo: "Não realizado", tom: "falha" },
 };
 
+/** Rótulo do status da linha vindo do banco (texto); null se desconhecido. */
+export function nomearStatusDaLinha(valor: string | null | undefined): string | null {
+  const status = STATUS_DA_LINHA.find((item) => item === valor);
+  return status ? APARENCIA_DO_STATUS_DA_LINHA[status].rotulo : null;
+}
+
 export const APARENCIA_DA_CONFERENCIA: AparenciaDoStatus = {
   rotulo: "Em conferência",
   tom: "conferencia",

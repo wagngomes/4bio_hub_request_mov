@@ -1,8 +1,7 @@
 import { formatarData, formatarNumero, TEXTO_PARA_VALOR_AUSENTE } from "./formatos";
 import {
-  APARENCIA_DO_STATUS_DA_LINHA,
   APARENCIA_DO_STATUS_DA_SOLICITACAO,
-  STATUS_DA_LINHA,
+  nomearStatusDaLinha,
   STATUS_DA_SOLICITACAO,
 } from "./status";
 
@@ -44,8 +43,7 @@ function rotuloDoStatusDaSolicitacao(valor: string | null): string {
 }
 
 function rotuloDoStatusDaLinha(valor: string | null): string {
-  const status = STATUS_DA_LINHA.find((item) => item === valor);
-  return status ? APARENCIA_DO_STATUS_DA_LINHA[status].rotulo : TEXTO_PARA_VALOR_AUSENTE;
+  return nomearStatusDaLinha(valor) ?? TEXTO_PARA_VALOR_AUSENTE;
 }
 
 function textoOuTraco(valor: string | null): string {

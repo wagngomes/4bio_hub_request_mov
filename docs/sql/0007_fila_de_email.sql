@@ -6,8 +6,8 @@
 --
 -- 1. fila_email ganha processando_desde (reserva) e ultima_tentativa_em.
 -- 2. Constantes: quantos e-mails por rodada e quando uma reserva expira.
--- 3. O conteúdo do e-mail da solicitação passa a levar as linhas (foto do
---    momento do envio ou da inativação).
+-- 3. O conteúdo do e-mail da solicitação passa a levar as linhas, com o
+--    resultado de cada uma (foto do momento em que o e-mail é enfileirado).
 -- 4. reservar_emails_para_envio: pega os e-mails a enviar (pendentes ou com
 --    erro, abaixo do máximo de tentativas), conta a tentativa e os reserva.
 --    "for update skip locked" + reserva: o envio na hora (depois da RPC) e a
@@ -82,7 +82,10 @@ as $$
           'origem_nome', origem.nome,
           'destino_codigo', destino.codigo,
           'destino_nome', destino.nome,
-          'quantidade_solicitada', item.quantidade_solicitada
+          'quantidade_solicitada', item.quantidade_solicitada,
+          'status', item.status,
+          'quantidade_executada', item.quantidade_executada,
+          'motivo', item.motivo
         )
         order by item.linha
       )

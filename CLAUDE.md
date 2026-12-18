@@ -143,6 +143,21 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     servidor: `RESEND_API_KEY`, `EMAIL_REMETENTE`, `URL_DO_APLICATIVO` (opcional).
     Caso de uso puro em `aplicacao/email/` com as portas `FilaDeEmail` e
     `ProvedorDeEmail`; conteúdo dos e-mails em `dominio/email.ts`.
+23. **Operação (T10):**
+    - **Motor de lotes só no SQL** (`calcular_lotes`, 0008). Sem espelho em
+      `dominio/motor-de-lotes.ts`: os 7 cenários do PRD estão no teste SQL
+      (uma regra em um lugar só). A tela mostra a prévia de `simular_lotes`.
+    - **Fechamento automático** = `fechar_execucoes_pendentes()` (service role)
+      fecha o que ficou em conferência em **dias anteriores** (horário de
+      Brasília). Um workflow diário chama `POST /api/operacao/fechar-execucoes`
+      logo depois da meia-noite: equivale às 23h59 do PRD, sem depender do
+      minuto exato em que o workflow roda.
+    - `registrar_execucao` aceita `id_da_execucao` (gerado no front), para o
+      arquivo ir antes para `execucoes/AAAA/MM/{id}.xlsx`. A prévia vem de
+      `simular_execucao` (erros por linha, mesmo formato de `simular_itens`).
+    - E-mails de retorno no fechamento: `solicitacao_concluida` se a
+      solicitação terminou; senão `linha_nao_realizada` se alguma linha das
+      execuções fechadas não foi realizada (parcial não dispara).
 
 ## Estrutura de pastas
 

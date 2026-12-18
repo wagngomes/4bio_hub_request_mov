@@ -123,6 +123,59 @@ describe("montarMensagemDoEmail: outros eventos", () => {
   });
 });
 
+describe("montarMensagemDoEmail: e-mails de retorno", () => {
+  const linhaTransferida = {
+    ...dadosDaSolicitacao.linhas[0]!,
+    status: "transferido",
+    quantidade_executada: 1500,
+    motivo: null,
+  };
+  const linhaNaoRealizada = {
+    ...dadosDaSolicitacao.linhas[0]!,
+    linha: 2,
+    produto_codigo: 999999902,
+    produto_descricao: "OUTRO PRODUTO",
+    status: "nao_realizado",
+    quantidade_executada: 0,
+    motivo: "Avaria",
+  };
+  const dadosComResultado = {
+    ...dadosDaSolicitacao,
+    status: "concluida_com_pendencias",
+    linhas: [linhaTransferida, linhaNaoRealizada],
+  };
+
+  it("concluída mostra executada e resultado de todas as linhas", () => {
+    const mensagem = montarMensagemDoEmail(
+      criarEmail("solicitacao_concluida", dadosComResultado),
+      URL_DO_APLICATIVO,
+    );
+    expect(mensagem.assunto).toBe("SOL-2026-0007 concluída: Reposição <urgente>");
+    expect(mensagem.html).toContain("Executada");
+    expect(mensagem.html).toContain("Transferido");
+    expect(mensagem.html).toContain("Não realizado (Avaria)");
+    expect(mensagem.texto).toContain("| Executou 1.500 · Transferido");
+    expect(mensagem.texto).toContain("| Executou 0 · Não realizado (Avaria)");
+  });
+
+  it("linha não realizada lista só as não realizadas", () => {
+    const mensagem = montarMensagemDoEmail(
+      criarEmail("linha_nao_realizada", dadosComResultado),
+      URL_DO_APLICATIVO,
+    );
+    expect(mensagem.html).toContain("OUTRO PRODUTO");
+    expect(mensagem.html).not.toContain("PRODUTO FICTÍCIO");
+  });
+
+  it("enviada não mostra colunas de resultado", () => {
+    const mensagem = montarMensagemDoEmail(
+      criarEmail("solicitacao_enviada", dadosDaSolicitacao),
+      URL_DO_APLICATIVO,
+    );
+    expect(mensagem.html).not.toContain("Executada");
+  });
+});
+
 describe("utilitários", () => {
   it("escaparHtml", () => {
     expect(escaparHtml(`<a href="x">'&'</a>`)).toBe(
