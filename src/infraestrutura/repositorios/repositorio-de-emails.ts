@@ -26,12 +26,7 @@ export async function listarEmailsComErro(): Promise<EmailComErro[]> {
 
 /** Zera as tentativas do e-mail (admin). Devolve o id para o envio na hora. */
 export async function reenviarEmail(id: string): Promise<string> {
-  // reenviar_email (0007) entra nos tipos gerados quando o Lovable aplicar a migration.
-  const rpc = supabase.rpc.bind(supabase) as unknown as (
-    nome: string,
-    argumentos: Record<string, unknown>,
-  ) => PromiseLike<{ error: unknown }>;
-  const { error } = await rpc("reenviar_email", { id_do_email: id });
+  const { error } = await supabase.rpc("reenviar_email", { id_do_email: id });
   if (error) throw traduzirErroDoBanco(error);
   return id;
 }

@@ -14,9 +14,11 @@ const esquemaDoEmailReservado = z.object({
 
 export const filaDeEmailNoBanco: FilaDeEmail = {
   async reservar(ids) {
-    const dados = await chamarRpcDoServidor("reservar_emails_para_envio", {
-      ids_dos_emails: ids ? [...ids] : null,
-    });
+    // Sem ids: o banco usa o padrão (null) e faz a rodada completa.
+    const dados = await chamarRpcDoServidor(
+      "reservar_emails_para_envio",
+      ids ? { ids_dos_emails: [...ids] } : {},
+    );
     return z.array(esquemaDoEmailReservado).parse(dados ?? []);
   },
   async marcarComoEnviado(id) {

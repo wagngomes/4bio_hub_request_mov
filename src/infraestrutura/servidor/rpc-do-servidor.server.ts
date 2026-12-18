@@ -1,20 +1,15 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import type { Database } from "@/integrations/supabase/types";
 
 // Só no servidor: chama, com a service role, funções que só ela executa.
 
-type ResultadoDaRpc = { data: unknown; error: { message: string } | null };
+type FuncoesDoBanco = Database["public"]["Functions"];
 
-// As RPCs da 0007 e da 0008 entram nos tipos gerados depois que o Lovable
-// aplicar as migrations; até lá, a chamada passa sem o tipo da função.
-export async function chamarRpcDoServidor(
-  nome: string,
-  argumentos: Record<string, unknown> = {},
-): Promise<unknown> {
-  const rpc = supabaseAdmin.rpc.bind(supabaseAdmin) as unknown as (
-    nome: string,
-    argumentos: Record<string, unknown>,
-  ) => PromiseLike<ResultadoDaRpc>;
-  const { data, error } = await rpc(nome, argumentos);
-  if (error) throw new Error(`${nome}: ${error.message}`);
-  return data;
+export async function chamarRpcDoServidor<Nome extends keyof FuncoesDoBanco>(
+  nome: Nome,
+  argumentos: FuncoesDoBanco[Nome]["Args"],
+): Promise<FuncoesDoBanco[Nome]["Returns"]> {
+  const { data, error } = await supabaseAdmin.rpc(nome, argumentos as never);
+  if (error) throw new Error(`${String(nome)}: ${error.message}`);
+  return data as FuncoesDoBanco[Nome]["Returns"];
 }

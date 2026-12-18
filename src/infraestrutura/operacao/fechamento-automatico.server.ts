@@ -15,5 +15,7 @@ export type ResumoDoFechamentoAutomatico = z.infer<typeof esquemaDoResumoDoFecha
  * rodada da fila de e-mail envia.
  */
 export async function fecharExecucoesPendentes(): Promise<ResumoDoFechamentoAutomatico> {
-  return esquemaDoResumoDoFechamento.parse(await chamarRpcDoServidor("fechar_execucoes_pendentes"));
+  return esquemaDoResumoDoFechamento.parse(
+    await chamarRpcDoServidor("fechar_execucoes_pendentes", {}),
+  );
 }

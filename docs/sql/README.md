@@ -28,6 +28,8 @@ Já aplicados e testados no Cloud:
 - `0005_storage_arquivos_importacao.sql` (→ `drizzle/migrations/0004_storage_arquivos_importacao.sql`).
   O bucket `arquivos-importacao` é criado à parte, na tela de Storage do Cloud.
 - `0006_tela_da_solicitacao.sql` (→ `drizzle/migrations/0005_tela_da_solicitacao.sql`)
+- `0007_fila_de_email.sql` (→ `drizzle/migrations/0006_fila_de_email.sql`)
+- `0008_rpc_operacao.sql` (→ `drizzle/migrations/0007_rpc_operacao.sql`)
 
 ## Domínios de e-mail aceitos
 
