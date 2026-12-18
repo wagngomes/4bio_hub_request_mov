@@ -64,6 +64,13 @@
       "when": 1797598316503,
       "tag": "0008_telas_da_operacao",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797604900993,
+      "tag": "0009_execucao_da_tela_fecha_na_hora",
+      "breakpoints": true
     }
   ]
 }

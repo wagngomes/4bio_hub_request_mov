@@ -1091,6 +1091,10 @@ export type Database = {
         Args: { id_da_execucao: string }
         Returns: boolean
       }
+      calcular_execucao_fecha_ao_registrar: {
+        Args: { origem: Database["public"]["Enums"]["origem_execucao"] }
+        Returns: boolean
+      }
       calcular_execucao_pode_ser_desfeita: {
         Args: {
           id_da_execucao: string
