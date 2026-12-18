@@ -32,6 +32,13 @@ Já aplicados e testados no Cloud:
 - `0008_rpc_operacao.sql` (→ `drizzle/migrations/0007_rpc_operacao.sql`)
 - `0009_telas_da_operacao.sql` (→ `drizzle/migrations/0008_telas_da_operacao.sql`)
 
+## QA de segurança
+
+`testes/qa_seguranca.sql` não é de uma migration: confere o banco inteiro (RLS em
+todas as tabelas, nenhuma escrita direta pelo front, views com security invoker,
+funções com privilégio) e o que cada perfil lê e pode fazer. Rodar depois de
+qualquer migration nova. O roteiro manual está em `docs/qa/roteiro-de-testes.md`.
+
 ## Domínios de e-mail aceitos
 
 A lista fica em `config_app.dominios_permitidos` (hoje `4bio.com.br` e
