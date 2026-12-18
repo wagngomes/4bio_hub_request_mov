@@ -94,3 +94,11 @@ export function converterValorDigitadoEmNumero(texto: string): number | null | u
   if (!/^-?\d+(\.\d+)?$/.test(normalizado)) return undefined;
   return Number(normalizado);
 }
+
+/** "Ana Paula Souza" → "AS"; "Ana" → "A". Para o avatar do usuário. */
+export function calcularIniciaisDoNome(nome: string): string {
+  const partes = nome.trim().split(/\s+/).filter(Boolean);
+  const primeira = partes[0]?.[0] ?? "";
+  const ultima = partes.length > 1 ? (partes.at(-1)?.[0] ?? "") : "";
+  return `${primeira}${ultima}`.toUpperCase();
+}

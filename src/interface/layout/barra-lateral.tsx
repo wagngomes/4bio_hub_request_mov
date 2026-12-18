@@ -14,7 +14,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { listarNavegacaoDoPerfil, type ItemDeNavegacao } from "@/dominio/navegacao";
-import { ROTULO_DO_PERFIL, type Perfil } from "@/dominio/perfil";
+import type { Perfil } from "@/dominio/perfil";
 import { ICONES_DE_NAVEGACAO } from "./icones-de-navegacao";
 import { MarcaDoSistema, NOME_DO_SISTEMA, SUBTITULO_DO_SISTEMA } from "./logo";
 
@@ -36,13 +36,6 @@ const CLASSES_DO_ITEM =
 function calcularItemEstaAtivo(item: ItemDeNavegacao, caminhoAtual: string): boolean {
   if (item.caminho === "/") return caminhoAtual === "/";
   return caminhoAtual === item.caminho || caminhoAtual.startsWith(`${item.caminho}/`);
-}
-
-function calcularIniciais(nome: string): string {
-  const partes = nome.trim().split(/\s+/);
-  const primeira = partes[0]?.[0] ?? "";
-  const ultima = partes.length > 1 ? (partes.at(-1)?.[0] ?? "") : "";
-  return `${primeira}${ultima}`.toUpperCase();
 }
 
 export function BarraLateral({ usuario, aoSair }: PropriedadesDaBarraLateral) {
@@ -92,17 +85,6 @@ export function BarraLateral({ usuario, aoSair }: PropriedadesDaBarraLateral) {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border">
-        <div className="flex items-center gap-2 px-1 py-1">
-          <div className="grid size-8 shrink-0 place-items-center rounded-full bg-sidebar-accent text-xs font-semibold">
-            {calcularIniciais(usuario.nome)}
-          </div>
-          <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-            <p className="truncate text-sm font-medium">{usuario.nome}</p>
-            <p className="truncate text-xs text-sidebar-foreground/70">
-              {ROTULO_DO_PERFIL[usuario.perfil]}
-            </p>
-          </div>
-        </div>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton tooltip="Sair" onClick={aoSair}>

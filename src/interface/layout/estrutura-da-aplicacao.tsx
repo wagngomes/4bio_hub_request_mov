@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { BarraLateral, type UsuarioDaBarraLateral } from "./barra-lateral";
 import { Cabecalho } from "./cabecalho";
+import { Rodape } from "./rodape";
 
 // Recolhida, a sidebar mostra só os ícones (style.md: 4.5rem).
 const LARGURA_DA_BARRA_RECOLHIDA = "4.5rem";
@@ -26,8 +27,9 @@ export function EstruturaDaAplicacao({
     >
       <BarraLateral usuario={usuario} aoSair={aoSair} />
       <SidebarInset className="bg-fundo-da-aplicacao">
-        <Cabecalho titulo={titulo} />
+        <Cabecalho usuario={usuario} aoSair={aoSair} titulo={titulo} />
         <div className="flex-1 p-4 md:p-6">{children}</div>
+        <Rodape />
       </SidebarInset>
     </SidebarProvider>
   );

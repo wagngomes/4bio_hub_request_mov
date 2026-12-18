@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  calcularIniciaisDoNome,
   converterValorDigitadoEmNumero,
   TEXTO_PARA_VALOR_AUSENTE,
   calcularNivelDeAlertaDosDias,
@@ -104,5 +105,17 @@ describe("converterValorDigitadoEmNumero", () => {
     expect(converterValorDigitadoEmNumero("  ")).toBeNull();
     expect(converterValorDigitadoEmNumero("abc")).toBeUndefined();
     expect(converterValorDigitadoEmNumero("1,2,3")).toBeUndefined();
+  });
+});
+
+describe("calcularIniciaisDoNome", () => {
+  it("primeira e última inicial, em maiúsculas", () => {
+    expect(calcularIniciaisDoNome("ana paula souza")).toBe("AS");
+    expect(calcularIniciaisDoNome("  Wagner   Gomes ")).toBe("WG");
+  });
+
+  it("um nome só ou vazio", () => {
+    expect(calcularIniciaisDoNome("Ana")).toBe("A");
+    expect(calcularIniciaisDoNome("   ")).toBe("");
   });
 });
