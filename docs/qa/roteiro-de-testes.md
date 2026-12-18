@@ -33,7 +33,11 @@ operação e admin. Para os testes de RLS, crie também uma segunda conta comerc
 
 - [ ] Início: cards, abas (Todas, Rascunhos, Enviadas, Em execução, Concluídas,
       Inativas), busca e paginação.
-- [ ] Nova solicitação → título e observação → cai na tela de linhas.
+- [ ] Nova solicitação (botão do Início ou menu lateral) → abre o modal →
+      título e observação → "Continuar para as linhas" → no mesmo modal, incluir
+      as linhas e enviar.
+- [ ] Fechar o modal no meio → a solicitação aparece em "Rascunhos" e continua
+      pela página dela.
 - [ ] Incluir linha digitando o código do produto + Enter → descrição aparece →
       origem, destino e quantidade → linha gravada na hora.
 - [ ] Origem igual ao destino → erro na linha.

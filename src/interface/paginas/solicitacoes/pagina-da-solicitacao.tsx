@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Ban, FileSearch, ListPlus, Send } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -42,19 +42,7 @@ import { DialogoDeEnvio, DialogoDeInativacao } from "./dialogos-da-solicitacao";
 import { FormularioDoCabecalho } from "./formulario-do-cabecalho";
 import { TabelaDeLinhas } from "./tabela-de-linhas";
 
-interface PropriedadesDaPaginaDaSolicitacao {
-  id: string;
-  /** Abre o modal de itens ao chegar (vindo de "Nova solicitação"). */
-  deveAbrirItens: boolean;
-  /** Limpa o pedido da URL, para não reabrir o modal ao recarregar. */
-  aoAtenderPedidoDeAbrirItens: () => void;
-}
-
-export function PaginaDaSolicitacao({
-  id,
-  deveAbrirItens,
-  aoAtenderPedidoDeAbrirItens,
-}: PropriedadesDaPaginaDaSolicitacao) {
+export function PaginaDaSolicitacao({ id }: { id: string }) {
   const solicitacao = useSolicitacao(id);
 
   if (solicitacao.isPending) return <EsqueletoDeTabela linhas={6} colunas={4} />;
@@ -75,39 +63,18 @@ export function PaginaDaSolicitacao({
       />
     );
   }
-  return (
-    <ConteudoDaSolicitacao
-      solicitacao={solicitacao.data}
-      deveAbrirItens={deveAbrirItens}
-      aoAtenderPedidoDeAbrirItens={aoAtenderPedidoDeAbrirItens}
-    />
-  );
+  return <ConteudoDaSolicitacao solicitacao={solicitacao.data} />;
 }
 
 type DialogoAberto = "itens" | "envio" | "inativacao" | null;
 
-function ConteudoDaSolicitacao({
-  solicitacao,
-  deveAbrirItens,
-  aoAtenderPedidoDeAbrirItens,
-}: {
-  solicitacao: ResumoDaSolicitacao;
-  deveAbrirItens: boolean;
-  aoAtenderPedidoDeAbrirItens: () => void;
-}) {
+function ConteudoDaSolicitacao({ solicitacao }: { solicitacao: ResumoDaSolicitacao }) {
   const linhas = useLinhasDaSolicitacao(solicitacao.id);
   const cds = useCds();
   const atualizar = useAtualizarSolicitacao(solicitacao.id);
   const remover = useRemoverItem();
 
-  const [dialogoAberto, setDialogoAberto] = useState<DialogoAberto>(
-    deveAbrirItens && solicitacao.aceitaAlteracao ? "itens" : null,
-  );
-
-  useEffect(() => {
-    if (deveAbrirItens) aoAtenderPedidoDeAbrirItens();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao montar
-  }, []);
+  const [dialogoAberto, setDialogoAberto] = useState<DialogoAberto>(null);
   const [linhaEmEdicao, setLinhaEmEdicao] = useState<LinhaDaSolicitacao | null>(null);
   const [linhaParaRemover, setLinhaParaRemover] = useState<LinhaDaSolicitacao | null>(null);
 

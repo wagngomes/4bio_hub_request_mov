@@ -45,8 +45,18 @@ interface PropriedadesDoDialogo {
 
 // ------------------------------------------------------------------ envio
 
+interface PropriedadesDoDialogoDeEnvio extends PropriedadesDoDialogo {
+  /** "Ver a solicitação" na tela de sucesso. Sem ela, o botão só fecha (já está na página). */
+  aoVerASolicitacao?: (() => void) | undefined;
+}
+
 /** Confirma o envio e, depois, mostra o número gerado em destaque para copiar. */
-export function DialogoDeEnvio({ solicitacao, estaAberto, aoFechar }: PropriedadesDoDialogo) {
+export function DialogoDeEnvio({
+  solicitacao,
+  estaAberto,
+  aoFechar,
+  aoVerASolicitacao,
+}: PropriedadesDoDialogoDeEnvio) {
   const enviar = useEnviarSolicitacao(solicitacao.id);
   const [numeroGerado, setNumeroGerado] = useState<string | null>(null);
 
@@ -87,14 +97,26 @@ export function DialogoDeEnvio({ solicitacao, estaAberto, aoFechar }: Propriedad
             </DialogFooter>
           </>
         ) : (
-          <TelaDeSucessoDoEnvio numero={numeroGerado} aoFechar={fechar} />
+          <TelaDeSucessoDoEnvio
+            numero={numeroGerado}
+            aoVerASolicitacao={() => {
+              fechar();
+              aoVerASolicitacao?.();
+            }}
+          />
         )}
       </DialogContent>
     </Dialog>
   );
 }
 
-function TelaDeSucessoDoEnvio({ numero, aoFechar }: { numero: string; aoFechar: () => void }) {
+function TelaDeSucessoDoEnvio({
+  numero,
+  aoVerASolicitacao,
+}: {
+  numero: string;
+  aoVerASolicitacao: () => void;
+}) {
   const [foiCopiado, setFoiCopiado] = useState(false);
 
   async function copiar() {
@@ -129,7 +151,7 @@ function TelaDeSucessoDoEnvio({ numero, aoFechar }: { numero: string; aoFechar: 
         <Link to="/" className={buttonVariants({ variant: "outline" })}>
           Voltar ao início
         </Link>
-        <Button onClick={aoFechar}>Ver a solicitação</Button>
+        <Button onClick={aoVerASolicitacao}>Ver a solicitação</Button>
       </div>
     </div>
   );

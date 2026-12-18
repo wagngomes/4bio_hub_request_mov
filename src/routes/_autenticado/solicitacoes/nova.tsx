@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { PaginaNovaSolicitacao } from "@/interface/paginas/solicitacoes/pagina-nova-solicitacao";
-
+// A nova solicitação é um modal no Início; este endereço (menu lateral, links
+// antigos) só abre o modal.
 export const Route = createFileRoute("/_autenticado/solicitacoes/nova")({
-  head: () => ({ meta: [{ title: "Nova solicitação · Transferências entre CDs" }] }),
-  component: PaginaNovaSolicitacao,
+  beforeLoad: () => {
+    throw redirect({ to: "/", search: { nova: true } });
+  },
 });

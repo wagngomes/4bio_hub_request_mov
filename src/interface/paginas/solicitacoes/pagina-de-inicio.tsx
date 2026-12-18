@@ -1,8 +1,7 @@
-import { Link } from "@tanstack/react-router";
 import { FilePlus2, Inbox, Search } from "lucide-react";
 import { useState } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +22,7 @@ import { EsqueletoDeTabela } from "@/interface/comum/esqueletos";
 import { EstadoVazio } from "@/interface/comum/estado-vazio";
 import { Paginacao, PRIMEIRA_PAGINA } from "@/interface/comum/paginacao";
 import { CardsDeIndicadores } from "./cards-de-indicadores";
+import { DialogoDeNovaSolicitacao } from "./dialogo-de-nova-solicitacao";
 import { PainelDaSolicitacao } from "./painel-da-solicitacao";
 import { TabelaDeSolicitacoes } from "./tabela-de-solicitacoes";
 
@@ -30,9 +30,19 @@ interface PropriedadesDaPaginaDeInicio {
   usuario: UsuarioLiberado;
   abaAtiva: AbaDoInicio;
   aoTrocarDeAba: (aba: AbaDoInicio) => void;
+  estaCriandoSolicitacao: boolean;
+  aoAbrirNovaSolicitacao: () => void;
+  aoFecharNovaSolicitacao: () => void;
 }
 
-export function PaginaDeInicio({ usuario, abaAtiva, aoTrocarDeAba }: PropriedadesDaPaginaDeInicio) {
+export function PaginaDeInicio({
+  usuario,
+  abaAtiva,
+  aoTrocarDeAba,
+  estaCriandoSolicitacao,
+  aoAbrirNovaSolicitacao,
+  aoFecharNovaSolicitacao,
+}: PropriedadesDaPaginaDeInicio) {
   const [busca, setBusca] = useState("");
   const [apenasAsMinhas, setApenasAsMinhas] = useState(false);
   const [pagina, setPagina] = useState(PRIMEIRA_PAGINA);
@@ -59,10 +69,10 @@ export function PaginaDeInicio({ usuario, abaAtiva, aoTrocarDeAba }: Propriedade
             Acompanhe suas solicitações de transferência entre CDs.
           </p>
         </div>
-        <Link to="/solicitacoes/nova" className={buttonVariants()}>
+        <Button onClick={aoAbrirNovaSolicitacao}>
           <FilePlus2 aria-hidden="true" />
           Nova solicitação
-        </Link>
+        </Button>
       </div>
 
       <CardsDeIndicadores />
@@ -129,9 +139,9 @@ export function PaginaDeInicio({ usuario, abaAtiva, aoTrocarDeAba }: Propriedade
                 : "Crie uma solicitação para pedir uma transferência entre CDs."
             }
             acao={
-              <Link to="/solicitacoes/nova" className={buttonVariants({ variant: "outline" })}>
+              <Button variant="outline" onClick={aoAbrirNovaSolicitacao}>
                 Nova solicitação
-              </Link>
+              </Button>
             }
           />
         ) : (
@@ -149,6 +159,11 @@ export function PaginaDeInicio({ usuario, abaAtiva, aoTrocarDeAba }: Propriedade
           aoMudarDePagina={setPagina}
         />
       </div>
+
+      <DialogoDeNovaSolicitacao
+        estaAberto={estaCriandoSolicitacao}
+        aoFechar={aoFecharNovaSolicitacao}
+      />
 
       <PainelDaSolicitacao
         solicitacao={solicitacaoAberta}
