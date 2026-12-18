@@ -16,7 +16,6 @@ interface PropriedadesDoCabecalho {
 export function Cabecalho({ usuario, aoSair, titulo, acoes }: PropriedadesDoCabecalho) {
   return (
     <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b bg-card/90 px-4 shadow-xs backdrop-blur md:px-6">
-      <div aria-hidden="true" className="faixa-da-marca absolute inset-x-0 top-0 h-0.75" />
       <SidebarTrigger
         className="-ml-1 text-marca hover:bg-marca/10 hover:text-marca dark:text-primary"
         aria-label="Recolher ou abrir o menu"
