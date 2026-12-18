@@ -15,6 +15,7 @@ import { Route as EsqueciSenhaRouteImport } from './routes/esqueci-senha'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/index'
+import { Route as AutenticadoPainelRouteImport } from './routes/_autenticado/painel'
 import { Route as AutenticadoAdminIndexRouteImport } from './routes/_autenticado/admin/index'
 import { Route as AutenticadoOperacaoIndexRouteImport } from './routes/_autenticado/operacao/index'
 import { Route as AutenticadoOperacaoLakeRouteImport } from './routes/_autenticado/operacao/lake'
@@ -51,6 +52,11 @@ const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
 const AutenticadoIndexRoute = AutenticadoIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AutenticadoRoute,
+} as any)
+const AutenticadoPainelRoute = AutenticadoPainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
   getParentRoute: () => AutenticadoRoute,
 } as any)
 const AutenticadoAdminIndexRoute = AutenticadoAdminIndexRouteImport.update({
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/esqueci-senha': typeof EsqueciSenhaRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/painel': typeof AutenticadoPainelRoute
   '/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
   '/solicitacoes/$id': typeof AutenticadoSolicitacoesIdRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/esqueci-senha': typeof EsqueciSenhaRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/painel': typeof AutenticadoPainelRoute
   '/': typeof AutenticadoIndexRoute
   '/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/esqueci-senha': typeof EsqueciSenhaRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/_autenticado/painel': typeof AutenticadoPainelRoute
   '/_autenticado/': typeof AutenticadoIndexRoute
   '/_autenticado/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/_autenticado/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/esqueci-senha'
     | '/login'
     | '/redefinir-senha'
+    | '/painel'
     | '/operacao/lake'
     | '/operacao/lotes'
     | '/solicitacoes/$id'
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/esqueci-senha'
     | '/login'
     | '/redefinir-senha'
+    | '/painel'
     | '/'
     | '/operacao/lake'
     | '/operacao/lotes'
@@ -184,6 +195,7 @@ export interface FileRouteTypes {
     | '/esqueci-senha'
     | '/login'
     | '/redefinir-senha'
+    | '/_autenticado/painel'
     | '/_autenticado/'
     | '/_autenticado/operacao/lake'
     | '/_autenticado/operacao/lotes'
@@ -249,6 +261,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AutenticadoIndexRouteImport
       parentRoute: typeof AutenticadoRoute
     }
+    '/_autenticado/painel': {
+      id: '/_autenticado/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof AutenticadoPainelRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
     '/_autenticado/admin/': {
       id: '/_autenticado/admin/'
       path: '/admin'
@@ -309,6 +328,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AutenticadoRouteChildren {
+  AutenticadoPainelRoute: typeof AutenticadoPainelRoute
   AutenticadoIndexRoute: typeof AutenticadoIndexRoute
   AutenticadoOperacaoLakeRoute: typeof AutenticadoOperacaoLakeRoute
   AutenticadoOperacaoLotesRoute: typeof AutenticadoOperacaoLotesRoute
@@ -319,6 +339,7 @@ interface AutenticadoRouteChildren {
 }
 
 const AutenticadoRouteChildren: AutenticadoRouteChildren = {
+  AutenticadoPainelRoute: AutenticadoPainelRoute,
   AutenticadoIndexRoute: AutenticadoIndexRoute,
   AutenticadoOperacaoLakeRoute: AutenticadoOperacaoLakeRoute,
   AutenticadoOperacaoLotesRoute: AutenticadoOperacaoLotesRoute,

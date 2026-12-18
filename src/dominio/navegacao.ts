@@ -1,4 +1,5 @@
 import {
+  PERFIS,
   PERFIS_DA_OPERACAO,
   PERFIS_DE_ADMINISTRACAO,
   PERFIS_SOLICITANTES,
@@ -8,7 +9,7 @@ import { calcularUsuarioEstaLiberado, type UsuarioAtual } from "./usuario";
 
 /** Nome do ícone; a interface traduz para o componente lucide. */
 export type IconeDeNavegacao =
-  "inicio" | "nova-solicitacao" | "operacao" | "lake" | "lotes" | "admin";
+  "painel" | "inicio" | "nova-solicitacao" | "operacao" | "lake" | "lotes" | "admin";
 
 export interface ItemDeNavegacao {
   rotulo: string;
@@ -26,6 +27,11 @@ export const CAMINHO_DE_AGUARDANDO_LIBERACAO = "/aguardando";
 export const CAMINHO_DE_LOGIN = "/login";
 
 export const GRUPOS_DE_NAVEGACAO: readonly GrupoDeNavegacao[] = [
+  {
+    titulo: "Visão geral",
+    // Todos os perfis: cada um vê os números que o RLS deixa ler.
+    itens: [{ rotulo: "Dashboard", caminho: "/painel", icone: "painel", perfis: PERFIS }],
+  },
   {
     titulo: "Solicitações",
     itens: [

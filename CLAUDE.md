@@ -196,6 +196,14 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     para a tela. A conferência (desfazer até o fechamento do lote ou o automático
     da meia-noite) vale só para o Excel do lote.
 
+28. **Dashboard (/painel, 0011):** todos os perfis abrem; as views (`painel_*`, security
+    invoker) mostram o que o RLS deixa ler (o comercial vê só as próprias). As views
+    agregam por mês (Brasília) e devolvem somas e contagens; a tela escolhe o período e
+    soma os meses (`dominio/painel.ts`: média = soma das horas / quantidade). Etapas do
+    fluxo: rascunho (criação → envio), fila (envio → lote ou tela), lote (lote → retorno
+    do Excel), conferência (retorno → fechamento) e atendimento (envio → conclusão).
+    Valor transferido por mês conta pelo fechamento da execução.
+
 ## Estrutura de pastas
 
 ```

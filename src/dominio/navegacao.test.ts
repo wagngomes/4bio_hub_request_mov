@@ -18,12 +18,13 @@ function caminhosDoPerfil(perfil: Parameters<typeof listarNavegacaoDoPerfil>[0])
 
 describe("listarNavegacaoDoPerfil", () => {
   it("comercial e planejamento veem só as solicitações", () => {
-    expect(caminhosDoPerfil("comercial")).toEqual(["/", "/solicitacoes/nova"]);
-    expect(caminhosDoPerfil("planejamento")).toEqual(["/", "/solicitacoes/nova"]);
+    expect(caminhosDoPerfil("comercial")).toEqual(["/painel", "/", "/solicitacoes/nova"]);
+    expect(caminhosDoPerfil("planejamento")).toEqual(["/painel", "/", "/solicitacoes/nova"]);
   });
 
-  it("operação vê só a operação", () => {
+  it("operação vê o dashboard e a operação", () => {
     expect(caminhosDoPerfil("operacao")).toEqual([
+      "/painel",
       "/operacao",
       "/operacao/lake",
       "/operacao/lotes",
@@ -32,6 +33,7 @@ describe("listarNavegacaoDoPerfil", () => {
 
   it("admin vê tudo", () => {
     expect(listarNavegacaoDoPerfil("admin").map((grupo) => grupo.titulo)).toEqual([
+      "Visão geral",
       "Solicitações",
       "Operação",
       "Administração",
@@ -56,6 +58,12 @@ describe("calcularCaminhoInicialDoPerfil", () => {
 });
 
 describe("perfilPodeAcessar", () => {
+  it("todos os perfis abrem o dashboard", () => {
+    for (const perfil of ["comercial", "planejamento", "operacao", "admin"] as const) {
+      expect(perfilPodeAcessar(perfil, "/painel")).toBe(true);
+    }
+  });
+
   it("vale para as sub-rotas", () => {
     expect(perfilPodeAcessar("operacao", "/operacao/lotes")).toBe(true);
     expect(perfilPodeAcessar("comercial", "/solicitacoes/123")).toBe(true);
