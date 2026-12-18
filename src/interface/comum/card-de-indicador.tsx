@@ -20,19 +20,22 @@ export function CardDeIndicador({
   complemento,
 }: PropriedadesDoCardDeIndicador) {
   return (
-    <div className="rounded-xl border bg-card p-4">
-      <div className="flex items-start justify-between gap-2">
+    <div className="relative overflow-hidden rounded-xl border bg-card p-4 shadow-xs">
+      <div aria-hidden="true" className="fundo-pontilhado pointer-events-none absolute inset-0" />
+      <div className="relative flex items-start justify-between gap-2">
         <p className="text-sm text-muted-foreground">{rotulo}</p>
-        <Icone aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-marca/10 text-marca dark:bg-primary/15 dark:text-primary">
+          <Icone aria-hidden="true" className="size-4" />
+        </span>
       </div>
       {estaCarregando ? (
-        <Skeleton className="mt-2 h-9 w-16" />
+        <Skeleton className="relative mt-2 h-9 w-16" />
       ) : (
-        <p className="mt-1 text-3xl font-semibold text-marca-escura tabular-nums dark:text-foreground">
+        <p className="relative mt-1 text-3xl font-semibold text-marca-escura tabular-nums dark:text-foreground">
           {valor}
         </p>
       )}
-      {complemento && <p className="mt-1 text-xs text-muted-foreground">{complemento}</p>}
+      {complemento && <p className="relative mt-1 text-xs text-muted-foreground">{complemento}</p>}
     </div>
   );
 }

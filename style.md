@@ -60,8 +60,15 @@ Nunca use texto branco sobre o lima `#BAE55C`. Sobre ele, o texto é sempre
 
 ## 3. Tipografia, escala e forma
 
-- **Fonte:** **Inter** (`--font-sans`), também usada nos títulos. **Geist
-  Mono** (`--font-mono`) entra só em códigos, SKUs e IDs técnicos.
+- **Fonte:** **Inter** em tudo, inclusive títulos, códigos, SKUs e IDs
+  técnicos (`--font-mono` também aponta para a Inter; os números usam
+  `tabular-nums`). Nos e-mails: Inter, com Arial de reserva no Outlook.
+- **Cabeçalho e rodapé:** fundo `card`, com a faixa da marca no topo
+  (`faixa-da-marca`: verde escuro → verde → lima). Título do cabeçalho em
+  `text-base font-semibold`; ícones do rodapé em círculos verdes (`marca/10`).
+- **Cards de indicador:** grade de pontos sutil (`fundo-pontilhado`, um ponto
+  a cada 1,25rem, cor `--grade-pontilhada`), que se apaga em direção ao número.
+  O ícone fica num quadrado verde claro (`marca/10`).
 - **Escala da interface:** `html { font-size: 85%; }`, ou seja, 13,6px de
   base. Todas as medidas são em `rem`, então a interface inteira encolhe na
   mesma proporção. Use porcentagem, e não px, para respeitar quem aumenta a

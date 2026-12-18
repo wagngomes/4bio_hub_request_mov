@@ -30,9 +30,10 @@ export function Rodape() {
   const anoAtual = new Date().getFullYear();
 
   return (
-    <footer className="flex flex-col items-center gap-2 border-t px-4 py-4 text-center text-xs text-muted-foreground md:px-6">
+    <footer className="relative flex flex-col items-center gap-3 border-t bg-card px-4 py-5 text-center text-xs text-muted-foreground md:px-6">
+      <div aria-hidden="true" className="faixa-da-marca absolute inset-x-0 top-0 h-0.5" />
       <nav aria-label="Redes sociais da 4BIO">
-        <ul className="flex items-center justify-center gap-1">
+        <ul className="flex items-center justify-center gap-2">
           {REDES_SOCIAIS_DA_4BIO.map(({ nome, endereco, icone: Icone }) => (
             <li key={endereco}>
               <a
@@ -41,7 +42,7 @@ export function Rodape() {
                 rel="noopener noreferrer"
                 aria-label={nome}
                 title={nome}
-                className="grid size-8 place-items-center rounded-full transition-colors hover:bg-marca/12 hover:text-marca focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="grid size-9 place-items-center rounded-full bg-marca/10 text-marca transition-colors hover:bg-marca hover:text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:bg-primary/15 dark:text-primary dark:hover:bg-primary dark:hover:text-primary-foreground"
               >
                 <Icone aria-hidden="true" className="size-4" />
               </a>
