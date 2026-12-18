@@ -1,12 +1,20 @@
+import type { PostgrestError } from "@supabase/supabase-js";
+import { z } from "zod";
+
 import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
+import type { Json, Tables } from "@/integrations/supabase/types";
 import { ITENS_POR_PAGINA } from "@/dominio/constantes";
-import { CONSERVACAO_REFRIGERADA } from "@/dominio/produto";
+import type { EventoDoHistorico } from "@/dominio/historico";
+import { CONSERVACAO_REFRIGERADA, SITUACOES_DO_PRODUTO } from "@/dominio/produto";
 import {
   STATUS_DA_ABA_DO_INICIO,
   type AbaDoInicio,
+  type CabecalhoDaSolicitacao,
+  type ErroDoItem,
   type IndicadoresDoInicio,
+  type ItemParaSalvar,
   type LinhaDaSolicitacao,
+  type ResultadoDaGravacaoDeItens,
   type ResumoDaSolicitacao,
 } from "@/dominio/solicitacao";
 import { traduzirErroDoBanco } from "./erros";
@@ -14,8 +22,20 @@ import { limparTermoDeBusca, montarBuscaPorTexto } from "./filtros";
 
 // Nas views, o gerador de tipos marca toda coluna como opcional; as que vêm da
 // tabela com "not null" nunca chegam nulas.
-type LinhaDoResumo = Tables<"solicitacao_resumo">;
+// As duas colunas da 0006 entram aqui até o Lovable regenerar os tipos.
+type LinhaDoResumo = Tables<"solicitacao_resumo"> & {
+  aceita_alteracao?: boolean | null;
+  pode_ser_inativada?: boolean | null;
+};
 type LinhaDoItem = Tables<"solicitacao_item_detalhado">;
+
+// RPCs da 0006 (simular_itens, listar_historico_da_solicitacao): sem tipo até o
+// Lovable regenerar types.ts. Depois, trocar por supabase.rpc direto.
+type ChamadaDeRpcSemTipo = (
+  nome: string,
+  argumentos: Record<string, unknown>,
+) => PromiseLike<{ data: unknown; error: PostgrestError | null }>;
+const chamarRpcSemTipo = supabase.rpc.bind(supabase) as unknown as ChamadaDeRpcSemTipo;
 
 function converterResumo(linha: LinhaDoResumo): ResumoDaSolicitacao {
   return {
@@ -35,6 +55,8 @@ function converterResumo(linha: LinhaDoResumo): ResumoDaSolicitacao {
     quantidadeDeLinhasFinalizadas: linha.quantidade_de_linhas_finalizadas ?? 0,
     valorTotal: linha.valor_total ?? 0,
     diasEmAberto: linha.dias_em_aberto,
+    aceitaAlteracao: linha.aceita_alteracao ?? false,
+    podeSerInativada: linha.pode_ser_inativada ?? false,
   };
 }
 
@@ -44,6 +66,11 @@ function converterLinha(linha: LinhaDoItem): LinhaDaSolicitacao {
     linha: linha.linha ?? 0,
     produtoCodigo: linha.produto_codigo ?? 0,
     produtoDescricao: linha.produto_descricao ?? "",
+    produtoLaboratorio: linha.produto_laboratorio,
+    produtoComprador: linha.produto_comprador,
+    produtoTributacao: linha.produto_tributacao,
+    produtoSituacao:
+      SITUACOES_DO_PRODUTO.find((situacao) => situacao === linha.produto_situacao) ?? "ATIVO",
     produtoEstaRefrigerado: linha.produto_tipo_de_conservacao === CONSERVACAO_REFRIGERADA,
     origemCd: linha.origem_cd ?? "",
     destinoCd: linha.destino_cd ?? "",
@@ -54,7 +81,9 @@ function converterLinha(linha: LinhaDoItem): LinhaDaSolicitacao {
     status: linha.status ?? "pendente",
     motivo: linha.motivo,
     estaEmConferencia: linha.esta_em_conferencia ?? false,
+    podeSerEditada: linha.pode_ser_editada ?? false,
     loteNumero: linha.lote_numero,
+    execucaoNumero: linha.execucao_numero,
   };
 }
 
@@ -148,4 +177,138 @@ export async function listarLinhasDaSolicitacao(
     .order("linha");
   if (error) throw traduzirErroDoBanco(error);
   return data.map(converterLinha);
+}
+
+// ------------------------------------------------------------------ detalhe
+
+export async function obterSolicitacao(id: string): Promise<ResumoDaSolicitacao | null> {
+  const { data, error } = await supabase
+    .from("solicitacao_resumo")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw traduzirErroDoBanco(error);
+  return data ? converterResumo(data) : null;
+}
+
+const esquemaDoEventoDoHistorico = z.object({
+  id: z.number(),
+  tabela: z.string(),
+  acao: z.enum(["inclusao", "alteracao", "exclusao"]),
+  antes: z.record(z.string(), z.unknown()).nullable(),
+  depois: z.record(z.string(), z.unknown()).nullable(),
+  usuario_nome: z.string().nullable(),
+  created_at: z.string(),
+});
+
+/** Histórico da solicitação e das linhas, do mais recente ao mais antigo. */
+export async function listarHistoricoDaSolicitacao(id: string): Promise<EventoDoHistorico[]> {
+  const { data, error } = await chamarRpcSemTipo("listar_historico_da_solicitacao", {
+    id_da_solicitacao: id,
+  });
+  if (error) throw traduzirErroDoBanco(error);
+  return z
+    .array(esquemaDoEventoDoHistorico)
+    .parse(data)
+    .map((evento) => ({
+      id: evento.id,
+      tabela: evento.tabela,
+      acao: evento.acao,
+      antes: evento.antes,
+      depois: evento.depois,
+      usuarioNome: evento.usuario_nome,
+      criadoEm: evento.created_at,
+    }));
+}
+
+// ------------------------------------------------------------------ escrita
+
+export async function criarSolicitacao(cabecalho: CabecalhoDaSolicitacao): Promise<string> {
+  const { data, error } = await supabase.rpc("criar_solicitacao", {
+    titulo: cabecalho.titulo,
+    observacao: cabecalho.observacao,
+  });
+  if (error) throw traduzirErroDoBanco(error);
+  return data;
+}
+
+export async function atualizarSolicitacao(
+  id: string,
+  cabecalho: CabecalhoDaSolicitacao,
+): Promise<void> {
+  const { error } = await supabase.rpc("atualizar_solicitacao", {
+    id_da_solicitacao: id,
+    titulo: cabecalho.titulo,
+    observacao: cabecalho.observacao,
+  });
+  if (error) throw traduzirErroDoBanco(error);
+}
+
+function converterItemParaOBanco(item: ItemParaSalvar): Json {
+  return {
+    ...(item.id === undefined ? {} : { id: item.id }),
+    produto_codigo: item.produtoCodigo,
+    origem: item.origem,
+    destino: item.destino,
+    quantidade_solicitada: item.quantidadeSolicitada,
+    confirmar_produto_inativo: item.confirmarProdutoInativo,
+  };
+}
+
+const esquemaDoErroDoItem = z.object({
+  indice: z.number().nullable(),
+  codigo: z.string(),
+  mensagem: z.string(),
+});
+
+const esquemaDoResultadoDaGravacao = z.object({
+  ok: z.boolean(),
+  ids: z.array(z.string()),
+  erros: z.array(esquemaDoErroDoItem),
+});
+
+/** Tudo ou nada: com qualquer erro, nada é gravado e os erros voltam por linha. */
+export async function salvarItens(
+  id: string,
+  itens: readonly ItemParaSalvar[],
+): Promise<ResultadoDaGravacaoDeItens> {
+  const { data, error } = await supabase.rpc("salvar_itens", {
+    id_da_solicitacao: id,
+    itens: itens.map(converterItemParaOBanco),
+  });
+  if (error) throw traduzirErroDoBanco(error);
+  return esquemaDoResultadoDaGravacao.parse(data);
+}
+
+/** Valida as linhas sem gravar (prévia do CSV). */
+export async function simularItens(
+  id: string,
+  itens: readonly ItemParaSalvar[],
+): Promise<ErroDoItem[]> {
+  const { data, error } = await chamarRpcSemTipo("simular_itens", {
+    id_da_solicitacao: id,
+    itens: itens.map(converterItemParaOBanco),
+  });
+  if (error) throw traduzirErroDoBanco(error);
+  return z.object({ erros: z.array(esquemaDoErroDoItem) }).parse(data).erros;
+}
+
+export async function removerItem(idDoItem: string): Promise<void> {
+  const { error } = await supabase.rpc("remover_item", { id_do_item: idDoItem });
+  if (error) throw traduzirErroDoBanco(error);
+}
+
+/** Devolve o número gerado (SOL-AAAA-NNNN). */
+export async function enviarSolicitacao(id: string): Promise<string> {
+  const { data, error } = await supabase.rpc("enviar_solicitacao", { id_da_solicitacao: id });
+  if (error) throw traduzirErroDoBanco(error);
+  return z.object({ numero: z.string() }).parse(data).numero;
+}
+
+export async function inativarSolicitacao(id: string, motivo: string): Promise<void> {
+  const { error } = await supabase.rpc("inativar_solicitacao", {
+    id_da_solicitacao: id,
+    motivo,
+  });
+  if (error) throw traduzirErroDoBanco(error);
 }

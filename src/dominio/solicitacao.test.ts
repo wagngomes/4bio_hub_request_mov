@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
 
+import { LIMITE_DE_LINHAS_POR_SOLICITACAO } from "./constantes";
 import {
   ABAS_DO_INICIO,
   calcularAbaDoInicio,
   calcularInicioDaJanelaDeConcluidas,
+  calcularLinhasRestantes,
+  converterQuantidadeDigitada,
+  esquemaDaInativacao,
+  esquemaDoCabecalhoDaSolicitacao,
+  explicarTravaDaLinha,
+  formatarContadorDeLinhas,
   formatarNumeroDaSolicitacao,
   STATUS_DA_ABA_DO_INICIO,
 } from "./solicitacao";
@@ -41,5 +48,66 @@ describe("formatos", () => {
     expect(calcularInicioDaJanelaDeConcluidas(agora, 30).toISOString()).toBe(
       "2026-12-01T12:00:00.000Z",
     );
+  });
+});
+
+describe("edição da solicitação", () => {
+  it("quantidade: só inteiro maior que zero", () => {
+    expect(converterQuantidadeDigitada(" 12 ")).toBe(12);
+    expect(converterQuantidadeDigitada("0")).toBeNull();
+    expect(converterQuantidadeDigitada("2,5")).toBeNull();
+    expect(converterQuantidadeDigitada("-3")).toBeNull();
+    expect(converterQuantidadeDigitada("")).toBeNull();
+    expect(converterQuantidadeDigitada("1e3")).toBeNull();
+  });
+
+  it("linhas restantes e contador respeitam o limite", () => {
+    expect(calcularLinhasRestantes(0)).toBe(LIMITE_DE_LINHAS_POR_SOLICITACAO);
+    expect(calcularLinhasRestantes(LIMITE_DE_LINHAS_POR_SOLICITACAO + 2)).toBe(0);
+    expect(formatarContadorDeLinhas(12)).toBe(`12/${LIMITE_DE_LINHAS_POR_SOLICITACAO}`);
+  });
+
+  it("cabeçalho exige título e apara os textos", () => {
+    expect(
+      esquemaDoCabecalhoDaSolicitacao.safeParse({ titulo: "  ", observacao: "" }).success,
+    ).toBe(false);
+    expect(
+      esquemaDoCabecalhoDaSolicitacao.parse({ titulo: " Reposição ", observacao: " urgente " }),
+    ).toEqual({ titulo: "Reposição", observacao: "urgente" });
+  });
+
+  it("inativação exige motivo", () => {
+    expect(esquemaDaInativacao.safeParse({ motivo: " " }).success).toBe(false);
+    expect(esquemaDaInativacao.safeParse({ motivo: "Pedido duplicado" }).success).toBe(true);
+  });
+});
+
+describe("explicarTravaDaLinha", () => {
+  const livre = { podeSerEditada: true, loteNumero: null, status: "pendente" as const };
+
+  it("linha editável em solicitação aberta não tem trava", () => {
+    expect(explicarTravaDaLinha(livre, { aceitaAlteracao: true })).toBeNull();
+  });
+
+  it("solicitação fechada trava tudo", () => {
+    expect(explicarTravaDaLinha(livre, { aceitaAlteracao: false })).toMatch(/não aceita/);
+  });
+
+  it("linha em lote cita o lote", () => {
+    expect(
+      explicarTravaDaLinha(
+        { podeSerEditada: false, loteNumero: "LOT-2026-0003", status: "em_processamento" },
+        { aceitaAlteracao: true },
+      ),
+    ).toMatch(/LOT-2026-0003/);
+  });
+
+  it("linha com resultado", () => {
+    expect(
+      explicarTravaDaLinha(
+        { podeSerEditada: false, loteNumero: null, status: "transferido" },
+        { aceitaAlteracao: true },
+      ),
+    ).toMatch(/resultado/);
   });
 });

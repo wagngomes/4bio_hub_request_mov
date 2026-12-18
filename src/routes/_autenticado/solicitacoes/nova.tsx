@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PaginaEmConstrucao } from "@/interface/paginas/comum/pagina-em-construcao";
+import { PaginaNovaSolicitacao } from "@/interface/paginas/solicitacoes/pagina-nova-solicitacao";
 
 export const Route = createFileRoute("/_autenticado/solicitacoes/nova")({
   head: () => ({ meta: [{ title: "Nova solicitação · Transferências entre CDs" }] }),
-  component: () => <PaginaEmConstrucao tarefa="T8" />,
+  component: PaginaNovaSolicitacao,
 });

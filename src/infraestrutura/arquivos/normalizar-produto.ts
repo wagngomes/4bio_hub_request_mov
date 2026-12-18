@@ -100,7 +100,7 @@ export interface ResultadoDoCsvDeProdutos {
 export function normalizarNomeDaColuna(nome: string): string {
   return nome
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")

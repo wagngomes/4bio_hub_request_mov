@@ -124,6 +124,16 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     dela têm `ssr: false`. As guardas (`src/aplicacao/guardas-de-rota.ts`)
     rodam no `beforeLoad` e usam as regras puras de `dominio/navegacao.ts`.
 
+20. **Nome de usuário em views:** view `security_invoker` não pode fazer join com
+    `usuario` (o RLS só deixa ler a si mesmo). O nome vem de
+    `calcular_nome_do_usuario(id)` (0006), que expõe só o nome.
+21. **Tela da solicitação (T8):** "Nova" cria o rascunho (título e observação) e
+    leva para `/solicitacoes/$id?adicionar=true`. Cada linha digitada é gravada
+    na hora (`salvar_itens` com 1 item). Origem e destino continuam escolhidos
+    para a próxima linha. O CSV passa por `simular_itens` (prévia, sem gravar) e
+    grava só as válidas. Regras de alteração e inativação vêm da view
+    (`aceita_alteracao`, `pode_ser_inativada`, `pode_ser_editada`), não do front.
+
 ## Estrutura de pastas
 
 ```

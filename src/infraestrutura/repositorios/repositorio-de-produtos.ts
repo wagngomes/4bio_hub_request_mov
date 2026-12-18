@@ -71,6 +71,37 @@ export async function listarTodosOsProdutos(): Promise<Produto[]> {
   }
 }
 
+/** Produto pelo código (null se não existir). */
+export async function obterProdutoPorCodigo(codigo: number): Promise<Produto | null> {
+  const { data, error } = await supabase
+    .from("produto")
+    .select(COLUNAS_DO_PRODUTO_NO_BANCO)
+    .eq("codigo", codigo)
+    .returns<Parameters<typeof converterProdutoDoBanco>[0][]>()
+    .maybeSingle();
+  if (error) throw traduzirErroDoBanco(error);
+  return data ? converterProdutoDoBanco(data) : null;
+}
+
+// Os códigos vão na URL do PostgREST: leituras pequenas para não estourar o tamanho.
+const CODIGOS_POR_LEITURA = 200;
+
+/** Produtos dos códigos informados. */
+export async function listarProdutosPorCodigos(codigos: readonly number[]): Promise<Produto[]> {
+  const codigosUnicos = [...new Set(codigos)];
+  const produtos: Produto[] = [];
+  for (let inicio = 0; inicio < codigosUnicos.length; inicio += CODIGOS_POR_LEITURA) {
+    const { data, error } = await supabase
+      .from("produto")
+      .select(COLUNAS_DO_PRODUTO_NO_BANCO)
+      .in("codigo", codigosUnicos.slice(inicio, inicio + CODIGOS_POR_LEITURA))
+      .returns<Parameters<typeof converterProdutoDoBanco>[0][]>();
+    if (error) throw traduzirErroDoBanco(error);
+    produtos.push(...data.map(converterProdutoDoBanco));
+  }
+  return produtos;
+}
+
 // ------------------------------------------------------------------ escrita
 
 export async function salvarProduto(produto: Produto, eNovo: boolean): Promise<number> {
