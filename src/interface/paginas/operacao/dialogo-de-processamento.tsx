@@ -107,9 +107,7 @@ function FormularioDeProcessamento({
       return;
     }
     const numero = await registrar.mutateAsync(itens);
-    toast.success(
-      `Resultado gravado (${numero}). As linhas ficam em conferência até o fechamento.`,
-    );
+    toast.success(`Resultado gravado (${numero}). O solicitante já vê o resultado.`);
     aoConcluir?.();
     aoFechar();
   }
@@ -133,7 +131,7 @@ function FormularioDeProcessamento({
             Processar {linhas.length === 1 ? "a linha" : `${formatarNumero(linhas.length)} linhas`}
           </DialogTitle>
           <DialogDescription>
-            O resultado fica em conferência até o fechamento do dia; o solicitante é avisado depois.
+            O resultado é definitivo e o solicitante já vê na hora. Não dá para desfazer.
           </DialogDescription>
         </DialogHeader>
 

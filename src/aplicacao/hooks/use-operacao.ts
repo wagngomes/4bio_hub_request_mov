@@ -116,8 +116,13 @@ export function useSimularExecucaoNaTela() {
   return useMutation({ mutationFn: simularExecucaoNaTela });
 }
 
+/** Resultado definitivo na hora: o e-mail de retorno sai sem segurar a tela. */
 export function useRegistrarExecucaoNaTela() {
-  return useMutacaoDaOperacao((itens: readonly ItemDaExecucao[]) => registrarExecucaoNaTela(itens));
+  return useMutacaoDaOperacao(async (itens: readonly ItemDaExecucao[]) => {
+    const { numero, idsDosEmails } = await registrarExecucaoNaTela(itens);
+    void pedirEnvioImediatoDosEmails(idsDosEmails);
+    return numero;
+  });
 }
 
 export function useSimularLotes() {

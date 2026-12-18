@@ -68,6 +68,8 @@ operação e admin. Para os testes de RLS, crie também uma segunda conta comerc
 - [ ] "Por solicitação": da mais antiga para a mais nova; busca funciona.
 - [ ] Expandir uma solicitação → linhas com status.
 - [ ] Processar uma linha como **Transferido** → status vira "Transferido".
+- [ ] Solicitação de 1 linha processada como **Parcial** pela tela → vira
+      "Concluída com pendências" na hora e o e-mail de retorno vai para a fila.
 - [ ] Processar várias de uma vez como **Não realizado** sem motivo → pede motivo.
 - [ ] **Parcial** com quantidade em cada linha + motivo → grava.
 - [ ] Linha em lote: botão "Processar" desabilitado.

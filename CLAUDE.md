@@ -189,6 +189,13 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     transferido, parcial ou não realizado). A linha **não** mostra "em conferência":
     a conferência é do lote e da execução (abas e selos da tela de lotes), não da linha.
 
+27. **Execução pela tela fecha na hora (0010):** `registrar_execucao('tela')` já
+    fecha a execução (`calcular_execucao_fecha_ao_registrar`), o status da
+    solicitação atualiza na mesma transação e o e-mail de retorno é enfileirado
+    (`fila_email_ids` no retorno; o front pede o envio na hora). Não há desfazer
+    para a tela. A conferência (desfazer até o fechamento do lote ou o automático
+    da meia-noite) vale só para o Excel do lote.
+
 ## Estrutura de pastas
 
 ```

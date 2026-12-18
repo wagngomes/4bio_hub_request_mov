@@ -191,8 +191,13 @@ export async function simularExecucaoNaTela(
   return esquemaDaPrevia.parse(data);
 }
 
-/** Grava o resultado (tudo ou nada). Devolve o número da execução. */
-export async function registrarExecucaoNaTela(itens: readonly ItemDaExecucao[]): Promise<string> {
+/**
+ * Grava o resultado (tudo ou nada). Pela tela ele já é definitivo: o banco fecha
+ * a execução e devolve os e-mails de retorno enfileirados.
+ */
+export async function registrarExecucaoNaTela(
+  itens: readonly ItemDaExecucao[],
+): Promise<{ numero: string; idsDosEmails: string[] }> {
   const { data, error } = await supabase.rpc("registrar_execucao", {
     origem: "tela",
     id_do_lote: NULO_NO_BANCO,
@@ -201,7 +206,10 @@ export async function registrarExecucaoNaTela(itens: readonly ItemDaExecucao[]):
     itens: converterItensDaExecucao(itens),
   });
   if (error) throw traduzirErroDoBanco(error);
-  return z.object({ numero: z.string() }).parse(data).numero;
+  const resultado = z
+    .object({ numero: z.string(), fila_email_ids: z.array(z.string()).nullish() })
+    .parse(data);
+  return { numero: resultado.numero, idsDosEmails: resultado.fila_email_ids ?? [] };
 }
 
 // ------------------------------------------------------------ lotes
