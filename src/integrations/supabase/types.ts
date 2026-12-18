@@ -768,6 +768,7 @@ export type Database = {
       }
       solicitacao_resumo: {
         Row: {
+          aceita_alteracao: boolean | null
           concluida_em: string | null
           created_at: string | null
           criado_por: string | null
@@ -780,6 +781,7 @@ export type Database = {
           motivo_inativacao: string | null
           numero: string | null
           observacao: string | null
+          pode_ser_inativada: boolean | null
           quantidade_de_linhas: number | null
           quantidade_de_linhas_finalizadas: number | null
           status: Database["public"]["Enums"]["status_solicitacao"] | null
@@ -864,6 +866,10 @@ export type Database = {
         Args: { email: string; metadados: Json }
         Returns: string
       }
+      calcular_nome_do_usuario: {
+        Args: { id_do_usuario: string }
+        Returns: string
+      }
       calcular_perfil_pode_usar_pasta_de_importacao: {
         Args: {
           pasta: string
@@ -878,6 +884,13 @@ export type Database = {
       }
       calcular_solicitacao_aceita_alteracao_de_linhas: {
         Args: { status: Database["public"]["Enums"]["status_solicitacao"] }
+        Returns: boolean
+      }
+      calcular_solicitacao_pode_ser_inativada: {
+        Args: {
+          quantidade_de_linhas_fora_de_pendente: number
+          status: Database["public"]["Enums"]["status_solicitacao"]
+        }
         Returns: boolean
       }
       calcular_status_e_final: {
@@ -986,6 +999,19 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      listar_historico_da_solicitacao: {
+        Args: { id_da_solicitacao: string }
+        Returns: {
+          acao: string
+          antes: Json
+          created_at: string
+          depois: Json
+          id: number
+          tabela: string
+          usuario_id: string
+          usuario_nome: string
+        }[]
+      }
       marcar_solicitacao_como_enviada: {
         Args: { id_da_solicitacao: string }
         Returns: string
@@ -1040,6 +1066,10 @@ export type Database = {
         Returns: number
       }
       simular_importacao_produtos: { Args: { itens: Json }; Returns: Json }
+      simular_itens: {
+        Args: { id_da_solicitacao: string; itens: Json }
+        Returns: Json
+      }
       upsert_produtos: { Args: { itens: Json }; Returns: Json }
       validar_lista_de_emails: {
         Args: { emails: string[] }
