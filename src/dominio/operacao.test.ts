@@ -8,6 +8,7 @@ import {
   descreverFiltrosDoLote,
   esquemaDaDecisaoDaTela,
   FILTROS_DOS_LOTES_VAZIOS,
+  montarCaminhoDoArquivoDaExecucao,
   montarItensDaExecucao,
   type LinhaDisponivel,
   type LinhaParaProcessar,
@@ -167,5 +168,13 @@ describe("calcularDataDeHojeNoSistema", () => {
   it("usa o horário de Brasília", () => {
     // 01h UTC do dia 19 ainda é dia 18 em Brasília.
     expect(calcularDataDeHojeNoSistema(new Date("2026-12-19T01:00:00Z"))).toBe("2026-12-18");
+  });
+});
+
+describe("montarCaminhoDoArquivoDaExecucao", () => {
+  it("guarda em execucoes/AAAA/MM/{id}.xlsx, no mês de Brasília", () => {
+    expect(montarCaminhoDoArquivoDaExecucao("abc", new Date("2027-01-01T02:00:00Z"))).toBe(
+      "execucoes/2026/12/abc.xlsx",
+    );
   });
 });

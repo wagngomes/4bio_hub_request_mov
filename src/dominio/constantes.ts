@@ -31,3 +31,6 @@ export const TAMANHO_MINIMO_DA_SENHA = 8;
 export const TEMPO_DE_VALIDADE_DO_USUARIO_EM_CACHE_EM_MS = 60 * 1000;
 
 export const BUCKET_DE_ARQUIVOS_DE_IMPORTACAO = "arquivos-importacao";
+export const PASTA_DOS_ARQUIVOS_DE_EXECUCAO = "execucoes";
+export const TIPO_DO_EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+export const EXTENSAO_DO_EXCEL = ".xlsx";

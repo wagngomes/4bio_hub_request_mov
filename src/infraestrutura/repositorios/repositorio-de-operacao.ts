@@ -2,7 +2,12 @@ import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
-import { ITENS_POR_PAGINA } from "@/dominio/constantes";
+import {
+  BUCKET_DE_ARQUIVOS_DE_IMPORTACAO,
+  ITENS_POR_PAGINA,
+  TIPO_DO_EXCEL,
+} from "@/dominio/constantes";
+import { formatarNomeDoCd } from "@/dominio/administracao";
 import {
   converterFiltrosParaOBanco,
   STATUS_DA_EXECUCAO,
@@ -20,6 +25,7 @@ import {
   type StatusDoLote,
 } from "@/dominio/operacao";
 import type { ResumoDaSolicitacao } from "@/dominio/solicitacao";
+import type { LinhaDoExcelDoLote } from "@/infraestrutura/arquivos/excel-do-lote";
 import { traduzirErroDoBanco } from "./erros";
 import { limparTermoDeBusca, montarBuscaPorTexto } from "./filtros";
 import { listarSolicitacoesPorStatus } from "./repositorio-de-solicitacoes";
@@ -374,6 +380,16 @@ export async function listarLotes(
   return { lotes: z.array(esquemaDoResumoDoLote).parse(data), total: count ?? 0 };
 }
 
+export async function obterLote(idDoLote: string): Promise<ResumoDoLote | null> {
+  const { data, error } = await supabase
+    .from("lote_resumo")
+    .select("*")
+    .eq("id", idDoLote)
+    .maybeSingle();
+  if (error) throw traduzirErroDoBanco(error);
+  return data ? esquemaDoResumoDoLote.parse(data) : null;
+}
+
 export async function cancelarLote(idDoLote: string): Promise<void> {
   const { error } = await supabase.rpc("cancelar_lote", { id_do_lote: idDoLote });
   if (error) throw traduzirErroDoBanco(error);
@@ -435,4 +451,113 @@ export async function listarExecucoesDoLote(idDoLote: string): Promise<ResumoDaE
     .order("created_at", { ascending: false });
   if (error) throw traduzirErroDoBanco(error);
   return z.array(esquemaDoResumoDaExecucao).parse(data);
+}
+
+// ------------------------------------------------------------ Excel do lote
+
+/**
+ * Linhas do lote que ainda esperam resultado (em processamento), com o número
+ * da solicitação e os nomes dos CDs, na ordem do lote.
+ */
+export async function listarLinhasDoExcelDoLote(idDoLote: string): Promise<LinhaDoExcelDoLote[]> {
+  const { data: linhas, error } = await supabase
+    .from("solicitacao_item_detalhado")
+    .select(
+      "id, solicitacao_id, linha, produto_codigo, produto_descricao, origem_cd, destino_cd, quantidade_solicitada",
+    )
+    .eq("lote_id", idDoLote)
+    .eq("status", "em_processamento");
+  if (error) throw traduzirErroDoBanco(error);
+
+  const idsDasSolicitacoes = [...new Set(linhas.map((linha) => linha.solicitacao_id ?? ""))];
+  const [solicitacoes, cds] = await Promise.all([
+    supabase.from("solicitacao").select("id, numero").in("id", idsDasSolicitacoes),
+    supabase.from("cd").select("codigo, nome"),
+  ]);
+  if (solicitacoes.error) throw traduzirErroDoBanco(solicitacoes.error);
+  if (cds.error) throw traduzirErroDoBanco(cds.error);
+
+  const numeroDaSolicitacao = new Map(
+    solicitacoes.data.map((item) => [item.id, item.numero ?? ""]),
+  );
+  const nomeDoCd = new Map(cds.data.map((cd) => [cd.codigo, formatarNomeDoCd(cd)]));
+  return linhas
+    .map((linha) => ({
+      id: linha.id ?? "",
+      solicitacaoNumero: numeroDaSolicitacao.get(linha.solicitacao_id ?? "") ?? "",
+      linha: linha.linha ?? 0,
+      produtoCodigo: linha.produto_codigo ?? 0,
+      produtoDescricao: linha.produto_descricao ?? "",
+      origem: nomeDoCd.get(linha.origem_cd ?? "") ?? linha.origem_cd ?? "",
+      destino: nomeDoCd.get(linha.destino_cd ?? "") ?? linha.destino_cd ?? "",
+      quantidadeSolicitada: linha.quantidade_solicitada ?? 0,
+    }))
+    .sort((a, b) => a.solicitacaoNumero.localeCompare(b.solicitacaoNumero) || a.linha - b.linha);
+}
+
+/** Prévia do retorno do lote (não grava): erros por linha e resumo. */
+export async function simularImportacaoDoLote(
+  idDoLote: string,
+  itens: readonly ItemDaExecucao[],
+): Promise<PreviaDaExecucao> {
+  const { data, error } = await supabase.rpc("simular_execucao", {
+    origem: "excel",
+    id_do_lote: idDoLote,
+    itens: converterItensDaExecucao(itens),
+  });
+  if (error) throw traduzirErroDoBanco(error);
+  return esquemaDaPrevia.parse(data);
+}
+
+export interface ImportacaoDoLote {
+  idDoLote: string;
+  idDaExecucao: string;
+  arquivo: File;
+  caminhoDoArquivo: string;
+  itens: readonly ItemDaExecucao[];
+}
+
+/**
+ * Guarda o arquivo original no Storage e grava o resultado (tudo ou nada).
+ * O arquivo sobe primeiro: a execução nasce já apontando para ele.
+ */
+export async function registrarImportacaoDoLote(importacao: ImportacaoDoLote): Promise<string> {
+  const envio = await supabase.storage
+    .from(BUCKET_DE_ARQUIVOS_DE_IMPORTACAO)
+    .upload(importacao.caminhoDoArquivo, importacao.arquivo, {
+      contentType: TIPO_DO_EXCEL,
+      upsert: false,
+    });
+  if (envio.error) throw traduzirErroDoBanco(envio.error);
+
+  const { data, error } = await supabase.rpc("registrar_execucao", {
+    origem: "excel",
+    id_do_lote: importacao.idDoLote,
+    arquivo_nome: importacao.arquivo.name,
+    arquivo_caminho: importacao.caminhoDoArquivo,
+    itens: converterItensDaExecucao(importacao.itens),
+    id_da_execucao: importacao.idDaExecucao,
+  });
+  if (error) throw traduzirErroDoBanco(error);
+  return z.object({ numero: z.string() }).parse(data).numero;
+}
+
+/** Desfaz a importação (só a última do lote, em conferência): as linhas voltam ao lote. */
+export async function desfazerExecucao(idDaExecucao: string, motivo: string): Promise<void> {
+  const { error } = await supabase.rpc("desfazer_execucao", {
+    id_da_execucao: idDaExecucao,
+    motivo,
+  });
+  if (error) throw traduzirErroDoBanco(error);
+}
+
+const SEGUNDOS_DE_VALIDADE_DO_LINK_DO_ARQUIVO = 60;
+
+/** Link temporário para baixar o arquivo original de uma importação. */
+export async function obterLinkDoArquivoDaExecucao(caminho: string): Promise<string> {
+  const { data, error } = await supabase.storage
+    .from(BUCKET_DE_ARQUIVOS_DE_IMPORTACAO)
+    .createSignedUrl(caminho, SEGUNDOS_DE_VALIDADE_DO_LINK_DO_ARQUIVO, { download: true });
+  if (error) throw traduzirErroDoBanco(error);
+  return data.signedUrl;
 }

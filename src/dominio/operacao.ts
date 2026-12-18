@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { FUSO_HORARIO_DO_SISTEMA } from "./constantes";
+import {
+  EXTENSAO_DO_EXCEL,
+  FUSO_HORARIO_DO_SISTEMA,
+  PASTA_DOS_ARQUIVOS_DE_EXECUCAO,
+} from "./constantes";
 import type { AparenciaDoStatus } from "./status";
 
 /**
@@ -91,7 +95,8 @@ export function resultadoExigeMotivo(resultado: ResultadoDaTela): boolean {
 /** Linha enviada a simular_execucao / registrar_execucao. */
 export interface ItemDaExecucao {
   itemId: string;
-  quantidadeExecutada: number;
+  /** Da tela, número; do Excel, o texto da célula (o banco valida). */
+  quantidadeExecutada: number | string;
   motivo: string | null;
   /** "AAAA-MM-DD". */
   executadoEm: string;
@@ -364,3 +369,33 @@ export interface ResumoDaExecucao {
   motivoDoEstorno: string | null;
   podeSerDesfeita: boolean;
 }
+
+/**
+ * Caminho do arquivo da importação no Storage: execucoes/AAAA/MM/{id}.xlsx
+ * (mês de Brasília). O banco exige a pasta execucoes/.
+ */
+export function montarCaminhoDoArquivoDaExecucao(
+  idDaExecucao: string,
+  agora: Date = new Date(),
+): string {
+  const [ano, mes] = calcularDataDeHojeNoSistema(agora).split("-");
+  return `${PASTA_DOS_ARQUIVOS_DE_EXECUCAO}/${ano}/${mes}/${idDaExecucao}${EXTENSAO_DO_EXCEL}`;
+}
+
+/** "LOT-2026-0001.xlsx". */
+export function montarNomeDoExcelDoLote(numeroDoLote: string): string {
+  return `${numeroDoLote}${EXTENSAO_DO_EXCEL}`;
+}
+
+/**
+ * Só lote aberto recebe o Excel (mostra os botões de exportar e importar).
+ * O banco revalida na importação (EXE_LOTE_NAO_ACEITA_IMPORTACAO).
+ */
+export function loteAceitaImportacao(status: StatusDoLote): boolean {
+  return status === "aberto";
+}
+
+export const esquemaDoDesfazer = z.object({
+  motivo: z.string().trim().min(1, "Informe o motivo para desfazer."),
+});
+export type DadosDoDesfazer = z.infer<typeof esquemaDoDesfazer>;

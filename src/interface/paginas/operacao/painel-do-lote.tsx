@@ -1,4 +1,8 @@
-import type { ReactNode } from "react";
+import { Download, FileDown, Loader2, Undo2, Upload } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
 
 import {
   Sheet,
@@ -7,12 +11,17 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { useDetalheDoLote } from "@/aplicacao/hooks/use-operacao";
+import {
+  useBaixarArquivoDaExecucao,
+  useDetalheDoLote,
+  useExportarExcelDoLote,
+} from "@/aplicacao/hooks/use-operacao";
 import { formatarDataHora, formatarMoeda, formatarNumero } from "@/dominio/formatos";
 import {
   APARENCIA_DO_STATUS_DA_EXECUCAO,
   APARENCIA_DO_STATUS_DO_LOTE,
   descreverFiltrosDoLote,
+  loteAceitaImportacao,
   type ResumoDaExecucao,
   type ResumoDoLote,
 } from "@/dominio/operacao";
@@ -20,6 +29,8 @@ import { obterMensagemDoErro } from "@/infraestrutura/repositorios/erros";
 import { AvisoDeErro } from "@/interface/comum/aviso-de-erro";
 import { EsqueletoDeTabela } from "@/interface/comum/esqueletos";
 import { SeloDeStatus, SeloDoStatusDaLinha } from "@/interface/comum/selo-de-status";
+import { DialogoDeDesfazer } from "./dialogo-de-desfazer";
+import { DialogoDeImportacao } from "./dialogo-de-importacao";
 
 interface PropriedadesDoPainelDoLote {
   /** null = painel fechado. */
@@ -27,7 +38,7 @@ interface PropriedadesDoPainelDoLote {
   aoFechar: () => void;
 }
 
-/** Linhas e importações do lote (Sheet à direita). Excel e desfazer chegam na T12. */
+/** Lote em detalhe (Sheet à direita): Excel, importações, desfazer e arquivo original. */
 export function PainelDoLote({ lote, aoFechar }: PropriedadesDoPainelDoLote) {
   return (
     <Sheet open={lote !== null} onOpenChange={(estaAberto) => !estaAberto && aoFechar()}>
@@ -38,8 +49,14 @@ export function PainelDoLote({ lote, aoFechar }: PropriedadesDoPainelDoLote) {
   );
 }
 
-function ConteudoDoPainel({ lote }: { lote: ResumoDoLote }) {
-  const { linhas, execucoes } = useDetalheDoLote(lote.id);
+function ConteudoDoPainel({ lote: loteDaLista }: { lote: ResumoDoLote }) {
+  const { lote: loteAtual, linhas, execucoes } = useDetalheDoLote(loteDaLista.id);
+  // Depois de importar ou desfazer, o status muda: vale o que o banco devolver.
+  const lote = loteAtual.data ?? loteDaLista;
+  const exportar = useExportarExcelDoLote();
+  const baixar = useBaixarArquivoDaExecucao();
+  const [estaImportando, setEstaImportando] = useState(false);
+  const [execucaoADesfazer, setExecucaoADesfazer] = useState<ResumoDaExecucao | null>(null);
   const filtros = descreverFiltrosDoLote(lote.filtros);
 
   return (
@@ -58,6 +75,31 @@ function ConteudoDoPainel({ lote }: { lote: ResumoDoLote }) {
       </SheetHeader>
 
       <div className="flex-1 space-y-6 overflow-y-auto p-6">
+        {loteAceitaImportacao(lote.status) && (
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              disabled={exportar.isPending}
+              onClick={() =>
+                exportar.mutate(lote, {
+                  onError: (erro) => toast.error(obterMensagemDoErro(erro)),
+                })
+              }
+            >
+              {exportar.isPending ? (
+                <Loader2 aria-hidden="true" className="animate-spin" />
+              ) : (
+                <FileDown aria-hidden="true" />
+              )}
+              Exportar Excel
+            </Button>
+            <Button onClick={() => setEstaImportando(true)}>
+              <Upload aria-hidden="true" />
+              Importar retorno
+            </Button>
+          </div>
+        )}
+
         <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
           <Informacao rotulo="Valor">
             <span className="tabular-nums">{formatarMoeda(lote.valorTotal)}</span>
@@ -134,17 +176,42 @@ function ConteudoDoPainel({ lote }: { lote: ResumoDoLote }) {
           ) : (
             <ul className="divide-y rounded-lg border">
               {execucoes.data.map((execucao) => (
-                <ItemDaExecucao key={execucao.id} execucao={execucao} />
+                <ItemDaExecucao
+                  key={execucao.id}
+                  execucao={execucao}
+                  aoDesfazer={() => setExecucaoADesfazer(execucao)}
+                  aoBaixar={(caminho) =>
+                    baixar.mutate(
+                      { caminho, nome: execucao.arquivoNome ?? "" },
+                      { onError: (erro) => toast.error(obterMensagemDoErro(erro)) },
+                    )
+                  }
+                />
               ))}
             </ul>
           )}
         </section>
       </div>
+
+      <DialogoDeImportacao
+        lote={estaImportando ? lote : null}
+        aoFechar={() => setEstaImportando(false)}
+      />
+      <DialogoDeDesfazer execucao={execucaoADesfazer} aoFechar={() => setExecucaoADesfazer(null)} />
     </>
   );
 }
 
-function ItemDaExecucao({ execucao }: { execucao: ResumoDaExecucao }) {
+function ItemDaExecucao({
+  execucao,
+  aoDesfazer,
+  aoBaixar,
+}: {
+  execucao: ResumoDaExecucao;
+  aoDesfazer: () => void;
+  aoBaixar: (caminho: string) => void;
+}) {
+  const caminhoDoArquivo = execucao.arquivoCaminho;
   const { transferidas, parciais, naoRealizadas } = execucao.resumo;
   return (
     <li className="space-y-1 p-3 text-sm">
@@ -162,6 +229,22 @@ function ItemDaExecucao({ execucao }: { execucao: ResumoDaExecucao }) {
       </p>
       {execucao.motivoDoEstorno && (
         <p className="text-xs text-muted-foreground">Desfeita: {execucao.motivoDoEstorno}</p>
+      )}
+      {(caminhoDoArquivo || execucao.podeSerDesfeita) && (
+        <div className="flex flex-wrap gap-2 pt-1">
+          {caminhoDoArquivo && (
+            <Button size="sm" variant="ghost" onClick={() => aoBaixar(caminhoDoArquivo)}>
+              <Download aria-hidden="true" />
+              Arquivo original
+            </Button>
+          )}
+          {execucao.podeSerDesfeita && (
+            <Button size="sm" variant="outline" onClick={aoDesfazer}>
+              <Undo2 aria-hidden="true" />
+              Desfazer importação
+            </Button>
+          )}
+        </div>
       )}
     </li>
   );

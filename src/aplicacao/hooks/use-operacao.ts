@@ -1,12 +1,31 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { ItemDaExecucao, PedidoDeLotes } from "@/dominio/operacao";
+import { TIPO_DO_EXCEL } from "@/dominio/constantes";
+import {
+  calcularDataDeHojeNoSistema,
+  montarCaminhoDoArquivoDaExecucao,
+  montarNomeDoExcelDoLote,
+  type ItemDaExecucao,
+  type PedidoDeLotes,
+  type PreviaDaExecucao,
+  type ResumoDoLote,
+} from "@/dominio/operacao";
+import { abrirEnderecoDeDownload, baixarArquivo } from "@/infraestrutura/arquivos/baixar-arquivo";
+import type { ItemDoArquivoDoLote } from "@/infraestrutura/arquivos/excel-do-lote";
+import { ErroDeFormato } from "@/infraestrutura/arquivos/formatos-brasileiros";
+import { ErroDeNegocio } from "@/infraestrutura/repositorios/erros";
 import { pedirEnvioImediatoDosEmails } from "@/infraestrutura/repositorios/repositorio-de-emails";
 import {
   cancelarLote,
   criarLotes,
+  desfazerExecucao,
   fecharLote,
   listarExecucoesDoLote,
+  listarLinhasDoExcelDoLote,
+  obterLinkDoArquivoDaExecucao,
+  obterLote,
+  registrarImportacaoDoLote,
+  simularImportacaoDoLote,
   listarLinhasDisponiveisDaRota,
   listarLotes,
   listarSolicitacoesDaFila,
@@ -57,8 +76,13 @@ export function useLotes(filtros: FiltrosDosLotesDaLista) {
   });
 }
 
-/** Linhas e execuções do lote aberto no painel (null = painel fechado). */
+/** Lote, linhas e execuções do lote aberto no painel (null = painel fechado). */
 export function useDetalheDoLote(idDoLote: string | null) {
+  const lote = useQuery({
+    queryKey: [...CHAVE_DA_OPERACAO, "lote", idDoLote],
+    queryFn: () => obterLote(idDoLote ?? ""),
+    enabled: idDoLote !== null,
+  });
   const linhas = useQuery({
     queryKey: [...CHAVE_DA_OPERACAO, "lote", idDoLote, "linhas"],
     queryFn: () => listarLinhasDoLote(idDoLote ?? ""),
@@ -69,7 +93,7 @@ export function useDetalheDoLote(idDoLote: string | null) {
     queryFn: () => listarExecucoesDoLote(idDoLote ?? ""),
     enabled: idDoLote !== null,
   });
-  return { linhas, execucoes };
+  return { lote, linhas, execucoes };
 }
 
 // ------------------------------------------------------------------ escrita
@@ -114,5 +138,83 @@ export function useFecharLote() {
     const idsDosEmails = await fecharLote(idDoLote);
     void pedirEnvioImediatoDosEmails(idsDosEmails);
     return idsDosEmails;
+  });
+}
+
+// ------------------------------------------------------------ Excel do lote
+
+// O exceljs é grande: só carrega quando alguém exporta ou importa.
+const carregarExcelDoLote = () => import("@/infraestrutura/arquivos/excel-do-lote");
+
+/** Baixa o Excel com as linhas do lote que ainda esperam resultado. */
+export function useExportarExcelDoLote() {
+  return useMutation({
+    mutationFn: async (lote: ResumoDoLote) => {
+      const [linhas, { gerarExcelDoLote }] = await Promise.all([
+        listarLinhasDoExcelDoLote(lote.id),
+        carregarExcelDoLote(),
+      ]);
+      if (linhas.length === 0) {
+        throw new ErroDeNegocio(
+          "LOTE_SEM_LINHAS_PENDENTES",
+          "Todas as linhas deste lote já têm resultado.",
+        );
+      }
+      const conteudo = await gerarExcelDoLote(lote.numero, linhas, calcularDataDeHojeNoSistema());
+      baixarArquivo(conteudo, montarNomeDoExcelDoLote(lote.numero), TIPO_DO_EXCEL);
+    },
+  });
+}
+
+export interface RetornoLido {
+  arquivo: File;
+  itens: ItemDoArquivoDoLote[];
+  previa: PreviaDaExecucao;
+}
+
+/** Lê o arquivo no navegador e pede a prévia ao banco (nada é gravado). */
+export function useLerRetornoDoLote(idDoLote: string) {
+  return useMutation({
+    mutationFn: async (arquivo: File): Promise<RetornoLido> => {
+      const { lerExcelDoLote } = await carregarExcelDoLote();
+      let itens: ItemDoArquivoDoLote[];
+      try {
+        itens = await lerExcelDoLote(await arquivo.arrayBuffer());
+      } catch (erro) {
+        if (erro instanceof ErroDeFormato) {
+          throw new ErroDeNegocio("EXE_ARQUIVO_FORA_DO_MODELO", erro.message);
+        }
+        throw erro;
+      }
+      return { arquivo, itens, previa: await simularImportacaoDoLote(idDoLote, itens) };
+    },
+  });
+}
+
+/** Confirma a prévia: guarda o arquivo original e grava o resultado. */
+export function useConfirmarImportacaoDoLote(idDoLote: string) {
+  return useMutacaoDaOperacao(({ arquivo, itens }: Pick<RetornoLido, "arquivo" | "itens">) => {
+    const idDaExecucao = crypto.randomUUID();
+    return registrarImportacaoDoLote({
+      idDoLote,
+      idDaExecucao,
+      arquivo,
+      caminhoDoArquivo: montarCaminhoDoArquivoDaExecucao(idDaExecucao),
+      itens,
+    });
+  });
+}
+
+export function useDesfazerExecucao() {
+  return useMutacaoDaOperacao(
+    ({ idDaExecucao, motivo }: { idDaExecucao: string; motivo: string }) =>
+      desfazerExecucao(idDaExecucao, motivo),
+  );
+}
+
+export function useBaixarArquivoDaExecucao() {
+  return useMutation({
+    mutationFn: async ({ caminho, nome }: { caminho: string; nome: string }) =>
+      abrirEnderecoDeDownload(await obterLinkDoArquivoDaExecucao(caminho), nome),
   });
 }

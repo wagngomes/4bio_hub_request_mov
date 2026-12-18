@@ -169,6 +169,19 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
       com `pode_ser_editada` (pendente e fora de lote).
     - Os filtros do lote mostram como opções os valores das linhas da rota. A tela
       não filtra as linhas: quem aplica o filtro é a simulação do banco.
+25. **Excel do lote (T12), sem SQL novo:** `infraestrutura/arquivos/excel-do-lote.ts`.
+    - Exporta só as linhas do lote sem resultado (em processamento). As colunas
+      ficam travadas, menos `quantidade_executada`, `motivo` e `executado_em`, que
+      já vêm com a quantidade solicitada e a data de hoje. `id_da_linha` fica oculta.
+      A proteção não tem senha: serve para evitar engano, e o banco valida tudo.
+    - Importação: o arquivo é lido no navegador e o que veio dele vai como texto
+      para `simular_execucao('excel')`. A prévia aponta a linha da planilha em cada
+      erro. O arquivo **só sobe para o Storage no Confirmar**, em
+      `execucoes/AAAA/MM/{id}.xlsx` com o id gerado no front, e logo depois vem
+      `registrar_execucao`. Assim, "Descartar arquivo" não deixa arquivo órfão (o
+      Storage não tem policy de exclusão). Se o registro falhar depois do upload,
+      o arquivo fica sem execução, o que é inofensivo.
+    - O exceljs só é carregado ao exportar ou importar (import dinâmico).
 
 ## Estrutura de pastas
 
