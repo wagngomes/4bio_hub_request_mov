@@ -30,10 +30,9 @@ export function Rodape() {
   const anoAtual = new Date().getFullYear();
 
   return (
-    <footer className="flex flex-col items-center justify-between gap-3 border-t px-4 py-4 text-xs text-muted-foreground sm:flex-row md:px-6">
-      <p>© {anoAtual} 4BIO Medicamentos S.A. · Uma empresa do grupo Profarma</p>
+    <footer className="flex flex-col items-center gap-2 border-t px-4 py-4 text-center text-xs text-muted-foreground md:px-6">
       <nav aria-label="Redes sociais da 4BIO">
-        <ul className="flex items-center gap-1">
+        <ul className="flex items-center justify-center gap-1">
           {REDES_SOCIAIS_DA_4BIO.map(({ nome, endereco, icone: Icone }) => (
             <li key={endereco}>
               <a
@@ -50,6 +49,7 @@ export function Rodape() {
           ))}
         </ul>
       </nav>
+      <p>© {anoAtual} 4BIO Medicamentos S.A. · Uma empresa do grupo Profarma</p>
     </footer>
   );
 }
