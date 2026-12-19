@@ -873,6 +873,73 @@ export type Database = {
           },
         ]
       }
+      painel_processado_por_mes: {
+        Row: {
+          linhas_nao_realizadas: number | null
+          linhas_processadas: number | null
+          linhas_transferidas: number | null
+          mes: string | null
+          quantidade_transferida: number | null
+          valor_transferido: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      painel_rotas_por_mes: {
+        Row: {
+          destino_cd: string | null
+          destino_nome: string | null
+          linhas_solicitadas: number | null
+          mes: string | null
+          origem_cd: string | null
+          origem_nome: string | null
+          quantidade_solicitada: number | null
+          quantidade_transferida: number | null
+          valor_solicitado: number | null
+          valor_transferido: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "solicitacao_item_destino_cd_fkey"
+            columns: ["destino_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_origem_cd_fkey"
+            columns: ["origem_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+        ]
+      }
+      painel_situacao_atual: {
+        Row: {
+          linhas_em_aberto: number | null
+          linhas_em_conferencia: number | null
+          linhas_em_lote: number | null
+          linhas_na_fila: number | null
+          solicitacoes_concluidas: number | null
+          solicitacoes_em_aberto: number | null
+          solicitacoes_em_rascunho: number | null
+          valor_em_aberto: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      painel_tempo_das_etapas: {
+        Row: {
+          etapa: string | null
+          mes: string | null
+          quantidade: number | null
+          soma_das_horas: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       solicitacao_item_detalhado: {
         Row: {
           cmv_unitario: number | null
@@ -1102,6 +1169,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      calcular_horas_entre: {
+        Args: { fim: string; inicio: string }
+        Returns: number
+      }
       calcular_linha_esta_disponivel_para_a_operacao: {
         Args: {
           lote_id: string
@@ -1153,6 +1224,7 @@ export type Database = {
         Args: { destino: string; filtros: Json; origem: string; teto: number }
         Returns: Json
       }
+      calcular_mes_no_sistema: { Args: { momento: string }; Returns: string }
       calcular_nome_do_novo_usuario: {
         Args: { email: string; metadados: Json }
         Returns: string

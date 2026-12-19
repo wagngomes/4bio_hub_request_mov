@@ -71,6 +71,13 @@
       "when": 1797604900993,
       "tag": "0009_execucao_da_tela_fecha_na_hora",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797639265081,
+      "tag": "0010_painel",
+      "breakpoints": true
     }
   ]
 }
