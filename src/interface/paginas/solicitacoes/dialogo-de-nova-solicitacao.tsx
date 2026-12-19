@@ -1,17 +1,18 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ExternalLink, Keyboard, Send, Snowflake, Trash2, Upload } from "lucide-react";
+import {
+  ClipboardPaste,
+  ExternalLink,
+  Keyboard,
+  Send,
+  Snowflake,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCds } from "@/aplicacao/hooks/use-administracao";
 import {
@@ -32,7 +33,13 @@ import {
 import { obterMensagemDoErro } from "@/infraestrutura/repositorios/erros";
 import { AvisoDeErro } from "@/interface/comum/aviso-de-erro";
 import { EsqueletoDeTabela } from "@/interface/comum/esqueletos";
+import {
+  CabecalhoDoDialogo,
+  CLASSE_DO_DIALOGO_COM_CABECALHO,
+  SeloDoCabecalho,
+} from "@/interface/comum/cabecalho-do-dialogo";
 import { cn } from "@/lib/utils";
+import { ColagemDeLinhas } from "./colagem-de-linhas";
 import { DialogoDeEnvio } from "./dialogos-da-solicitacao";
 import { FormularioDeLinha } from "./formulario-de-linha";
 import { FormularioDoCabecalho } from "./formulario-do-cabecalho";
@@ -55,7 +62,9 @@ export function DialogoDeNovaSolicitacao({
 }: PropriedadesDoDialogoDeNovaSolicitacao) {
   return (
     <Dialog open={estaAberto} onOpenChange={(aberto) => !aberto && aoFechar()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-4xl">
+      <DialogContent
+        className={cn("max-h-[92vh] overflow-y-auto sm:max-w-4xl", CLASSE_DO_DIALOGO_COM_CABECALHO)}
+      >
         {estaAberto && <ConteudoDaNovaSolicitacao aoFechar={aoFechar} />}
       </DialogContent>
     </Dialog>
@@ -85,12 +94,10 @@ function PassoDoCabecalho({ aoCriar }: { aoCriar: (id: string) => void }) {
 
   return (
     <div className="space-y-4">
-      <DialogHeader>
-        <DialogTitle>Nova solicitação</DialogTitle>
-        <DialogDescription>
-          Dê um título e siga para as linhas. O número SOL-AAAA-NNNN é gerado quando você enviar.
-        </DialogDescription>
-      </DialogHeader>
+      <CabecalhoDoDialogo
+        titulo="Nova solicitação"
+        descricao="Dê um título e siga para as linhas. O número SOL-AAAA-NNNN é gerado quando você enviar."
+      />
       <FormularioDoCabecalho
         valoresIniciais={CABECALHO_EM_BRANCO}
         rotuloDoBotao="Continuar para as linhas"
@@ -119,7 +126,7 @@ function PassoDasLinhas({ id, aoFechar }: { id: string; aoFechar: () => void }) 
   return <EdicaoDoRascunho solicitacao={solicitacao.data} aoFechar={aoFechar} />;
 }
 
-type AbaDasLinhas = "digitar" | "importar";
+type AbaDasLinhas = "digitar" | "colar" | "importar";
 
 function EdicaoDoRascunho({
   solicitacao,
@@ -160,24 +167,15 @@ function EdicaoDoRascunho({
 
   return (
     <div className="space-y-5">
-      <DialogHeader>
-        <div className="flex flex-wrap items-center justify-between gap-3 pr-8">
-          <DialogTitle>Nova solicitação</DialogTitle>
-          <span
-            className={cn(
-              "rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium tabular-nums",
-              estaCheia && "bg-status-pendencia/12 text-status-pendencia",
-            )}
-            aria-live="polite"
-          >
+      <CabecalhoDoDialogo
+        titulo="Nova solicitação"
+        descricao="Cada linha é gravada assim que entra. Fechar o modal mantém o rascunho."
+        complemento={
+          <SeloDoCabecalho estaEmAlerta={estaCheia}>
             {formatarContadorDeLinhas(solicitacao.quantidadeDeLinhas)} linhas
-          </span>
-        </div>
-        <DialogDescription>
-          Cada linha é gravada assim que você tecla Enter na quantidade. Fechar o modal mantém o
-          rascunho.
-        </DialogDescription>
-      </DialogHeader>
+          </SeloDoCabecalho>
+        }
+      />
 
       <section className="rounded-xl border bg-muted/30 p-4">
         <FormularioDoCabecalho
@@ -189,10 +187,14 @@ function EdicaoDoRascunho({
       </section>
 
       <Tabs value={aba} onValueChange={(valor) => setAba(valor as AbaDasLinhas)}>
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="digitar">
             <Keyboard aria-hidden="true" />
             Digitar
+          </TabsTrigger>
+          <TabsTrigger value="colar">
+            <ClipboardPaste aria-hidden="true" />
+            Colar do Excel
           </TabsTrigger>
           <TabsTrigger value="importar">
             <Upload aria-hidden="true" />
@@ -203,6 +205,13 @@ function EdicaoDoRascunho({
           <FormularioDeLinha
             idDaSolicitacao={solicitacao.id}
             cds={listaDeCds}
+            estaBloqueado={estaCheia}
+          />
+        </TabsContent>
+        <TabsContent value="colar" className="pt-4">
+          <ColagemDeLinhas
+            idDaSolicitacao={solicitacao.id}
+            quantidadeDeLinhas={solicitacao.quantidadeDeLinhas}
             estaBloqueado={estaCheia}
           />
         </TabsContent>
@@ -229,7 +238,7 @@ function EdicaoDoRascunho({
           <AvisoDeErro mensagem={obterMensagemDoErro(linhas.error)} />
         ) : linhas.data.length === 0 ? (
           <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-            Nenhuma linha ainda. Digite acima ou importe um CSV.
+            Nenhuma linha ainda. Digite, cole do Excel ou importe um CSV.
           </p>
         ) : (
           <ul className="max-h-64 divide-y overflow-y-auto rounded-lg border">

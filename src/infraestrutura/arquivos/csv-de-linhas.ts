@@ -35,7 +35,7 @@ export function gerarModeloDoCsvDeLinhas(): string {
 }
 
 /** "Quantidade " / "QUANTIDADE" / cabeçalho com BOM → nome da coluna. */
-function normalizarNomeDaColuna(nome: string): string {
+export function normalizarNomeDaColuna(nome: string): string {
   return nome
     .replace(MARCA_DE_UTF8, "")
     .normalize("NFD")
@@ -44,7 +44,11 @@ function normalizarNomeDaColuna(nome: string): string {
     .toLowerCase();
 }
 
-function validarLinha(valores: ValoresDaLinhaDoCsv, numeroDaLinha: number): LinhaDoCsvDeLinhas {
+/** Valida o formato de uma linha (CSV ou colada do Excel). O banco valida o resto. */
+export function validarValoresDaLinha(
+  valores: ValoresDaLinhaDoCsv,
+  numeroDaLinha: number,
+): LinhaDoCsvDeLinhas {
   const erros: string[] = [];
   const produtoCodigo = converterCodigoDoProdutoDigitado(valores.produto);
   const quantidadeSolicitada = converterQuantidadeDigitada(valores.quantidade);
@@ -88,7 +92,7 @@ export function lerCsvDeLinhas(texto: string): ResultadoDoCsvDeLinhas {
         (valoresDoArquivo[colunas.indexOf(coluna)] ?? "").trim(),
       ]),
     ) as ValoresDaLinhaDoCsv;
-    return [validarLinha(valores, indice + PRIMEIRA_LINHA_DE_DADOS)];
+    return [validarValoresDaLinha(valores, indice + PRIMEIRA_LINHA_DE_DADOS)];
   });
   return { colunasAusentes: [], linhas };
 }

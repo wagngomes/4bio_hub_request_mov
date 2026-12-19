@@ -1,4 +1,4 @@
-import { Keyboard, Upload } from "lucide-react";
+import { ClipboardPaste, Keyboard, Upload } from "lucide-react";
 
 import {
   Dialog,
@@ -14,7 +14,13 @@ import {
   formatarContadorDeLinhas,
   type LinhaDaSolicitacao,
 } from "@/dominio/solicitacao";
+import {
+  CabecalhoDoDialogo,
+  CLASSE_DO_DIALOGO_COM_CABECALHO,
+  SeloDoCabecalho,
+} from "@/interface/comum/cabecalho-do-dialogo";
 import { cn } from "@/lib/utils";
+import { ColagemDeLinhas } from "./colagem-de-linhas";
 import { FormularioDeLinha } from "./formulario-de-linha";
 import { ImportadorDeLinhas } from "./importador-de-linhas";
 
@@ -26,7 +32,7 @@ interface PropriedadesDoDialogoDeItens {
   cds: readonly CentroDeDistribuicao[];
 }
 
-/** Modal "Adicionar itens" (PRD Parte E): digitar ou importar CSV. */
+/** Modal "Adicionar itens" (PRD Parte E): digitar, colar do Excel ou importar CSV. */
 export function DialogoDeItens({
   estaAberto,
   aoFechar,
@@ -38,32 +44,32 @@ export function DialogoDeItens({
 
   return (
     <Dialog open={estaAberto} onOpenChange={(aberto) => !aberto && aoFechar()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
-        <DialogHeader>
-          <div className="flex items-center justify-between gap-3 pr-8">
-            <DialogTitle>Adicionar itens</DialogTitle>
-            <span
-              className={cn(
-                "rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium tabular-nums",
-                estaCheia && "bg-status-pendencia/12 text-status-pendencia",
-              )}
-              aria-live="polite"
-            >
-              {formatarContadorDeLinhas(quantidadeDeLinhas)} linhas
-            </span>
-          </div>
-          <DialogDescription>
-            {estaCheia
+      <DialogContent
+        className={cn("max-h-[90vh] overflow-y-auto sm:max-w-4xl", CLASSE_DO_DIALOGO_COM_CABECALHO)}
+      >
+        <CabecalhoDoDialogo
+          titulo="Adicionar itens"
+          descricao={
+            estaCheia
               ? "A solicitação chegou ao limite de linhas."
-              : "Cada linha é gravada assim que você tecla Enter na quantidade."}
-          </DialogDescription>
-        </DialogHeader>
+              : "Digite, cole do Excel ou importe um CSV. Cada linha é gravada assim que entra."
+          }
+          complemento={
+            <SeloDoCabecalho estaEmAlerta={estaCheia}>
+              {formatarContadorDeLinhas(quantidadeDeLinhas)} linhas
+            </SeloDoCabecalho>
+          }
+        />
 
         <Tabs defaultValue="digitar">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="digitar">
               <Keyboard aria-hidden="true" />
               Digitar
+            </TabsTrigger>
+            <TabsTrigger value="colar">
+              <ClipboardPaste aria-hidden="true" />
+              Colar do Excel
             </TabsTrigger>
             <TabsTrigger value="importar">
               <Upload aria-hidden="true" />
@@ -74,6 +80,13 @@ export function DialogoDeItens({
             <FormularioDeLinha
               idDaSolicitacao={idDaSolicitacao}
               cds={cds}
+              estaBloqueado={estaCheia}
+            />
+          </TabsContent>
+          <TabsContent value="colar" className="pt-4">
+            <ColagemDeLinhas
+              idDaSolicitacao={idDaSolicitacao}
+              quantidadeDeLinhas={quantidadeDeLinhas}
               estaBloqueado={estaCheia}
             />
           </TabsContent>
