@@ -3,6 +3,7 @@ import {
   Boxes,
   ChevronDown,
   Clock,
+  FileSpreadsheet,
   Inbox,
   ListChecks,
   Package,
@@ -26,7 +27,7 @@ import {
   formatarNumero,
   TEXTO_PARA_VALOR_AUSENTE,
 } from "@/dominio/formatos";
-import type { LinhaParaProcessar } from "@/dominio/operacao";
+import type { DestinoDoRetorno, LinhaParaProcessar } from "@/dominio/operacao";
 import {
   formatarNumeroDaSolicitacao,
   type LinhaDaSolicitacao,
@@ -43,12 +44,20 @@ import { Paginacao, PRIMEIRA_PAGINA } from "@/interface/comum/paginacao";
 import { SeloDoStatusDaLinha, SeloDoStatusDaSolicitacao } from "@/interface/comum/selo-de-status";
 import { cn } from "@/lib/utils";
 import { DialogoDeProcessamento } from "./dialogo-de-processamento";
+import { DialogoDoRetorno } from "./dialogo-do-retorno";
+
+const DESTINO_DA_FILA_TODA: DestinoDoRetorno = {
+  tipo: "fila",
+  idDaSolicitacao: null,
+  numeroDaSolicitacao: null,
+};
 
 export function PaginaDaFila() {
   const [busca, setBusca] = useState("");
   const [pagina, setPagina] = useState(PRIMEIRA_PAGINA);
   const buscaComAtraso = useValorComAtraso(busca, TEMPO_DE_ESPERA_DA_BUSCA_EM_MS);
   const solicitacoes = useSolicitacoesDaFila({ busca: buscaComAtraso, pagina });
+  const [estaProcessandoPorPlanilha, setEstaProcessandoPorPlanilha] = useState(false);
 
   return (
     <div className="space-y-6">
@@ -61,7 +70,11 @@ export function PaginaDaFila() {
             Solicitações enviadas, das mais antigas às mais novas.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setEstaProcessandoPorPlanilha(true)}>
+            <FileSpreadsheet aria-hidden="true" />
+            Processar por planilha
+          </Button>
           <Link to="/operacao/lake" className={buttonVariants({ variant: "outline" })}>
             <Waves aria-hidden="true" />
             Lake
@@ -125,6 +138,11 @@ export function PaginaDaFila() {
           aoMudarDePagina={setPagina}
         />
       </section>
+
+      <DialogoDoRetorno
+        destino={estaProcessandoPorPlanilha ? DESTINO_DA_FILA_TODA : null}
+        aoFechar={() => setEstaProcessandoPorPlanilha(false)}
+      />
     </div>
   );
 }
@@ -229,6 +247,7 @@ function LinhasDaSolicitacaoNaFila({ solicitacao }: { solicitacao: ResumoDaSolic
   const linhas = useLinhasDaSolicitacao(solicitacao.id);
   const [selecionadas, setSelecionadas] = useState<ReadonlySet<string>>(new Set());
   const [emProcessamento, setEmProcessamento] = useState<LinhaParaProcessar[]>([]);
+  const [estaProcessandoPorPlanilha, setEstaProcessandoPorPlanilha] = useState(false);
 
   if (linhas.isPending) return <EsqueletoDeTabela linhas={3} colunas={5} />;
   if (linhas.isError) return <AvisoDeErro mensagem={obterMensagemDoErro(linhas.error)} />;
@@ -261,17 +280,28 @@ function LinhasDaSolicitacaoNaFila({ solicitacao }: { solicitacao: ResumoDaSolic
           />
           Marcar todas as pendentes ({formatarNumero(processaveis.length)})
         </label>
-        <Button
-          size="sm"
-          disabled={escolhidas.length === 0}
-          onClick={() =>
-            setEmProcessamento(
-              escolhidas.map((linha) => converterParaProcessar(linha, solicitacao)),
-            )
-          }
-        >
-          Processar selecionadas ({formatarNumero(escolhidas.length)})
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={processaveis.length === 0}
+            onClick={() => setEstaProcessandoPorPlanilha(true)}
+          >
+            <FileSpreadsheet aria-hidden="true" />
+            Por planilha
+          </Button>
+          <Button
+            size="sm"
+            disabled={escolhidas.length === 0}
+            onClick={() =>
+              setEmProcessamento(
+                escolhidas.map((linha) => converterParaProcessar(linha, solicitacao)),
+              )
+            }
+          >
+            Processar selecionadas ({formatarNumero(escolhidas.length)})
+          </Button>
+        </div>
       </div>
 
       <ul className="divide-y rounded-lg border">
@@ -316,6 +346,18 @@ function LinhasDaSolicitacaoNaFila({ solicitacao }: { solicitacao: ResumoDaSolic
         linhas={emProcessamento}
         aoFechar={() => setEmProcessamento([])}
         aoConcluir={() => setSelecionadas(new Set())}
+      />
+      <DialogoDoRetorno
+        destino={
+          estaProcessandoPorPlanilha
+            ? {
+                tipo: "fila",
+                idDaSolicitacao: solicitacao.id,
+                numeroDaSolicitacao: solicitacao.numero,
+              }
+            : null
+        }
+        aoFechar={() => setEstaProcessandoPorPlanilha(false)}
       />
     </div>
   );

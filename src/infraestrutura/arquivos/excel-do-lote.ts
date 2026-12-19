@@ -2,6 +2,15 @@ import ExcelJS from "exceljs";
 
 import type { ItemDaExecucao } from "@/dominio/operacao";
 import { ErroDeFormato } from "./formatos-brasileiros";
+import {
+  calcularPosicaoDaColunaDoLote,
+  COLUNAS_DO_EXCEL_DO_LOTE,
+  completarComZero,
+  converterDataEmTexto,
+  NOME_DA_PLANILHA_DO_LOTE,
+  type ChaveDaColunaDoLote,
+  type LinhaDoExcelDoLote,
+} from "./modelo-do-excel-do-lote";
 
 /**
  * Excel do lote (T12). Exporta as linhas com as colunas travadas, menos as que a
@@ -12,61 +21,37 @@ import { ErroDeFormato } from "./formatos-brasileiros";
  * quantidade, motivo e data é simular_execucao (uma regra em um lugar só).
  */
 
-/** Linha do lote como vai para a planilha. */
-export interface LinhaDoExcelDoLote {
-  id: string;
-  solicitacaoNumero: string;
-  linha: number;
-  produtoCodigo: number;
-  produtoDescricao: string;
-  origem: string;
-  destino: string;
-  quantidadeSolicitada: number;
-}
+export {
+  calcularPosicaoDaColunaDoLote,
+  COLUNAS_DO_EXCEL_DO_LOTE,
+  NOME_DA_PLANILHA_DO_LOTE,
+  type ChaveDaColunaDoLote,
+  type LinhaDoExcelDoLote,
+} from "./modelo-do-excel-do-lote";
 
-export const NOME_DA_PLANILHA_DO_LOTE = "Lote";
 const FORMATO_DA_DATA_NO_EXCEL = "dd/mm/yyyy";
 const LINHA_DO_CABECALHO = 1;
+const DATA_NO_FORMATO_DO_BANCO = /^\d{4}-\d{2}-\d{2}$/;
 
-interface ColunaDoExcel {
-  chave: string;
-  largura: number;
-  estaOculta?: boolean;
-  /** Preenchida pela operação: fica destravada. */
-  eEditavel?: boolean;
-}
-
-export const COLUNAS_DO_EXCEL_DO_LOTE = [
-  { chave: "id_da_linha", largura: 38, estaOculta: true },
-  { chave: "lote", largura: 16 },
-  { chave: "solicitacao", largura: 16 },
-  { chave: "linha", largura: 8 },
-  { chave: "produto", largura: 12 },
-  { chave: "descricao", largura: 48 },
-  { chave: "origem", largura: 24 },
-  { chave: "destino", largura: 24 },
-  { chave: "quantidade_solicitada", largura: 14 },
-  { chave: "quantidade_executada", largura: 14, eEditavel: true },
-  { chave: "motivo", largura: 36, eEditavel: true },
-  { chave: "executado_em", largura: 14, eEditavel: true },
-] as const satisfies readonly ColunaDoExcel[];
-
-export type ChaveDaColunaDoLote = (typeof COLUNAS_DO_EXCEL_DO_LOTE)[number]["chave"];
 type ChaveDaColuna = ChaveDaColunaDoLote;
-
-/** Posição (1..n) da coluna no modelo exportado. */
-export function calcularPosicaoDaColunaDoLote(chave: ChaveDaColunaDoLote): number {
-  return COLUNAS_DO_EXCEL_DO_LOTE.findIndex((coluna) => coluna.chave === chave) + 1;
-}
 
 /** "AAAA-MM-DD" → Date à meia-noite UTC (o Excel guarda a data sem fuso). */
 function converterDataDoBancoParaOExcel(data: string): Date {
   return new Date(`${data}T00:00:00Z`);
 }
 
+function converterNumeroQuandoPuder(texto: string): string | number {
+  return /^\d+$/.test(texto.trim()) ? Number(texto) : texto;
+}
+
+function converterDataQuandoPuder(data: string): string | Date {
+  return DATA_NO_FORMATO_DO_BANCO.test(data) ? converterDataDoBancoParaOExcel(data) : data;
+}
+
 /**
  * Gera a planilha do lote. A quantidade executada já vem com a solicitada e a
- * data com hoje: a operação só muda o que não foi como pedido.
+ * data com hoje: a operação só muda o que não foi como pedido. Linha com
+ * `retorno` (colagem) vem com o que foi colado: é o "arquivo original" dela.
  */
 export async function gerarExcelDoLote(
   numeroDoLote: string,
@@ -96,9 +81,11 @@ export async function gerarExcelDoLote(
       origem: linha.origem,
       destino: linha.destino,
       quantidade_solicitada: linha.quantidadeSolicitada,
-      quantidade_executada: linha.quantidadeSolicitada,
-      motivo: "",
-      executado_em: converterDataDoBancoParaOExcel(dataDeHoje),
+      quantidade_executada: linha.retorno
+        ? converterNumeroQuandoPuder(linha.retorno.quantidadeExecutada)
+        : linha.quantidadeSolicitada,
+      motivo: linha.retorno?.motivo ?? "",
+      executado_em: converterDataQuandoPuder(linha.retorno?.executadoEm ?? dataDeHoje),
     };
     const linhaDaPlanilha = planilha.addRow(valores);
     COLUNAS_DO_EXCEL_DO_LOTE.forEach((coluna, posicao) => {
@@ -126,10 +113,6 @@ export async function gerarExcelDoLote(
 const DIAS_ENTRE_1899_E_1970 = 25569;
 const MILISSEGUNDOS_POR_DIA = 24 * 60 * 60 * 1000;
 
-function completarComZero(numero: number): string {
-  return String(numero).padStart(2, "0");
-}
-
 /**
  * Data da célula → "AAAA-MM-DD". Aceita data do Excel, número serial,
  * "DD/MM/AAAA" e "AAAA-MM-DD". O que não reconhecer volta como veio, e o
@@ -144,13 +127,7 @@ export function converterDataDaCelula(valor: ExcelJS.CellValue): string {
       new Date((valor - DIAS_ENTRE_1899_E_1970) * MILISSEGUNDOS_POR_DIA),
     );
   }
-  const texto = converterTextoDaCelula(valor);
-  const brasileira = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(texto);
-  if (brasileira) {
-    const [, dia, mes, ano] = brasileira;
-    return `${ano}-${completarComZero(Number(mes))}-${completarComZero(Number(dia))}`;
-  }
-  return texto;
+  return converterDataEmTexto(converterTextoDaCelula(valor));
 }
 
 /** Texto da célula, qualquer que seja o tipo (fórmula, rich text, hyperlink). */

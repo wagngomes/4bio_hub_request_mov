@@ -387,6 +387,42 @@ export function montarNomeDoExcelDoLote(numeroDoLote: string): string {
   return `${numeroDoLote}${EXTENSAO_DO_EXCEL}`;
 }
 
+/** "LOT-2026-0001-colado.xlsx": planilha gerada com o retorno colado na tela. */
+export function montarNomeDoRetornoColado(numeroDoLote: string): string {
+  return `${numeroDoLote}-colado${EXTENSAO_DO_EXCEL}`;
+}
+
+/**
+ * Para onde vai o retorno da planilha (exportar → preencher → enviar ou colar).
+ * Lote: execução 'excel', em conferência até o fechamento, com o arquivo guardado.
+ * Fila: execução 'tela' (linhas pendentes fora de lote), definitiva na hora.
+ */
+export type DestinoDoRetorno =
+  | { tipo: "lote"; idDoLote: string; numeroDoLote: string }
+  | { tipo: "fila"; idDaSolicitacao: string | null; numeroDaSolicitacao: string | null };
+
+/** Prefixo dos arquivos da fila sem solicitação escolhida: "fila-2026-12-19.xlsx". */
+const PREFIXO_DO_EXCEL_DA_FILA = "fila";
+
+/** Nome do Excel exportado: o do lote, ou "SOL-2026-0007-2026-12-19.xlsx" / "fila-2026-12-19.xlsx". */
+export function montarNomeDoExcelDoDestino(destino: DestinoDoRetorno, dataDeHoje: string): string {
+  if (destino.tipo === "lote") return montarNomeDoExcelDoLote(destino.numeroDoLote);
+  const prefixo = destino.numeroDaSolicitacao ?? PREFIXO_DO_EXCEL_DA_FILA;
+  return `${prefixo}-${dataDeHoje}${EXTENSAO_DO_EXCEL}`;
+}
+
+/** O que preenche a coluna "lote" da planilha (vazia na fila). */
+export function calcularLoteDaPlanilha(destino: DestinoDoRetorno): string {
+  return destino.tipo === "lote" ? destino.numeroDoLote : "";
+}
+
+/** Mensagem depois de gravar o retorno. */
+export function descreverRetornoGravado(destino: DestinoDoRetorno, numero: string): string {
+  return destino.tipo === "lote"
+    ? `Importação ${numero} gravada. As linhas ficam em conferência até o fechamento.`
+    : `Execução ${numero} gravada. O resultado já vale e o e-mail de retorno sai agora.`;
+}
+
 /**
  * Só lote aberto recebe o Excel (mostra os botões de exportar e importar).
  * O banco revalida na importação (EXE_LOTE_NAO_ACEITA_IMPORTACAO).

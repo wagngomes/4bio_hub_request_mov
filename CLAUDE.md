@@ -204,6 +204,16 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     do Excel), conferência (retorno → fechamento) e atendimento (envio → conclusão).
     Valor transferido por mês conta pelo fechamento da execução.
 
+29. **Colar do Excel e planilha na fila (sem SQL novo):**
+    - Solicitante: aba "Colar do Excel" (produto, origem, destino, quantidade) com a
+      mesma validação do CSV (`validarValoresDaLinha` + `simular_itens`).
+    - Operação: o retorno pela planilha tem um `DestinoDoRetorno` (`dominio/operacao.ts`).
+      **Lote** = execução `excel` (conferência, arquivo guardado; a colagem gera o
+      `LOT-…-colado.xlsx`). **Fila** = execução `tela` com as linhas de
+      `linha_disponivel_da_operacao`: definitiva na hora, sem arquivo e sem desfazer.
+    - A coluna `id_da_linha` é oculta e raramente vem na cópia: a colagem reconhece a
+      linha por solicitação + número da linha (e pelo id, quando vier).
+
 ## Estrutura de pastas
 
 ```

@@ -14,7 +14,7 @@ import {
 import {
   useBaixarArquivoDaExecucao,
   useDetalheDoLote,
-  useExportarExcelDoLote,
+  useExportarExcelDoRetorno,
 } from "@/aplicacao/hooks/use-operacao";
 import { formatarDataHora, formatarMoeda, formatarNumero } from "@/dominio/formatos";
 import {
@@ -30,7 +30,7 @@ import { AvisoDeErro } from "@/interface/comum/aviso-de-erro";
 import { EsqueletoDeTabela } from "@/interface/comum/esqueletos";
 import { SeloDeStatus, SeloDoStatusDaLinha } from "@/interface/comum/selo-de-status";
 import { DialogoDeDesfazer } from "./dialogo-de-desfazer";
-import { DialogoDeImportacao } from "./dialogo-de-importacao";
+import { DialogoDoRetorno } from "./dialogo-do-retorno";
 
 interface PropriedadesDoPainelDoLote {
   /** null = painel fechado. */
@@ -53,7 +53,8 @@ function ConteudoDoPainel({ lote: loteDaLista }: { lote: ResumoDoLote }) {
   const { lote: loteAtual, linhas, execucoes } = useDetalheDoLote(loteDaLista.id);
   // Depois de importar ou desfazer, o status muda: vale o que o banco devolver.
   const lote = loteAtual.data ?? loteDaLista;
-  const exportar = useExportarExcelDoLote();
+  const exportar = useExportarExcelDoRetorno();
+  const destino = { tipo: "lote", idDoLote: lote.id, numeroDoLote: lote.numero } as const;
   const baixar = useBaixarArquivoDaExecucao();
   const [estaImportando, setEstaImportando] = useState(false);
   const [execucaoADesfazer, setExecucaoADesfazer] = useState<ResumoDaExecucao | null>(null);
@@ -81,7 +82,7 @@ function ConteudoDoPainel({ lote: loteDaLista }: { lote: ResumoDoLote }) {
               variant="outline"
               disabled={exportar.isPending}
               onClick={() =>
-                exportar.mutate(lote, {
+                exportar.mutate(destino, {
                   onError: (erro) => toast.error(obterMensagemDoErro(erro)),
                 })
               }
@@ -190,8 +191,8 @@ function ConteudoDoPainel({ lote: loteDaLista }: { lote: ResumoDoLote }) {
         </section>
       </div>
 
-      <DialogoDeImportacao
-        lote={estaImportando ? lote : null}
+      <DialogoDoRetorno
+        destino={estaImportando ? destino : null}
         aoFechar={() => setEstaImportando(false)}
       />
       <DialogoDeDesfazer execucao={execucaoADesfazer} aoFechar={() => setExecucaoADesfazer(null)} />

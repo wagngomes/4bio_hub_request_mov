@@ -503,6 +503,36 @@ export async function listarLinhasDoExcelDoLote(idDoLote: string): Promise<Linha
     .sort((a, b) => a.solicitacaoNumero.localeCompare(b.solicitacaoNumero) || a.linha - b.linha);
 }
 
+/**
+ * Linhas que a fila pode processar (pendentes, fora de lote, solicitação em
+ * aberto: a regra da view), no formato da planilha. Com id, só as da solicitação.
+ */
+export async function listarLinhasDaFilaParaOExcel(
+  idDaSolicitacao: string | null,
+): Promise<LinhaDoExcelDoLote[]> {
+  let consulta = supabase
+    .from("linha_disponivel_da_operacao")
+    .select(
+      "id, solicitacao_id, solicitacao_numero, linha, produto_codigo, produto_descricao, origem_cd, origem_nome, destino_cd, destino_nome, quantidade_solicitada",
+    );
+  if (idDaSolicitacao !== null) consulta = consulta.eq("solicitacao_id", idDaSolicitacao);
+  const { data, error } = await consulta
+    .order("solicitacao_enviada_em")
+    .order("solicitacao_numero")
+    .order("linha");
+  if (error) throw traduzirErroDoBanco(error);
+  return data.map((linha) => ({
+    id: linha.id ?? "",
+    solicitacaoNumero: linha.solicitacao_numero ?? "",
+    linha: linha.linha ?? 0,
+    produtoCodigo: linha.produto_codigo ?? 0,
+    produtoDescricao: linha.produto_descricao ?? "",
+    origem: formatarNomeDoCd({ codigo: linha.origem_cd ?? "", nome: linha.origem_nome ?? "" }),
+    destino: formatarNomeDoCd({ codigo: linha.destino_cd ?? "", nome: linha.destino_nome ?? "" }),
+    quantidadeSolicitada: linha.quantidade_solicitada ?? 0,
+  }));
+}
+
 /** Prévia do retorno do lote (não grava): erros por linha e resumo. */
 export async function simularImportacaoDoLote(
   idDoLote: string,

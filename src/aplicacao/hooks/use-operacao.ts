@@ -4,7 +4,10 @@ import { TIPO_DO_EXCEL } from "@/dominio/constantes";
 import {
   calcularDataDeHojeNoSistema,
   montarCaminhoDoArquivoDaExecucao,
-  montarNomeDoExcelDoLote,
+  calcularLoteDaPlanilha,
+  montarNomeDoExcelDoDestino,
+  montarNomeDoRetornoColado,
+  type DestinoDoRetorno,
   type ItemDaExecucao,
   type PedidoDeLotes,
   type PreviaDaExecucao,
@@ -12,6 +15,7 @@ import {
 } from "@/dominio/operacao";
 import { abrirEnderecoDeDownload, baixarArquivo } from "@/infraestrutura/arquivos/baixar-arquivo";
 import type { ItemDoArquivoDoLote } from "@/infraestrutura/arquivos/excel-do-lote";
+import type { LinhaDoExcelDoLote } from "@/infraestrutura/arquivos/modelo-do-excel-do-lote";
 import { ErroDeFormato } from "@/infraestrutura/arquivos/formatos-brasileiros";
 import { ErroDeNegocio } from "@/infraestrutura/repositorios/erros";
 import { pedirEnvioImediatoDosEmails } from "@/infraestrutura/repositorios/repositorio-de-emails";
@@ -21,6 +25,7 @@ import {
   desfazerExecucao,
   fecharLote,
   listarExecucoesDoLote,
+  listarLinhasDaFilaParaOExcel,
   listarLinhasDoExcelDoLote,
   obterLinkDoArquivoDaExecucao,
   obterLote,
@@ -117,12 +122,14 @@ export function useSimularExecucaoNaTela() {
 }
 
 /** Resultado definitivo na hora: o e-mail de retorno sai sem segurar a tela. */
+async function registrarNaTelaEPedirOsEmails(itens: readonly ItemDaExecucao[]): Promise<string> {
+  const { numero, idsDosEmails } = await registrarExecucaoNaTela(itens);
+  void pedirEnvioImediatoDosEmails(idsDosEmails);
+  return numero;
+}
+
 export function useRegistrarExecucaoNaTela() {
-  return useMutacaoDaOperacao(async (itens: readonly ItemDaExecucao[]) => {
-    const { numero, idsDosEmails } = await registrarExecucaoNaTela(itens);
-    void pedirEnvioImediatoDosEmails(idsDosEmails);
-    return numero;
-  });
+  return useMutacaoDaOperacao(registrarNaTelaEPedirOsEmails);
 }
 
 export function useSimularLotes() {
@@ -146,27 +153,50 @@ export function useFecharLote() {
   });
 }
 
-// ------------------------------------------------------------ Excel do lote
+// ------------------------------------------------- Excel do lote e da fila
 
 // O exceljs é grande: só carrega quando alguém exporta ou importa.
 const carregarExcelDoLote = () => import("@/infraestrutura/arquivos/excel-do-lote");
 
-/** Baixa o Excel com as linhas do lote que ainda esperam resultado. */
-export function useExportarExcelDoLote() {
+/** Linhas que a planilha do destino traz: as do lote sem resultado, ou as pendentes da fila. */
+function listarLinhasDoDestino(destino: DestinoDoRetorno): Promise<LinhaDoExcelDoLote[]> {
+  return destino.tipo === "lote"
+    ? listarLinhasDoExcelDoLote(destino.idDoLote)
+    : listarLinhasDaFilaParaOExcel(destino.idDaSolicitacao);
+}
+
+/** A mesma validação do banco nos dois: 'excel' com o lote, ou 'tela' sem lote. */
+export function simularRetornoDoDestino(
+  destino: DestinoDoRetorno,
+  itens: readonly ItemDaExecucao[],
+): Promise<PreviaDaExecucao> {
+  return destino.tipo === "lote"
+    ? simularImportacaoDoLote(destino.idDoLote, itens)
+    : simularExecucaoNaTela(itens);
+}
+
+/** Baixa o Excel com as linhas que ainda esperam resultado (do lote ou da fila). */
+export function useExportarExcelDoRetorno() {
   return useMutation({
-    mutationFn: async (lote: ResumoDoLote) => {
+    mutationFn: async (destino: DestinoDoRetorno) => {
       const [linhas, { gerarExcelDoLote }] = await Promise.all([
-        listarLinhasDoExcelDoLote(lote.id),
+        listarLinhasDoDestino(destino),
         carregarExcelDoLote(),
       ]);
       if (linhas.length === 0) {
-        throw new ErroDeNegocio(
-          "LOTE_SEM_LINHAS_PENDENTES",
-          "Todas as linhas deste lote já têm resultado.",
-        );
+        throw destino.tipo === "lote"
+          ? new ErroDeNegocio(
+              "LOTE_SEM_LINHAS_PENDENTES",
+              "Todas as linhas deste lote já têm resultado.",
+            )
+          : new ErroDeNegocio(
+              "FILA_SEM_LINHAS_PENDENTES",
+              "Não há linhas pendentes fora de lote para exportar.",
+            );
       }
-      const conteudo = await gerarExcelDoLote(lote.numero, linhas, calcularDataDeHojeNoSistema());
-      baixarArquivo(conteudo, montarNomeDoExcelDoLote(lote.numero), TIPO_DO_EXCEL);
+      const hoje = calcularDataDeHojeNoSistema();
+      const conteudo = await gerarExcelDoLote(calcularLoteDaPlanilha(destino), linhas, hoje);
+      baixarArquivo(conteudo, montarNomeDoExcelDoDestino(destino, hoje), TIPO_DO_EXCEL);
     },
   });
 }
@@ -178,7 +208,7 @@ export interface RetornoLido {
 }
 
 /** Lê o arquivo no navegador e pede a prévia ao banco (nada é gravado). */
-export function useLerRetornoDoLote(idDoLote: string) {
+export function useLerRetorno(destino: DestinoDoRetorno) {
   return useMutation({
     mutationFn: async (arquivo: File): Promise<RetornoLido> => {
       const { lerExcelDoLote } = await carregarExcelDoLote();
@@ -191,23 +221,65 @@ export function useLerRetornoDoLote(idDoLote: string) {
         }
         throw erro;
       }
-      return { arquivo, itens, previa: await simularImportacaoDoLote(idDoLote, itens) };
+      return { arquivo, itens, previa: await simularRetornoDoDestino(destino, itens) };
     },
   });
 }
 
-/** Confirma a prévia: guarda o arquivo original e grava o resultado. */
-export function useConfirmarImportacaoDoLote(idDoLote: string) {
-  return useMutacaoDaOperacao(({ arquivo, itens }: Pick<RetornoLido, "arquivo" | "itens">) => {
-    const idDaExecucao = crypto.randomUUID();
-    return registrarImportacaoDoLote({
-      idDoLote,
-      idDaExecucao,
-      arquivo,
-      caminhoDoArquivo: montarCaminhoDoArquivoDaExecucao(idDaExecucao),
-      itens,
-    });
+/**
+ * Grava o retorno. Lote: guarda o arquivo e registra a importação (em
+ * conferência). Fila: registra pela tela (definitivo) e pede o e-mail na hora.
+ */
+async function gravarRetornoNoDestino(
+  destino: DestinoDoRetorno,
+  itens: readonly ItemDaExecucao[],
+  obterArquivo: () => Promise<File>,
+): Promise<string> {
+  if (destino.tipo === "fila") return registrarNaTelaEPedirOsEmails(itens);
+  const idDaExecucao = crypto.randomUUID();
+  return registrarImportacaoDoLote({
+    idDoLote: destino.idDoLote,
+    idDaExecucao,
+    arquivo: await obterArquivo(),
+    caminhoDoArquivo: montarCaminhoDoArquivoDaExecucao(idDaExecucao),
+    itens,
   });
+}
+
+/** Confirma a prévia do arquivo enviado. */
+export function useConfirmarRetornoDoArquivo(destino: DestinoDoRetorno) {
+  return useMutacaoDaOperacao(({ arquivo, itens }: Pick<RetornoLido, "arquivo" | "itens">) =>
+    gravarRetornoNoDestino(destino, itens, () => Promise.resolve(arquivo)),
+  );
+}
+
+/** Linhas que ainda esperam resultado no destino (as que a planilha exportada traz). */
+export function useLinhasPendentesDoDestino(destino: DestinoDoRetorno) {
+  return useQuery({
+    queryKey: [...CHAVE_DA_OPERACAO, "pendentes-da-planilha", destino],
+    queryFn: () => listarLinhasDoDestino(destino),
+  });
+}
+
+export interface RetornoColado {
+  /** Linhas do destino com o que foi colado, na ordem dos itens. */
+  linhas: readonly LinhaDoExcelDoLote[];
+  itens: readonly ItemDaExecucao[];
+}
+
+/**
+ * Confirma o retorno colado. No lote, a planilha montada com o que foi colado
+ * vira o "arquivo original" da execução, como no upload (a fila não guarda arquivo).
+ */
+export function useConfirmarRetornoColado(destino: DestinoDoRetorno) {
+  return useMutacaoDaOperacao(({ linhas, itens }: RetornoColado) =>
+    gravarRetornoNoDestino(destino, itens, async () => {
+      const { gerarExcelDoLote } = await carregarExcelDoLote();
+      const lote = calcularLoteDaPlanilha(destino);
+      const conteudo = await gerarExcelDoLote(lote, linhas, calcularDataDeHojeNoSistema());
+      return new File([conteudo], montarNomeDoRetornoColado(lote), { type: TIPO_DO_EXCEL });
+    }),
+  );
 }
 
 export function useDesfazerExecucao() {

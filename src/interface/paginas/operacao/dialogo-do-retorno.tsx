@@ -1,47 +1,140 @@
-import { FileSpreadsheet, Loader2, Upload } from "lucide-react";
+import { ClipboardPaste, FileDown, FileSpreadsheet, Loader2, Upload } from "lucide-react";
 import { useRef } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  useConfirmarImportacaoDoLote,
-  useLerRetornoDoLote,
+  useConfirmarRetornoDoArquivo,
+  useExportarExcelDoRetorno,
+  useLerRetorno,
   type RetornoLido,
 } from "@/aplicacao/hooks/use-operacao";
 import { EXTENSAO_DO_EXCEL, TAMANHO_MAXIMO_DO_ARQUIVO_EM_BYTES } from "@/dominio/constantes";
 import { formatarNumero } from "@/dominio/formatos";
-import type { ResumoDoLote } from "@/dominio/operacao";
+import { descreverRetornoGravado, type DestinoDoRetorno } from "@/dominio/operacao";
+import { formatarNumeroDaSolicitacao } from "@/dominio/solicitacao";
 import { obterMensagemDoErro } from "@/infraestrutura/repositorios/erros";
 import { AvisoDeErro } from "@/interface/comum/aviso-de-erro";
+import {
+  CabecalhoDoDialogo,
+  CLASSE_DO_DIALOGO_COM_CABECALHO,
+} from "@/interface/comum/cabecalho-do-dialogo";
+import { cn } from "@/lib/utils";
+import { ColagemDoRetorno } from "./colagem-do-retorno";
 
-interface PropriedadesDoDialogoDeImportacao {
+interface PropriedadesDoDialogoDoRetorno {
   /** null = diálogo fechado. */
-  lote: ResumoDoLote | null;
+  destino: DestinoDoRetorno | null;
   aoFechar: () => void;
 }
 
-/** Importar retorno: arquivo → prévia do banco → Descartar arquivo ou Confirmar. */
-export function DialogoDeImportacao({ lote, aoFechar }: PropriedadesDoDialogoDeImportacao) {
+/**
+ * Retorno pela planilha, no lote ou na fila: baixar o Excel, preencher e enviar
+ * o arquivo (prévia → Confirmar) ou colar as linhas numa grade. Nos dois, a
+ * validação é simular_execucao ('excel' no lote, 'tela' na fila).
+ */
+export function DialogoDoRetorno({ destino, aoFechar }: PropriedadesDoDialogoDoRetorno) {
   return (
-    <Dialog open={lote !== null} onOpenChange={(aberto) => !aberto && aoFechar()}>
-      <DialogContent className="sm:max-w-2xl">
-        {lote && <ConteudoDaImportacao lote={lote} aoFechar={aoFechar} />}
+    <Dialog open={destino !== null} onOpenChange={(aberto) => !aberto && aoFechar()}>
+      <DialogContent
+        className={cn("max-h-[92vh] overflow-y-auto sm:max-w-4xl", CLASSE_DO_DIALOGO_COM_CABECALHO)}
+      >
+        {destino && <ConteudoDoRetorno destino={destino} aoFechar={aoFechar} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-function ConteudoDaImportacao({ lote, aoFechar }: { lote: ResumoDoLote; aoFechar: () => void }) {
-  const ler = useLerRetornoDoLote(lote.id);
-  const confirmar = useConfirmarImportacaoDoLote(lote.id);
+function TituloDoRetorno({ destino }: { destino: DestinoDoRetorno }) {
+  if (destino.tipo === "lote") {
+    return (
+      <>
+        Importar retorno do lote <span className="font-mono">{destino.numeroDoLote}</span>
+      </>
+    );
+  }
+  if (destino.numeroDaSolicitacao === null) return <>Processar a fila por planilha</>;
+  return (
+    <>
+      Processar por planilha{" "}
+      <span className="font-mono">{formatarNumeroDaSolicitacao(destino.numeroDaSolicitacao)}</span>
+    </>
+  );
+}
+
+const DESCRICAO_DO_RETORNO: Record<DestinoDoRetorno["tipo"], string> = {
+  lote: "Use o Excel exportado deste lote: envie o arquivo ou cole as linhas. Nada é gravado até você confirmar. As linhas ficam em conferência até o fechamento.",
+  fila: "Baixe a planilha com as linhas pendentes fora de lote, preencha e envie o arquivo ou cole as linhas. Nada é gravado até você confirmar; depois, o resultado já vale (como processar na tela).",
+};
+
+function ConteudoDoRetorno({
+  destino,
+  aoFechar,
+}: {
+  destino: DestinoDoRetorno;
+  aoFechar: () => void;
+}) {
+  const exportar = useExportarExcelDoRetorno();
+  return (
+    <>
+      <CabecalhoDoDialogo
+        titulo={<TituloDoRetorno destino={destino} />}
+        descricao={DESCRICAO_DO_RETORNO[destino.tipo]}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/30 p-3 text-sm">
+        <span>
+          <span className="font-medium">1.</span> Baixe a planilha e preencha quantidade executada,
+          motivo e data.
+        </span>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={exportar.isPending}
+          onClick={() =>
+            exportar.mutate(destino, { onError: (erro) => toast.error(obterMensagemDoErro(erro)) })
+          }
+        >
+          {exportar.isPending ? (
+            <Loader2 aria-hidden="true" className="animate-spin" />
+          ) : (
+            <FileDown aria-hidden="true" />
+          )}
+          Baixar planilha
+        </Button>
+      </div>
+      <Tabs defaultValue="arquivo">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="arquivo">
+            <Upload aria-hidden="true" />
+            2. Enviar arquivo
+          </TabsTrigger>
+          <TabsTrigger value="colar">
+            <ClipboardPaste aria-hidden="true" />
+            2. Colar do Excel
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="arquivo" className="pt-4">
+          <EnvioDoArquivo destino={destino} aoFechar={aoFechar} />
+        </TabsContent>
+        <TabsContent value="colar" className="pt-4">
+          <ColagemDoRetorno destino={destino} aoConcluir={aoFechar} />
+        </TabsContent>
+      </Tabs>
+    </>
+  );
+}
+
+function EnvioDoArquivo({
+  destino,
+  aoFechar,
+}: {
+  destino: DestinoDoRetorno;
+  aoFechar: () => void;
+}) {
+  const ler = useLerRetorno(destino);
+  const confirmar = useConfirmarRetornoDoArquivo(destino);
   const campoDoArquivo = useRef<HTMLInputElement>(null);
   const retorno = ler.data;
 
@@ -64,7 +157,7 @@ function ConteudoDaImportacao({ lote, aoFechar }: { lote: ResumoDoLote; aoFechar
 
   async function gravar(lido: RetornoLido) {
     const numero = await confirmar.mutateAsync(lido);
-    toast.success(`Importação ${numero} gravada. As linhas ficam em conferência até o fechamento.`);
+    toast.success(descreverRetornoGravado(destino, numero));
     aoFechar();
   }
 
@@ -72,15 +165,6 @@ function ConteudoDaImportacao({ lote, aoFechar }: { lote: ResumoDoLote; aoFechar
 
   return (
     <div className="space-y-4">
-      <DialogHeader>
-        <DialogTitle>
-          Importar retorno do lote <span className="font-mono">{lote.numero}</span>
-        </DialogTitle>
-        <DialogDescription>
-          Use o Excel exportado deste lote. Nada é gravado até você confirmar a prévia.
-        </DialogDescription>
-      </DialogHeader>
-
       <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed p-6 text-center text-sm hover:bg-muted/40">
         <Upload aria-hidden="true" className="size-6 text-muted-foreground" />
         {retorno ? (
