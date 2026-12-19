@@ -168,9 +168,27 @@ end $$;
 create function pg_temp.etapa(nome text)
 returns jsonb language sql as $$
   select pg_temp.como_comercial(format(
-    $q$ select coalesce(jsonb_agg(to_jsonb(etapa)), '[]') from public.painel_tempo_das_etapas etapa
+    $q$ select coalesce(jsonb_agg(to_jsonb(tempo)), '[]') from public.painel_tempo_das_etapas tempo
         where mes = '2026-03-01' and etapa = %L $q$, nome)) -> 0;
 $$;
+
+-- Compara uma etapa de março com o esperado; na falha, mostra o que veio e
+-- todas as etapas que o comercial enxerga (qualquer mês).
+create function pg_temp.garantir_etapa(nome text, esperado jsonb, descricao text)
+returns void language plpgsql as $$
+declare
+  obtido jsonb := pg_temp.etapa(nome);
+  todas jsonb;
+begin
+  if obtido @> esperado then
+    raise notice 'ok: %', descricao;
+    return;
+  end if;
+  todas := pg_temp.como_comercial(
+    $q$ select coalesce(jsonb_agg(to_jsonb(tempo) order by mes, etapa), '[]') from public.painel_tempo_das_etapas tempo $q$);
+  raise exception 'TESTE FALHOU: % | esperado % | veio % | todas as etapas: %',
+    descricao, esperado, coalesce(obtido::text, 'nada'), todas;
+end $$;
 
 -- ---------------------------------------------------------------- funções puras
 
@@ -252,15 +270,15 @@ select pg_temp.garantir(
 
 -- ---------------------------------------------------------------- tempo das etapas
 
-select pg_temp.garantir(pg_temp.etapa('rascunho') @> '{"quantidade": 2, "soma_das_horas": 6}',
+select pg_temp.garantir_etapa('rascunho', '{"quantidade": 2, "soma_das_horas": 6}',
   'rascunho: A 2 h + B 4 h');
-select pg_temp.garantir(pg_temp.etapa('fila') @> '{"quantidade": 2, "soma_das_horas": 8}',
+select pg_temp.garantir_etapa('fila', '{"quantidade": 2, "soma_das_horas": 8}',
   'fila: tela 3 h + lote 5 h (a linha de B, ainda na fila, não conta)');
-select pg_temp.garantir(pg_temp.etapa('lote') @> '{"quantidade": 1, "soma_das_horas": 4}',
+select pg_temp.garantir_etapa('lote', '{"quantidade": 1, "soma_das_horas": 4}',
   'lote: criação do lote → registro do Excel, 4 h');
-select pg_temp.garantir(pg_temp.etapa('conferencia') @> '{"quantidade": 1, "soma_das_horas": 10}',
+select pg_temp.garantir_etapa('conferencia', '{"quantidade": 1, "soma_das_horas": 10}',
   'conferência: só o Excel, 10 h');
-select pg_temp.garantir(pg_temp.etapa('atendimento') @> '{"quantidade": 1, "soma_das_horas": 24}',
+select pg_temp.garantir_etapa('atendimento', '{"quantidade": 1, "soma_das_horas": 24}',
   'atendimento: envio → conclusão de A, 24 h');
 
 -- ---------------------------------------------------------------- situação atual

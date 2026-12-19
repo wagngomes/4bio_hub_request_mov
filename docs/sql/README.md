@@ -33,6 +33,7 @@ Já aplicados e testados no Cloud:
 - `0009_telas_da_operacao.sql` (→ `drizzle/migrations/0008_telas_da_operacao.sql`)
 - `0010_execucao_da_tela_fecha_na_hora.sql` (→ `drizzle/migrations/0009_execucao_da_tela_fecha_na_hora.sql`).
   A partir dela, o trecho "execução pela tela" do teste da 0008 deixa de valer.
+- `0011_painel.sql` (→ `drizzle/migrations/0010_painel.sql`)
 
 ## QA de segurança
 
