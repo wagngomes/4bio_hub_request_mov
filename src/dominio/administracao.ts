@@ -6,7 +6,9 @@ import type { Perfil } from "./perfil";
 export const ABAS_DA_ADMINISTRACAO = [
   "usuarios",
   "notificacoes",
+  "emails_por_cd",
   "cds",
+  "rotas",
   "produtos",
   "emails",
   "configuracoes",
@@ -17,7 +19,9 @@ export const ABA_INICIAL_DA_ADMINISTRACAO: AbaDaAdministracao = "usuarios";
 export const ROTULO_DA_ABA: Record<AbaDaAdministracao, string> = {
   usuarios: "Usuários",
   notificacoes: "Notificações",
+  emails_por_cd: "E-mails por CD",
   cds: "CDs",
+  rotas: "Rotas entre CDs",
   produtos: "Produtos",
   emails: "E-mails com erro",
   configuracoes: "Configurações",
@@ -93,10 +97,34 @@ export const DESCRICAO_DO_EVENTO: Record<EventoDeNotificacao, { titulo: string; 
     },
   };
 
+/** O evento ligado ou desligado. Quem recebe vem dos CDs (NotificacaoDoCd). */
 export interface ConfiguracaoDeNotificacao {
   evento: EventoDeNotificacao;
-  emails: string[];
   estaAtivo: boolean;
+}
+
+/**
+ * E-mails de um CD (0012). Recebem os avisos das solicitações em que o CD é
+ * origem (emailsComoOrigem) ou destino (emailsComoDestino) de alguma linha.
+ */
+export interface NotificacaoDoCd {
+  cdCodigo: string;
+  emailsComoOrigem: string[];
+  emailsComoDestino: string[];
+}
+
+export function criarNotificacaoVaziaDoCd(cdCodigo: string): NotificacaoDoCd {
+  return { cdCodigo, emailsComoOrigem: [], emailsComoDestino: [] };
+}
+
+export function calcularNotificacaoDoCdFoiAlterada(
+  salva: NotificacaoDoCd,
+  atual: NotificacaoDoCd,
+): boolean {
+  return (
+    salva.emailsComoOrigem.join() !== atual.emailsComoOrigem.join() ||
+    salva.emailsComoDestino.join() !== atual.emailsComoDestino.join()
+  );
 }
 
 // ------------------------------------------------------------------ listas

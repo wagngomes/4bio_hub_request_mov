@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 
 /**
  * Rodada agendada da fila de e-mail (workflow do Lovable, a cada 5 minutos).
- * Envia o que estiver pendente ou com erro, até o máximo de tentativas.
+ * Antes, enfileira os relatórios que chegaram na hora (0013). Depois envia o que
+ * estiver pendente ou com erro, até o máximo de tentativas.
  * Protegida pela chave do agendamento (LOVABLE_CRON_SECRET).
  */
 export const Route = createFileRoute("/api/emails/processar-fila")({
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/api/emails/processar-fila")({
           await import("@/infraestrutura/email/processar-fila.server");
         try {
           const resumo = await processarFilaNoServidor(null, new URL(request.url).origin);
+          if (resumo.erroAoPrepararRodada) console.error(resumo.erroAoPrepararRodada);
           return Response.json(resumo);
         } catch (erro) {
           console.error(erro);

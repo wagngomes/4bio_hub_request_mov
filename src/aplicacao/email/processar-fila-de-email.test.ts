@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { EmailDaFila } from "@/dominio/email";
+import { criarRelatorioDeExemplo } from "@/dominio/relatorio-de-exemplo";
 import {
   descreverErroDoEnvio,
   processarFilaDeEmail,
   type DependenciasDoProcessamento,
   type FilaDeEmail,
+  type GeradorDeAnexos,
   type ProvedorDeEmail,
 } from "./processar-fila-de-email";
 
@@ -28,18 +30,26 @@ function criarDependencias(
 ) {
   const fila = {
     reservar: vi.fn<FilaDeEmail["reservar"]>().mockResolvedValue(emails),
+    prepararRodadaAgendada: vi
+      .fn<FilaDeEmail["prepararRodadaAgendada"]>()
+      .mockResolvedValue(undefined),
     marcarComoEnviado: vi.fn<FilaDeEmail["marcarComoEnviado"]>().mockResolvedValue(undefined),
     marcarComErro: vi.fn<FilaDeEmail["marcarComErro"]>().mockResolvedValue(undefined),
   };
   const esperar = vi.fn().mockResolvedValue(undefined);
+  const gerar = vi.fn<GeradorDeAnexos["gerar"]>().mockImplementation(async (pedido) => ({
+    nomeDoArquivo: pedido.nomeDoArquivo,
+    conteudoEmBase64: "QUJD",
+  }));
   const dependencias: DependenciasDoProcessamento = {
     fila,
     provedor: { enviar },
+    geradorDeAnexos: { gerar },
     remetente: "4BIO <avisos@exemplo.com.br>",
     urlDoAplicativo: "https://app.exemplo.com.br",
     esperar,
   };
-  return { dependencias, fila, esperar, enviar };
+  return { dependencias, fila, esperar, enviar, gerar };
 }
 
 describe("processarFilaDeEmail", () => {
@@ -57,6 +67,57 @@ describe("processarFilaDeEmail", () => {
     );
     expect(fila.marcarComoEnviado).toHaveBeenCalledWith("a");
     expect(resumo).toEqual({ enviados: 1, comErro: 0 });
+  });
+
+  it("rodada agendada prepara a fila antes; envio na hora não", async () => {
+    const agendada = criarDependencias([]);
+    await processarFilaDeEmail(agendada.dependencias, null);
+    expect(agendada.fila.prepararRodadaAgendada).toHaveBeenCalledTimes(1);
+
+    const naHora = criarDependencias([]);
+    await processarFilaDeEmail(naHora.dependencias, ["a"]);
+    expect(naHora.fila.prepararRodadaAgendada).not.toHaveBeenCalled();
+  });
+
+  it("falha ao preparar a rodada não impede o envio do que já está na fila", async () => {
+    const { dependencias, fila } = criarDependencias([criarEmail("a")]);
+    fila.prepararRodadaAgendada.mockRejectedValueOnce(new Error("sem conexão"));
+    const resumo = await processarFilaDeEmail(dependencias, null);
+    expect(resumo).toEqual({ enviados: 1, comErro: 0, erroAoPrepararRodada: "sem conexão" });
+  });
+
+  it("relatório vai com o Excel anexo gerado pela porta", async () => {
+    const email: EmailDaFila = {
+      id: "r",
+      evento: "relatorio",
+      destinatarios: ["ana@4bio.com.br"],
+      payload: criarRelatorioDeExemplo(),
+    };
+    const { dependencias, enviar, gerar } = criarDependencias([email]);
+    await processarFilaDeEmail(dependencias, ["r"]);
+
+    expect(gerar).toHaveBeenCalledWith(expect.objectContaining({ tipo: "excel_do_relatorio" }));
+    expect(enviar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        anexos: [{ nomeDoArquivo: "Relatorio-diario-2026-12-21.xlsx", conteudoEmBase64: "QUJD" }],
+      }),
+    );
+  });
+
+  it("anexo que falha vira erro do e-mail, sem enviar pela metade", async () => {
+    const email: EmailDaFila = {
+      id: "r",
+      evento: "relatorio",
+      destinatarios: ["ana@4bio.com.br"],
+      payload: criarRelatorioDeExemplo(),
+    };
+    const { dependencias, enviar, gerar, fila } = criarDependencias([email]);
+    gerar.mockRejectedValueOnce(new Error("exceljs indisponível"));
+    const resumo = await processarFilaDeEmail(dependencias, ["r"]);
+
+    expect(enviar).not.toHaveBeenCalled();
+    expect(fila.marcarComErro).toHaveBeenCalledWith("r", "exceljs indisponível");
+    expect(resumo).toEqual({ enviados: 0, comErro: 1 });
   });
 
   it("erro do provedor marca só aquele e-mail e segue com os outros", async () => {

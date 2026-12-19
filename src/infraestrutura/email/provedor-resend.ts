@@ -37,6 +37,12 @@ export function criarProvedorResend({
           subject: mensagem.assunto,
           html: mensagem.html,
           text: mensagem.texto,
+          ...(mensagem.anexos.length > 0 && {
+            attachments: mensagem.anexos.map((anexo) => ({
+              filename: anexo.nomeDoArquivo,
+              content: anexo.conteudoEmBase64,
+            })),
+          }),
         }),
       });
       if (!resposta.ok) {

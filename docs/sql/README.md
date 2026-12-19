@@ -35,6 +35,23 @@ Já aplicados e testados no Cloud:
   A partir dela, o trecho "execução pela tela" do teste da 0008 deixa de valer.
 - `0011_painel.sql` (→ `drizzle/migrations/0010_painel.sql`)
 
+A aplicar:
+
+- `0012_notificacao_por_cd.sql`: e-mails por CD (origem e destino) no lugar da
+  lista por evento. A partir dela, o trecho de `salvar_config_notificacao` e de
+  `config_notificacao.emails` do teste da 0003 deixa de valer.
+- `0013_relatorios.sql`: relatórios por e-mail (tabela `relatorio`, blocos,
+  agenda e `enfileirar_relatorios_devidos`, chamada pela rodada da fila a cada
+  5 minutos). Aplicar depois da 0012 (recria `constantes_do_sistema` e o check
+  de `fila_email.evento`).
+- `0014_chat_da_solicitacao.sql`: chat da solicitação (mensagens e "lido até").
+  Reescreve a policy `solicitacao_leitura` com `calcular_usuario_ve_solicitacao`
+  (mesma regra) e recria `constantes_do_sistema`: aplicar depois da 0013.
+- `0015_rotas_entre_cds.sql`: rotas origem → destino (habilitada + SLA em dias
+  úteis) e previsão de entrega da linha. Aplicar depois da 0014. **Logo depois,
+  importe as rotas** (Admin → Rotas entre CDs): sem rota habilitada, nenhuma linha
+  nova é aceita.
+
 ## QA de segurança
 
 `testes/qa_seguranca.sql` não é de uma migration: confere o banco inteiro (RLS em

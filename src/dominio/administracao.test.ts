@@ -5,7 +5,9 @@ import {
   calcularAbaDaAdministracao,
   calcularDominioEValido,
   calcularEmailEValido,
+  calcularNotificacaoDoCdFoiAlterada,
   calcularTravaDoUsuario,
+  criarNotificacaoVaziaDoCd,
   contarAdminsAtivos,
   esquemaDoCd,
   formatarNomeDoCd,
@@ -103,5 +105,20 @@ describe("CD", () => {
 
   it("mostra código e nome", () => {
     expect(formatarNomeDoCd({ codigo: "76", nome: "SP Varejo" })).toBe("76 · SP Varejo");
+  });
+});
+
+describe("notificação do CD", () => {
+  it("começa vazia e aponta quando alguma das listas muda", () => {
+    const salva = criarNotificacaoVaziaDoCd("62");
+    expect(salva).toEqual({ cdCodigo: "62", emailsComoOrigem: [], emailsComoDestino: [] });
+    expect(calcularNotificacaoDoCdFoiAlterada(salva, salva)).toBe(false);
+    expect(
+      calcularNotificacaoDoCdFoiAlterada(salva, { ...salva, emailsComoDestino: ["a@4bio.com.br"] }),
+    ).toBe(true);
+  });
+
+  it("a aba de e-mails por CD existe no endereço", () => {
+    expect(calcularAbaDaAdministracao("emails_por_cd")).toBe("emails_por_cd");
   });
 });

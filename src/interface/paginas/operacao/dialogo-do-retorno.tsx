@@ -39,7 +39,10 @@ export function DialogoDoRetorno({ destino, aoFechar }: PropriedadesDoDialogoDoR
   return (
     <Dialog open={destino !== null} onOpenChange={(aberto) => !aberto && aoFechar()}>
       <DialogContent
-        className={cn("max-h-[92vh] overflow-y-auto sm:max-w-4xl", CLASSE_DO_DIALOGO_COM_CABECALHO)}
+        className={cn(
+          "max-h-[92dvh] overflow-y-auto sm:max-w-4xl",
+          CLASSE_DO_DIALOGO_COM_CABECALHO,
+        )}
       >
         {destino && <ConteudoDoRetorno destino={destino} aoFechar={aoFechar} />}
       </DialogContent>

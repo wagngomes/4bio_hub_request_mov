@@ -174,9 +174,9 @@ function TabelaDaPrevia({ previa }: { previa: PreviaDoCsvDeLinhas }) {
           {mensagem}
         </p>
       ))}
-      <div className="max-h-80 overflow-auto rounded-lg border">
+      <div className="max-h-80 overflow-auto rounded-lg border [&>div]:overflow-visible">
         <Table>
-          <TableHeader className="sticky top-0 bg-background">
+          <TableHeader className="sticky top-0 z-10 bg-background">
             <TableRow>
               <TableHead className="w-14 text-right">Linha</TableHead>
               <TableHead>Produto</TableHead>
@@ -194,10 +194,10 @@ function TabelaDaPrevia({ previa }: { previa: PreviaDoCsvDeLinhas }) {
                   <TableCell className="text-right tabular-nums text-muted-foreground">
                     {linha.numeroDaLinha}
                   </TableCell>
-                  <TableCell className="max-w-56">
+                  <TableCell>
                     <span className="font-mono">{linha.valores.produto}</span>
                     {codigo !== undefined && descricaoPorCodigo.has(codigo) && (
-                      <span className="block truncate text-xs text-muted-foreground">
+                      <span className="block max-w-56 truncate text-xs text-muted-foreground">
                         {descricaoPorCodigo.get(codigo)}
                       </span>
                     )}

@@ -6,10 +6,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useMensagensNaoLidas } from "@/aplicacao/hooks/use-chat-da-solicitacao";
 import { formatarData, formatarMoedaSemCentavos } from "@/dominio/formatos";
 import { formatarNumeroDaSolicitacao, type ResumoDaSolicitacao } from "@/dominio/solicitacao";
 import { BarraDeProgresso } from "@/interface/comum/barra-de-progresso";
 import { ChipDeDiasEmAberto } from "@/interface/comum/chip-de-dias-em-aberto";
+import { SeloDeMensagensNaoLidas } from "@/interface/comum/selo-de-mensagens-nao-lidas";
 import { SeloDoStatusDaSolicitacao } from "@/interface/comum/selo-de-status";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +26,7 @@ export function TabelaDeSolicitacoes({
   estaAtualizando,
   aoAbrir,
 }: PropriedadesDaTabelaDeSolicitacoes) {
+  const naoLidas = useMensagensNaoLidas();
   return (
     <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
       <Table>
@@ -63,7 +66,14 @@ export function TabelaDeSolicitacoes({
                   {formatarNumeroDaSolicitacao(solicitacao.numero)}
                 </button>
               </TableCell>
-              <TableCell className="max-w-72 truncate font-medium">{solicitacao.titulo}</TableCell>
+              <TableCell className="font-medium">
+                <span className="flex max-w-72 items-center gap-2">
+                  <span className="truncate" title={solicitacao.titulo}>
+                    {solicitacao.titulo}
+                  </span>
+                  <SeloDeMensagensNaoLidas quantidade={naoLidas.data?.get(solicitacao.id)} />
+                </span>
+              </TableCell>
               <TableCell className="text-muted-foreground">{solicitacao.criadoPorNome}</TableCell>
               <TableCell>
                 <SeloDoStatusDaSolicitacao status={solicitacao.status} />

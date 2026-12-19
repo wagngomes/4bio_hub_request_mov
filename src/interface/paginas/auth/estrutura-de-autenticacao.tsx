@@ -26,7 +26,7 @@ const DESTAQUES_DO_SISTEMA: readonly DestaqueDoSistema[] = [
  */
 export function EstruturaDeAutenticacao({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-dvh overflow-hidden">
       <aside className="fundo-do-painel-de-entrada relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex lg:w-1/2">
         <CirculosDecorativos />
 
@@ -60,12 +60,15 @@ export function EstruturaDeAutenticacao({ children }: { children: ReactNode }) {
         </ul>
       </aside>
 
-      <main className="flex flex-1 flex-col items-center justify-center overflow-y-auto bg-muted p-8">
-        <div className="mb-6 flex flex-col items-center gap-1 lg:hidden">
-          <LogoDa4bioAdaptavel className="h-10" />
-          <span className="text-sm text-muted-foreground">{SUBTITULO_DO_SISTEMA}</span>
+      {/* my-auto (e não justify-center): em tela baixa o card rola em vez de cortar o topo. */}
+      <main className="flex flex-1 flex-col items-center overflow-y-auto bg-muted p-8">
+        <div className="my-auto flex w-full flex-col items-center">
+          <div className="mb-6 flex flex-col items-center gap-1 lg:hidden">
+            <LogoDa4bioAdaptavel className="h-10" />
+            <span className="text-sm text-muted-foreground">{SUBTITULO_DO_SISTEMA}</span>
+          </div>
+          <div className="w-full max-w-md rounded-2xl border bg-card p-8 shadow-xl">{children}</div>
         </div>
-        <div className="w-full max-w-md rounded-2xl border bg-card p-8 shadow-xl">{children}</div>
       </main>
     </div>
   );

@@ -9,7 +9,7 @@ import { calcularUsuarioEstaLiberado, type UsuarioAtual } from "./usuario";
 
 /** Nome do ícone; a interface traduz para o componente lucide. */
 export type IconeDeNavegacao =
-  "painel" | "inicio" | "nova-solicitacao" | "operacao" | "lake" | "lotes" | "admin";
+  "painel" | "inicio" | "nova-solicitacao" | "operacao" | "lake" | "lotes" | "admin" | "relatorios";
 
 export interface ItemDeNavegacao {
   rotulo: string;
@@ -25,6 +25,11 @@ export interface GrupoDeNavegacao {
 
 export const CAMINHO_DE_AGUARDANDO_LIBERACAO = "/aguardando";
 export const CAMINHO_DE_LOGIN = "/login";
+/** Tela inicial: cards das áreas. Todos os perfis abrem; fora da sidebar. */
+export const CAMINHO_DO_PORTAL = "/portal";
+export const TITULO_DO_PORTAL = "Início";
+/** Criar solicitação é só dos solicitantes; abrir uma, de qualquer perfil que a veja (RLS). */
+const CAMINHO_DA_NOVA_SOLICITACAO = "/solicitacoes/nova";
 
 export const GRUPOS_DE_NAVEGACAO: readonly GrupoDeNavegacao[] = [
   {
@@ -66,6 +71,12 @@ export const GRUPOS_DE_NAVEGACAO: readonly GrupoDeNavegacao[] = [
         icone: "admin",
         perfis: PERFIS_DE_ADMINISTRACAO,
       },
+      {
+        rotulo: "Relatórios",
+        caminho: "/relatorios",
+        icone: "relatorios",
+        perfis: PERFIS_DE_ADMINISTRACAO,
+      },
     ],
   },
 ];
@@ -79,11 +90,10 @@ export function listarNavegacaoDoPerfil(perfil: Perfil | null): GrupoDeNavegacao
   })).filter((grupo) => grupo.itens.length > 0);
 }
 
-/** Para onde o usuário vai depois de entrar. */
+/** Para onde o usuário vai depois de entrar (e quando abre o que não é do perfil). */
 export function calcularCaminhoInicialDoPerfil(perfil: Perfil | null): string {
   if (perfil === null) return CAMINHO_DE_AGUARDANDO_LIBERACAO;
-  if (PERFIS_SOLICITANTES.includes(perfil)) return "/";
-  return "/operacao";
+  return CAMINHO_DO_PORTAL;
 }
 
 function encontrarItemMaisEspecifico(caminho: string): ItemDeNavegacao | undefined {
@@ -95,8 +105,10 @@ function encontrarItemMaisEspecifico(caminho: string): ItemDeNavegacao | undefin
 /** O perfil pode abrir o caminho? Vale para o item e para as sub-rotas dele. */
 export function perfilPodeAcessar(perfil: Perfil | null, caminho: string): boolean {
   if (perfil === null) return false;
-  const caminhoDeSolicitacao = caminho.startsWith("/solicitacoes/");
-  if (caminhoDeSolicitacao) return PERFIS_SOLICITANTES.includes(perfil);
+  if (caminho === CAMINHO_DO_PORTAL) return true;
+  if (caminho === CAMINHO_DA_NOVA_SOLICITACAO) return PERFIS_SOLICITANTES.includes(perfil);
+  // Página de uma solicitação: o banco decide se ela aparece (RLS).
+  if (caminho.startsWith("/solicitacoes/")) return true;
   const itemMaisEspecifico = encontrarItemMaisEspecifico(caminho);
   if (!itemMaisEspecifico) return false;
   return itemMaisEspecifico.perfis.includes(perfil);
@@ -104,6 +116,7 @@ export function perfilPodeAcessar(perfil: Perfil | null, caminho: string): boole
 
 /** Título do cabeçalho: o rótulo do item de navegação do caminho. */
 export function calcularTituloDoCaminho(caminho: string): string | undefined {
+  if (caminho === CAMINHO_DO_PORTAL) return TITULO_DO_PORTAL;
   return encontrarItemMaisEspecifico(caminho)?.rotulo;
 }
 

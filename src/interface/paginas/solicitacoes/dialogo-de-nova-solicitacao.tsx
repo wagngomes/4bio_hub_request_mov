@@ -63,7 +63,10 @@ export function DialogoDeNovaSolicitacao({
   return (
     <Dialog open={estaAberto} onOpenChange={(aberto) => !aberto && aoFechar()}>
       <DialogContent
-        className={cn("max-h-[92vh] overflow-y-auto sm:max-w-4xl", CLASSE_DO_DIALOGO_COM_CABECALHO)}
+        className={cn(
+          "max-h-[92dvh] overflow-y-auto sm:max-w-4xl",
+          CLASSE_DO_DIALOGO_COM_CABECALHO,
+        )}
       >
         {estaAberto && <ConteudoDaNovaSolicitacao aoFechar={aoFechar} />}
       </DialogContent>

@@ -47,10 +47,10 @@ describe("listarNavegacaoDoPerfil", () => {
 
 describe("calcularCaminhoInicialDoPerfil", () => {
   it.each([
-    ["comercial", "/"],
-    ["planejamento", "/"],
-    ["admin", "/"],
-    ["operacao", "/operacao"],
+    ["comercial", "/portal"],
+    ["planejamento", "/portal"],
+    ["admin", "/portal"],
+    ["operacao", "/portal"],
     [null, "/aguardando"],
   ] as const)("%s → %s", (perfil, caminho) => {
     expect(calcularCaminhoInicialDoPerfil(perfil)).toBe(caminho);
@@ -69,11 +69,25 @@ describe("perfilPodeAcessar", () => {
     expect(perfilPodeAcessar("comercial", "/solicitacoes/123")).toBe(true);
   });
 
+  it("a página de uma solicitação abre para todos; criar, só para os solicitantes", () => {
+    expect(perfilPodeAcessar("operacao", "/solicitacoes/123")).toBe(true);
+    expect(perfilPodeAcessar("planejamento", "/solicitacoes/nova")).toBe(true);
+  });
+
+  it("o portal abre para todos os perfis, e só com perfil", () => {
+    for (const perfil of ["comercial", "planejamento", "operacao", "admin"] as const) {
+      expect(perfilPodeAcessar(perfil, "/portal")).toBe(true);
+    }
+    expect(perfilPodeAcessar(null, "/portal")).toBe(false);
+  });
+
   it("bloqueia o que não é do perfil", () => {
     expect(perfilPodeAcessar("comercial", "/operacao")).toBe(false);
     expect(perfilPodeAcessar("operacao", "/")).toBe(false);
     expect(perfilPodeAcessar("operacao", "/solicitacoes/nova")).toBe(false);
     expect(perfilPodeAcessar("planejamento", "/admin")).toBe(false);
+    expect(perfilPodeAcessar("operacao", "/relatorios")).toBe(false);
+    expect(perfilPodeAcessar("admin", "/relatorios/novo")).toBe(true);
   });
 
   it("sem perfil não acessa nada", () => {
@@ -100,12 +114,13 @@ describe("guarda da área logada", () => {
     expect(calcularCaminhoInicialDoUsuario(inativo)).toBe("/aguardando");
   });
 
-  it("cada perfil cai na própria tela e é devolvido a ela fora do seu alcance", () => {
-    expect(calcularCaminhoInicialDoUsuario(comercial)).toBe("/");
-    expect(calcularCaminhoInicialDoUsuario(operacao)).toBe("/operacao");
-    expect(calcularRedirecionamentoDaAreaLogada(comercial, "/operacao/lotes")).toBe("/");
-    expect(calcularRedirecionamentoDaAreaLogada(operacao, "/")).toBe("/operacao");
-    expect(calcularRedirecionamentoDaAreaLogada(operacao, "/admin")).toBe("/operacao");
+  it("todo perfil entra pelo portal e volta a ele fora do seu alcance", () => {
+    expect(calcularCaminhoInicialDoUsuario(comercial)).toBe("/portal");
+    expect(calcularCaminhoInicialDoUsuario(operacao)).toBe("/portal");
+    expect(calcularRedirecionamentoDaAreaLogada(comercial, "/operacao/lotes")).toBe("/portal");
+    expect(calcularRedirecionamentoDaAreaLogada(operacao, "/")).toBe("/portal");
+    expect(calcularRedirecionamentoDaAreaLogada(operacao, "/admin")).toBe("/portal");
+    expect(calcularRedirecionamentoDaAreaLogada(operacao, "/portal")).toBeNull();
   });
 
   it("libera o que o perfil pode abrir", () => {

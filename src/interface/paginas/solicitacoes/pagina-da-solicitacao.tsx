@@ -23,8 +23,11 @@ import {
   useSolicitacao,
 } from "@/aplicacao/hooks/use-edicao-da-solicitacao";
 import { useLinhasDaSolicitacao } from "@/aplicacao/hooks/use-solicitacoes";
+import { usePerfil } from "@/aplicacao/hooks/use-usuario-atual";
 import { formatarDataHora, formatarNumero } from "@/dominio/formatos";
+import { PERFIS_SOLICITANTES } from "@/dominio/perfil";
 import {
+  ajustarSolicitacaoAoPerfil,
   calcularLinhasRestantes,
   formatarNumeroDaSolicitacao,
   type CabecalhoDaSolicitacao,
@@ -37,6 +40,7 @@ import { EsqueletoDeTabela } from "@/interface/comum/esqueletos";
 import { EstadoVazio } from "@/interface/comum/estado-vazio";
 import { SeloDoStatusDaSolicitacao } from "@/interface/comum/selo-de-status";
 import { AbaDeHistorico } from "./aba-de-historico";
+import { ChatDaSolicitacao } from "./chat-da-solicitacao";
 import { DialogoDeEdicaoDeLinha, DialogoDeItens } from "./dialogo-de-itens";
 import { DialogoDeEnvio, DialogoDeInativacao } from "./dialogos-da-solicitacao";
 import { FormularioDoCabecalho } from "./formulario-do-cabecalho";
@@ -63,12 +67,20 @@ export function PaginaDaSolicitacao({ id }: { id: string }) {
       />
     );
   }
-  return <ConteudoDaSolicitacao solicitacao={solicitacao.data} />;
+  return <ConteudoDaSolicitacao solicitacaoDoBanco={solicitacao.data} />;
 }
 
 type DialogoAberto = "itens" | "envio" | "inativacao" | null;
 
-function ConteudoDaSolicitacao({ solicitacao }: { solicitacao: ResumoDaSolicitacao }) {
+function ConteudoDaSolicitacao({
+  solicitacaoDoBanco,
+}: {
+  solicitacaoDoBanco: ResumoDaSolicitacao;
+}) {
+  const perfil = usePerfil();
+  // A operação acompanha e conversa, mas não altera: para ela, tudo travado.
+  const solicitacao = ajustarSolicitacaoAoPerfil(solicitacaoDoBanco, perfil);
+  const ehSolicitante = perfil !== null && PERFIS_SOLICITANTES.includes(perfil);
   const linhas = useLinhasDaSolicitacao(solicitacao.id);
   const cds = useCds();
   const atualizar = useAtualizarSolicitacao(solicitacao.id);
@@ -108,11 +120,11 @@ function ConteudoDaSolicitacao({ solicitacao }: { solicitacao: ResumoDaSolicitac
     <div className="space-y-6">
       <div className="space-y-3">
         <Link
-          to="/"
+          to={ehSolicitante ? "/" : "/operacao"}
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
-          Início
+          {ehSolicitante ? "Início" : "Fila da operação"}
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
@@ -145,7 +157,7 @@ function ConteudoDaSolicitacao({ solicitacao }: { solicitacao: ResumoDaSolicitac
                 Adicionar itens
               </Button>
             )}
-            {eRascunho && (
+            {eRascunho && ehSolicitante && (
               <Button onClick={() => setDialogoAberto("envio")}>
                 <Send aria-hidden="true" />
                 Enviar
@@ -156,63 +168,78 @@ function ConteudoDaSolicitacao({ solicitacao }: { solicitacao: ResumoDaSolicitac
         {solicitacao.motivoDaInativacao && (
           <AvisoDeErro mensagem={`Inativada: ${solicitacao.motivoDaInativacao}`} />
         )}
+        {!ehSolicitante && (
+          <p className="text-sm text-muted-foreground">
+            Você acompanha esta solicitação e pode conversar com o solicitante. As alterações são
+            feitas por quem solicitou ou pelo planejamento.
+          </p>
+        )}
       </div>
 
-      <Card>
-        <CardHeader className="border-b bg-muted/50 py-4">
-          <CardTitle className="text-base">Cabeçalho</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-6">
-          <FormularioDoCabecalho
-            valoresIniciais={cabecalho}
-            rotuloDoBotao={eRascunho ? "Salvar rascunho" : "Salvar alterações"}
-            estaEnviando={atualizar.isPending}
-            estaTravado={!solicitacao.aceitaAlteracao}
-            aoEnviar={salvarCabecalho}
-          />
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]">
+        <ChatDaSolicitacao
+          idDaSolicitacao={solicitacao.id}
+          estaDisponivel={!eRascunho}
+          className="order-2 h-[36rem] lg:sticky lg:top-20 lg:order-1 lg:h-[calc(100dvh-7rem)]"
+        />
+        <div className="order-1 min-w-0 space-y-6 lg:order-2">
+          <Card>
+            <CardHeader className="border-b bg-muted/50 py-4">
+              <CardTitle className="text-base">Cabeçalho</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <FormularioDoCabecalho
+                valoresIniciais={cabecalho}
+                rotuloDoBotao={eRascunho ? "Salvar rascunho" : "Salvar alterações"}
+                estaEnviando={atualizar.isPending}
+                estaTravado={!solicitacao.aceitaAlteracao}
+                aoEnviar={salvarCabecalho}
+              />
+            </CardContent>
+          </Card>
 
-      <Tabs defaultValue="linhas">
-        <TabsList>
-          <TabsTrigger value="linhas">
-            Linhas{" "}
-            <span className="text-muted-foreground tabular-nums">
-              ({formatarNumero(solicitacao.quantidadeDeLinhas)})
-            </span>
-          </TabsTrigger>
-          <TabsTrigger value="historico">Histórico</TabsTrigger>
-        </TabsList>
-        <TabsContent value="linhas" className="pt-4">
-          {linhas.isPending ? (
-            <EsqueletoDeTabela linhas={4} colunas={8} />
-          ) : linhas.isError ? (
-            <AvisoDeErro mensagem={obterMensagemDoErro(linhas.error)} />
-          ) : linhas.data.length === 0 ? (
-            <EstadoVazio
-              icone={ListPlus}
-              titulo="Nenhuma linha ainda"
-              descricao="Digite os itens ou importe um CSV."
-              acao={
-                solicitacao.aceitaAlteracao && (
-                  <Button onClick={() => setDialogoAberto("itens")}>Adicionar itens</Button>
-                )
-              }
-            />
-          ) : (
-            <TabelaDeLinhas
-              solicitacao={solicitacao}
-              linhas={linhas.data}
-              cds={listaDeCds}
-              aoEditar={setLinhaEmEdicao}
-              aoRemover={setLinhaParaRemover}
-            />
-          )}
-        </TabsContent>
-        <TabsContent value="historico" className="pt-4">
-          <AbaDeHistorico idDaSolicitacao={solicitacao.id} cds={listaDeCds} />
-        </TabsContent>
-      </Tabs>
+          <Tabs defaultValue="linhas">
+            <TabsList>
+              <TabsTrigger value="linhas">
+                Linhas{" "}
+                <span className="text-muted-foreground tabular-nums">
+                  ({formatarNumero(solicitacao.quantidadeDeLinhas)})
+                </span>
+              </TabsTrigger>
+              <TabsTrigger value="historico">Histórico</TabsTrigger>
+            </TabsList>
+            <TabsContent value="linhas" className="pt-4">
+              {linhas.isPending ? (
+                <EsqueletoDeTabela linhas={4} colunas={8} />
+              ) : linhas.isError ? (
+                <AvisoDeErro mensagem={obterMensagemDoErro(linhas.error)} />
+              ) : linhas.data.length === 0 ? (
+                <EstadoVazio
+                  icone={ListPlus}
+                  titulo="Nenhuma linha ainda"
+                  descricao="Digite os itens ou importe um CSV."
+                  acao={
+                    solicitacao.aceitaAlteracao && (
+                      <Button onClick={() => setDialogoAberto("itens")}>Adicionar itens</Button>
+                    )
+                  }
+                />
+              ) : (
+                <TabelaDeLinhas
+                  solicitacao={solicitacao}
+                  linhas={linhas.data}
+                  cds={listaDeCds}
+                  aoEditar={setLinhaEmEdicao}
+                  aoRemover={setLinhaParaRemover}
+                />
+              )}
+            </TabsContent>
+            <TabsContent value="historico" className="pt-4">
+              <AbaDeHistorico idDaSolicitacao={solicitacao.id} cds={listaDeCds} />
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
 
       <DialogoDeItens
         estaAberto={dialogoAberto === "itens"}

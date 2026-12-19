@@ -137,7 +137,7 @@ export function ColagemDoRetorno({ destino, aoConcluir }: PropriedadesDaColagemD
             <AvisoDeErro key={mensagem} mensagem={mensagem} />
           ))}
 
-          <div className="max-h-[24rem] overflow-auto rounded-lg border">
+          <div className="max-h-[24rem] overflow-auto rounded-lg border [&>div]:overflow-visible">
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-muted">
                 <TableRow>

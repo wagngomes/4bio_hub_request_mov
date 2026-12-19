@@ -13,3 +13,21 @@ export async function chamarRpcDoServidor<Nome extends keyof FuncoesDoBanco>(
   if (error) throw new Error(`${String(nome)}: ${error.message}`);
   return data as FuncoesDoBanco[Nome]["Returns"];
 }
+
+/**
+ * Para funções novas que ainda não estão em types.ts (o Lovable regenera os
+ * tipos ao aplicar a migration). O retorno é validado por quem chama.
+ */
+export async function chamarRpcDoServidorSemTipo(
+  nome: string,
+  argumentos: Record<string, unknown> = {},
+): Promise<unknown> {
+  const { data, error } = await (
+    supabaseAdmin.rpc as unknown as (
+      nome: string,
+      argumentos: Record<string, unknown>,
+    ) => Promise<{ data: unknown; error: { message: string } | null }>
+  )(nome, argumentos);
+  if (error) throw new Error(`${nome}: ${error.message}`);
+  return data;
+}

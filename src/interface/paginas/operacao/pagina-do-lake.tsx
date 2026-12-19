@@ -26,6 +26,7 @@ import { AvisoDeErro } from "@/interface/comum/aviso-de-erro";
 import { EsqueletoDeTabela } from "@/interface/comum/esqueletos";
 import { EstadoVazio } from "@/interface/comum/estado-vazio";
 import { SeletorDeCd } from "@/interface/comum/seletor-de-cd";
+import { TextoCortado } from "@/interface/comum/texto-cortado";
 import { DialogoDeProcessamento } from "./dialogo-de-processamento";
 import { PainelDeGeracaoDeLotes } from "./painel-de-geracao-de-lotes";
 
@@ -110,7 +111,7 @@ export function PaginaDoLake() {
       ) : linhasDaRota.length === 0 ? (
         <EstadoVazio titulo="Nenhuma linha pendente nesta rota" />
       ) : (
-        <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
           <section className="min-w-0 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground tabular-nums">
@@ -175,12 +176,14 @@ export function PaginaDoLake() {
                           Linha {linha.linha} · {linha.solicitanteNome}
                         </p>
                       </TableCell>
-                      <TableCell className="max-w-72">
-                        <p className="flex items-center gap-1.5 truncate font-medium">
+                      <TableCell>
+                        <p className="flex max-w-72 items-center gap-1.5 font-medium">
                           <span className="font-mono text-muted-foreground">
                             {linha.produtoCodigo}
                           </span>
-                          <span className="truncate">{linha.produtoDescricao}</span>
+                          <span className="truncate" title={linha.produtoDescricao}>
+                            {linha.produtoDescricao}
+                          </span>
                           {linha.produtoTipoDeConservacao === CONSERVACAO_REFRIGERADA && (
                             <Snowflake
                               aria-label="Refrigerado"
@@ -189,8 +192,8 @@ export function PaginaDoLake() {
                           )}
                         </p>
                       </TableCell>
-                      <TableCell className="max-w-48 truncate text-muted-foreground">
-                        {linha.produtoLaboratorio}
+                      <TableCell className="text-muted-foreground">
+                        <TextoCortado largura="max-w-48" texto={linha.produtoLaboratorio} />
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {formatarNumero(linha.quantidadeSolicitada)}

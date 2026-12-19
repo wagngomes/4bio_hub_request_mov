@@ -8,6 +8,7 @@ const mensagem = {
   assunto: "Assunto",
   html: "<p>Oi</p>",
   texto: "Oi",
+  anexos: [],
 };
 
 describe("criarProvedorResend", () => {
@@ -26,6 +27,18 @@ describe("criarProvedorResend", () => {
       html: "<p>Oi</p>",
       text: "Oi",
     });
+  });
+
+  it("anexos vão em attachments, em base64", async () => {
+    const buscar = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ id: "x" }));
+    await criarProvedorResend({ chaveDaApi: "re_teste", buscar }).enviar({
+      ...mensagem,
+      anexos: [{ nomeDoArquivo: "relatorio.xlsx", conteudoEmBase64: "QUJD" }],
+    });
+    const [, opcoes] = buscar.mock.calls[0] ?? [];
+    expect(JSON.parse(String(opcoes?.body)).attachments).toEqual([
+      { filename: "relatorio.xlsx", content: "QUJD" },
+    ]);
   });
 
   it("recusa do Resend vira erro com status e motivo", async () => {

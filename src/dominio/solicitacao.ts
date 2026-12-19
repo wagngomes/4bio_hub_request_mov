@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { LIMITE_DE_LINHAS_POR_SOLICITACAO } from "./constantes";
+import { PERFIS_SOLICITANTES, type Perfil } from "./perfil";
 import type { SituacaoDoProduto } from "./produto";
 import type { StatusDaLinha, StatusDaSolicitacao } from "./status";
 
@@ -53,6 +54,8 @@ export interface LinhaDaSolicitacao {
   podeSerEditada: boolean;
   loteNumero: string | null;
   execucaoNumero: string | null;
+  /** Data de execução + SLA da rota em dias úteis (0015). Só transferida ou parcial. */
+  previsaoDeEntrega: string | null;
 }
 
 export const TEXTO_DO_NUMERO_DO_RASCUNHO = "Rascunho";
@@ -126,6 +129,18 @@ export function explicarTravaDaLinha(
     return `Está no lote ${linha.loteNumero}: a operação já está processando.`;
   }
   return "A operação já deu o resultado desta linha.";
+}
+
+/**
+ * Quem altera a solicitação: os perfis solicitantes (as RPCs conferem). Os
+ * outros (operação) só acompanham e conversam: para eles a tela mostra tudo
+ * travado, mesmo quando a view diz que ela aceita alteração.
+ */
+export function ajustarSolicitacaoAoPerfil<
+  Solicitacao extends Pick<ResumoDaSolicitacao, "aceitaAlteracao" | "podeSerInativada">,
+>(solicitacao: Solicitacao, perfil: Perfil | null): Solicitacao {
+  if (perfil !== null && PERFIS_SOLICITANTES.includes(perfil)) return solicitacao;
+  return { ...solicitacao, aceitaAlteracao: false, podeSerInativada: false };
 }
 
 export const esquemaDoCabecalhoDaSolicitacao = z.object({

@@ -1,5 +1,7 @@
 import {
   Bell,
+  MailPlus,
+  Route,
   MailWarning,
   Package,
   Settings,
@@ -17,6 +19,8 @@ import {
 import { AbaDeCds } from "./aba-de-cds";
 import { AbaDeConfiguracoes } from "./aba-de-configuracoes";
 import { AbaDeEmailsComErro } from "./aba-de-emails-com-erro";
+import { AbaDeEmailsPorCd } from "./aba-de-emails-por-cd";
+import { AbaDeRotas } from "./rotas/aba-de-rotas";
 import { AbaDeNotificacoes } from "./aba-de-notificacoes";
 import { AbaDeUsuarios } from "./aba-de-usuarios";
 import { AbaDeProdutos } from "./produtos/aba-de-produtos";
@@ -24,6 +28,8 @@ import { AbaDeProdutos } from "./produtos/aba-de-produtos";
 const ICONE_DA_ABA: Record<AbaDaAdministracao, LucideIcon> = {
   usuarios: Users,
   notificacoes: Bell,
+  emails_por_cd: MailPlus,
+  rotas: Route,
   cds: Warehouse,
   produtos: Package,
   emails: MailWarning,
@@ -60,8 +66,14 @@ export function PaginaDeAdministracao({
       <TabsContent value="notificacoes">
         <AbaDeNotificacoes />
       </TabsContent>
+      <TabsContent value="emails_por_cd">
+        <AbaDeEmailsPorCd />
+      </TabsContent>
       <TabsContent value="cds">
         <AbaDeCds />
+      </TabsContent>
+      <TabsContent value="rotas">
+        <AbaDeRotas />
       </TabsContent>
       <TabsContent value="produtos">
         <AbaDeProdutos />

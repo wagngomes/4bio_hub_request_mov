@@ -1,5 +1,6 @@
 import {
   Boxes,
+  FileChartColumn,
   FilePlus2,
   House,
   Layers,
@@ -19,4 +20,5 @@ export const ICONES_DE_NAVEGACAO: Record<IconeDeNavegacao, LucideIcon> = {
   lake: Layers,
   lotes: Boxes,
   admin: Settings,
+  relatorios: FileChartColumn,
 };

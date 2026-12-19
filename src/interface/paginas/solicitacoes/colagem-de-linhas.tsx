@@ -164,7 +164,7 @@ export function ColagemDeLinhas({
             </div>
           )}
 
-          <div className="max-h-[26rem] overflow-auto rounded-lg border">
+          <div className="max-h-[26rem] overflow-auto rounded-lg border [&>div]:overflow-visible">
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-muted">
                 <TableRow>

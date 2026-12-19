@@ -28,6 +28,12 @@ const formatadorDeDataHora = new Intl.DateTimeFormat(LOCALIDADE, {
   minute: "2-digit",
 });
 
+const formatadorDeHora = new Intl.DateTimeFormat(LOCALIDADE, {
+  timeZone: FUSO_HORARIO_DO_SISTEMA,
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
 function estaAusente(valor: number | null | undefined): valor is null | undefined {
   return valor === null || valor === undefined || Number.isNaN(valor);
 }
@@ -74,6 +80,26 @@ export function formatarDataHora(instante: string | Date | null | undefined): st
   const data = typeof instante === "string" ? new Date(instante) : instante;
   if (Number.isNaN(data.getTime())) return TEXTO_PARA_VALOR_AUSENTE;
   return formatadorDeDataHora.format(data).replace(",", "");
+}
+
+const formatadorDeDataDoSistema = new Intl.DateTimeFormat("en-CA", {
+  timeZone: FUSO_HORARIO_DO_SISTEMA,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Instante → "AAAA-MM-DD" no horário de Brasília. */
+export function calcularDataNoFusoDoSistema(instante: string | Date): string {
+  return formatadorDeDataDoSistema.format(new Date(instante));
+}
+
+/** Instante → "HH:mm" no horário de Brasília. */
+export function formatarHora(instante: string | Date | null | undefined): string {
+  if (!instante) return TEXTO_PARA_VALOR_AUSENTE;
+  const data = typeof instante === "string" ? new Date(instante) : instante;
+  if (Number.isNaN(data.getTime())) return TEXTO_PARA_VALOR_AUSENTE;
+  return formatadorDeHora.format(data);
 }
 
 export type NivelDeAlertaDosDias = "normal" | "ambar" | "vermelho";

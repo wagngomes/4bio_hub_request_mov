@@ -22,7 +22,8 @@ import { limparTermoDeBusca, montarBuscaPorTexto } from "./filtros";
 // Nas views, o gerador de tipos marca toda coluna como opcional; as que vêm da
 // tabela com "not null" nunca chegam nulas.
 type LinhaDoResumo = Tables<"solicitacao_resumo">;
-type LinhaDoItem = Tables<"solicitacao_item_detalhado">;
+// previsao_de_entrega (0015) entra nos tipos gerados quando o Lovable aplicar a migration.
+type LinhaDoItem = Tables<"solicitacao_item_detalhado"> & { previsao_de_entrega?: string | null };
 
 function converterResumo(linha: LinhaDoResumo): ResumoDaSolicitacao {
   return {
@@ -70,6 +71,7 @@ function converterLinha(linha: LinhaDoItem): LinhaDaSolicitacao {
     podeSerEditada: linha.pode_ser_editada ?? false,
     loteNumero: linha.lote_numero,
     execucaoNumero: linha.execucao_numero,
+    previsaoDeEntrega: linha.previsao_de_entrega ?? null,
   };
 }
 

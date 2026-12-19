@@ -1,8 +1,22 @@
 import { z } from "zod";
 
 import { DESCRICAO_DO_EVENTO, formatarNomeDoCd, type EventoDeNotificacao } from "./administracao";
+import { montarMensagemDoRelatorio } from "./email-do-relatorio";
 import { formatarNumero } from "./formatos";
+import { esquemaDosDadosGerados, type DadosGeradosDoRelatorio } from "./relatorio";
 import { nomearStatusDaLinha } from "./status";
+import {
+  AVISO_DE_EMAIL_AUTOMATICO,
+  CORES_DO_EMAIL,
+  ENDERECO_DA_FONTE_DO_EMAIL,
+  escaparHtml,
+  FONTE_DO_EMAIL,
+  montarBotaoDoEmail,
+  montarEnderecoNoAplicativo,
+  NOME_DO_SISTEMA,
+} from "./visual-do-email";
+
+export { escaparHtml, montarEnderecoNoAplicativo };
 
 /** Espelho do check de fila_email.evento. */
 export const EVENTOS_DE_EMAIL = [
@@ -11,7 +25,8 @@ export const EVENTOS_DE_EMAIL = [
   "solicitacao_concluida",
   "linha_nao_realizada",
   "usuario_promovido_a_admin",
-] as const satisfies readonly (EventoDeNotificacao | "usuario_promovido_a_admin")[];
+  "relatorio",
+] as const satisfies readonly (EventoDeNotificacao | "usuario_promovido_a_admin" | "relatorio")[];
 export type EventoDeEmail = (typeof EVENTOS_DE_EMAIL)[number];
 
 export const ROTULO_DO_EVENTO_DE_EMAIL: Record<EventoDeEmail, string> = {
@@ -20,6 +35,7 @@ export const ROTULO_DO_EVENTO_DE_EMAIL: Record<EventoDeEmail, string> = {
   solicitacao_concluida: DESCRICAO_DO_EVENTO.solicitacao_concluida.titulo,
   linha_nao_realizada: DESCRICAO_DO_EVENTO.linha_nao_realizada.titulo,
   usuario_promovido_a_admin: "Usuário promovido a admin",
+  relatorio: "Relatório",
 };
 
 export function calcularEventoDeEmailConhecido(evento: string): evento is EventoDeEmail {
@@ -40,6 +56,15 @@ export interface MensagemDeEmail {
   assunto: string;
   html: string;
   texto: string;
+  /** Anexos a gerar no servidor (o Excel do relatório). */
+  anexos?: PedidoDeAnexo[];
+}
+
+/** O que anexar: o servidor gera o arquivo pela porta GeradorDeAnexos. */
+export interface PedidoDeAnexo {
+  tipo: "excel_do_relatorio";
+  nomeDoArquivo: string;
+  dados: DadosGeradosDoRelatorio;
 }
 
 /** E-mail com erro, como o admin o vê. */
@@ -106,39 +131,6 @@ function lerConteudo<Esquema extends z.ZodType>(esquema: Esquema, payload: unkno
 }
 
 // ------------------------------------------------------------------ HTML
-
-/**
- * Cores do e-mail. Cliente de e-mail não lê CSS externo nem variáveis, então
- * os tokens do style.md vão escritos aqui, uma vez só.
- */
-const CORES_DO_EMAIL = {
-  marca: "#386b3d",
-  marcaEscura: "#24472a",
-  texto: "#1d1d1b",
-  textoSecundario: "#6b7280",
-  borda: "#e5e7eb",
-  fundo: "#fbfbfb",
-  card: "#ffffff",
-} as const;
-
-/** Inter quando o cliente carrega fontes externas (Gmail, Apple Mail); senão Arial (Outlook). */
-const ENDERECO_DA_FONTE_DO_EMAIL =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap";
-const FONTE_DO_EMAIL = "Inter,Arial,Helvetica,sans-serif";
-
-const NOME_DO_SISTEMA = "4BIO · Transferências entre CDs";
-
-const ENTIDADES_DO_HTML: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;",
-};
-
-export function escaparHtml(texto: string): string {
-  return texto.replace(/[&<>"']/g, (caractere) => ENTIDADES_DO_HTML[caractere] ?? caractere);
-}
 
 interface ConteudoDaMensagem {
   assunto: string;
@@ -207,19 +199,19 @@ function montarHtml(conteudo: ConteudoDaMensagem): string {
     )
     .join("");
   const botao = conteudo.link
-    ? `<p style="margin:20px 0 0;"><a href="${escaparHtml(conteudo.link.endereco)}" style="display:inline-block;background:${CORES_DO_EMAIL.marca};color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:600;">${escaparHtml(conteudo.link.rotulo)}</a></p>`
+    ? `<p style="margin:20px 0 0;">${montarBotaoDoEmail(conteudo.link.rotulo, conteudo.link.endereco)}</p>`
     : "";
 
   return `<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>${escaparHtml(conteudo.assunto)}</title><link href="${ENDERECO_DA_FONTE_DO_EMAIL}" rel="stylesheet"></head>
 <body style="margin:0;padding:24px;background:${CORES_DO_EMAIL.fundo};font-family:${FONTE_DO_EMAIL};color:${CORES_DO_EMAIL.texto};">
 <div style="max-width:640px;margin:0 auto;background:${CORES_DO_EMAIL.card};border:1px solid ${CORES_DO_EMAIL.borda};border-radius:12px;overflow:hidden;">
-<div style="background:${CORES_DO_EMAIL.marcaEscura};color:#ffffff;padding:14px 24px;font-size:13px;font-weight:600;">${escaparHtml(NOME_DO_SISTEMA)}</div>
+<div style="background:${CORES_DO_EMAIL.marcaEscura};color:${CORES_DO_EMAIL.textoSobreMarca};padding:14px 24px;font-size:13px;font-weight:600;">${escaparHtml(NOME_DO_SISTEMA)}</div>
 <div style="padding:24px;">
 <h1 style="margin:0 0 16px;font-size:20px;color:${CORES_DO_EMAIL.texto};">${escaparHtml(conteudo.titulo)}</h1>
 ${paragrafos}${detalhes}${montarTabelaDeLinhas(conteudo)}${botao}
 </div></div>
-<p style="max-width:640px;margin:12px auto 0;font-size:12px;color:${CORES_DO_EMAIL.textoSecundario};">E-mail automático. Não responda.</p>
+<p style="max-width:640px;margin:12px auto 0;font-size:12px;color:${CORES_DO_EMAIL.textoSecundario};">${AVISO_DE_EMAIL_AUTOMATICO}</p>
 </body></html>`;
 }
 
@@ -244,19 +236,14 @@ function montarTexto(conteudo: ConteudoDaMensagem): string {
     );
   }
   if (conteudo.link) partes.push("", `${conteudo.link.rotulo}: ${conteudo.link.endereco}`);
-  partes.push("", "E-mail automático. Não responda.");
+  partes.push("", AVISO_DE_EMAIL_AUTOMATICO);
   return partes.join("\n");
 }
 
 // ------------------------------------------------------------------ eventos
 
-/** "https://app.exemplo.com/" + "/solicitacoes/x" sem barra dupla. */
-export function montarEnderecoNoAplicativo(urlDoAplicativo: string, caminho: string): string {
-  return `${urlDoAplicativo.replace(/\/+$/, "")}${caminho}`;
-}
-
 function montarConteudoDaSolicitacao(
-  evento: Exclude<EventoDeEmail, "usuario_promovido_a_admin">,
+  evento: Exclude<EventoDeEmail, "usuario_promovido_a_admin" | "relatorio">,
   dados: DadosDoEmailDaSolicitacao,
   urlDoAplicativo: string,
 ): ConteudoDaMensagem {
@@ -320,6 +307,14 @@ export function montarMensagemDoEmail(
 ): MensagemDeEmail {
   if (!calcularEventoDeEmailConhecido(email.evento)) {
     throw new ErroDoConteudoDoEmail(`Evento de e-mail desconhecido: ${email.evento}.`);
+  }
+
+  if (email.evento === "relatorio") {
+    return montarMensagemDoRelatorio(
+      email.destinatarios,
+      lerConteudo(esquemaDosDadosGerados, email.payload),
+      urlDoAplicativo,
+    );
   }
 
   let conteudo: ConteudoDaMensagem;

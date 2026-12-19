@@ -12,7 +12,12 @@ import {
 } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatarNomeDoCd, type CentroDeDistribuicao } from "@/dominio/administracao";
-import { formatarMoeda, formatarNumero, TEXTO_PARA_VALOR_AUSENTE } from "@/dominio/formatos";
+import {
+  formatarData,
+  formatarMoeda,
+  formatarNumero,
+  TEXTO_PARA_VALOR_AUSENTE,
+} from "@/dominio/formatos";
 import {
   explicarTravaDaLinha,
   formatarContadorDeLinhas,
@@ -20,6 +25,7 @@ import {
   type ResumoDaSolicitacao,
 } from "@/dominio/solicitacao";
 import { SeloDoStatusDaLinha } from "@/interface/comum/selo-de-status";
+import { TextoCortado } from "@/interface/comum/texto-cortado";
 
 interface PropriedadesDaTabelaDeLinhas {
   solicitacao: ResumoDaSolicitacao;
@@ -44,8 +50,8 @@ export function TabelaDeLinhas({
 
   return (
     <div className="overflow-x-auto rounded-xl border bg-card">
-      <Table className="min-w-[72rem]">
-        <TableHeader className="sticky top-0 bg-background">
+      <Table className="min-w-[80rem]">
+        <TableHeader className="bg-background">
           <TableRow>
             <TableHead className="w-10 text-right">#</TableHead>
             <TableHead className="w-24">Produto</TableHead>
@@ -58,6 +64,7 @@ export function TabelaDeLinhas({
             <TableHead className="w-28 text-right">Qtd.</TableHead>
             <TableHead className="w-32 text-right">Valor</TableHead>
             <TableHead className="w-36">Status</TableHead>
+            <TableHead className="w-32">Previsão de entrega</TableHead>
             <TableHead className="w-24">
               <span className="sr-only">Ações</span>
             </TableHead>
@@ -72,9 +79,12 @@ export function TabelaDeLinhas({
                   {linha.linha}
                 </TableCell>
                 <TableCell className="font-mono">{linha.produtoCodigo}</TableCell>
-                <TableCell className="max-w-64">
-                  <span className="flex items-center gap-1.5">
-                    <span className="truncate">{linha.produtoDescricao}</span>
+                <TableCell>
+                  {/* max-w no conteúdo: célula de tabela ignora max-width. */}
+                  <span className="flex max-w-64 items-center gap-1.5">
+                    <span className="truncate" title={linha.produtoDescricao}>
+                      {linha.produtoDescricao}
+                    </span>
                     {linha.produtoEstaRefrigerado && (
                       <Snowflake
                         aria-label="Refrigerado"
@@ -86,14 +96,14 @@ export function TabelaDeLinhas({
                     <span className="text-xs text-status-pendencia">Produto INATIVO</span>
                   )}
                 </TableCell>
-                <TableCell className="max-w-40 truncate text-muted-foreground">
-                  {linha.produtoLaboratorio ?? TEXTO_PARA_VALOR_AUSENTE}
+                <TableCell className="text-muted-foreground">
+                  <TextoCortado largura="max-w-40" texto={linha.produtoLaboratorio} />
                 </TableCell>
-                <TableCell className="max-w-32 truncate text-muted-foreground">
-                  {linha.produtoComprador ?? TEXTO_PARA_VALOR_AUSENTE}
+                <TableCell className="text-muted-foreground">
+                  <TextoCortado largura="max-w-32" texto={linha.produtoComprador} />
                 </TableCell>
-                <TableCell className="max-w-32 truncate text-muted-foreground">
-                  {linha.produtoTributacao ?? TEXTO_PARA_VALOR_AUSENTE}
+                <TableCell className="text-muted-foreground">
+                  <TextoCortado largura="max-w-32" texto={linha.produtoTributacao} />
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
                   {formatarMoeda(linha.cmvUnitario)}
@@ -118,6 +128,13 @@ export function TabelaDeLinhas({
                     <span className="mt-1 block max-w-36 truncate text-xs text-status-falha">
                       {linha.motivo}
                     </span>
+                  )}
+                </TableCell>
+                <TableCell className="tabular-nums">
+                  {linha.previsaoDeEntrega ? (
+                    formatarData(linha.previsaoDeEntrega)
+                  ) : (
+                    <span className="text-muted-foreground">{TEXTO_PARA_VALOR_AUSENTE}</span>
                   )}
                 </TableCell>
                 <TableCell>

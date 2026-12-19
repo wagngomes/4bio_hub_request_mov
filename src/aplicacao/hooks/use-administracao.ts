@@ -5,14 +5,17 @@ import type {
   ConfiguracaoDeNotificacao,
   ConfiguracaoDoAplicativo,
   DadosDoCd,
+  NotificacaoDoCd,
 } from "@/dominio/administracao";
 import type { Perfil } from "@/dominio/perfil";
 import { listarCds, salvarCd } from "@/infraestrutura/repositorios/repositorio-de-cds";
 import {
+  ligarNotificacao,
   listarConfiguracoesDeNotificacao,
+  listarNotificacoesDosCds,
   obterConfiguracaoDoAplicativo,
-  salvarConfiguracaoDeNotificacao,
   salvarConfiguracaoDoAplicativo,
+  salvarNotificacaoDoCd,
 } from "@/infraestrutura/repositorios/repositorio-de-configuracoes";
 import {
   definirAtivo,
@@ -31,6 +34,7 @@ import { CHAVE_DO_USUARIO_ATUAL } from "./use-usuario-atual";
 const CHAVES = {
   usuarios: ["administracao", "usuarios"],
   notificacoes: ["administracao", "notificacoes"],
+  notificacoesDosCds: ["administracao", "notificacoes-dos-cds"],
   configuracaoDoAplicativo: ["administracao", "configuracao-do-aplicativo"],
   cds: ["cds"],
   emailsComErro: ["administracao", "emails-com-erro"],
@@ -87,11 +91,23 @@ export function useConfiguracoesDeNotificacao() {
   return useQuery({ queryKey: CHAVES.notificacoes, queryFn: listarConfiguracoesDeNotificacao });
 }
 
-export function useSalvarConfiguracaoDeNotificacao() {
+export function useLigarNotificacao() {
   return useMutacaoDeAdministracao(
-    (configuracao: ConfiguracaoDeNotificacao) => salvarConfiguracaoDeNotificacao(configuracao),
+    (configuracao: ConfiguracaoDeNotificacao) => ligarNotificacao(configuracao),
     [CHAVES.notificacoes],
-    "Notificação salva.",
+    "Notificação atualizada.",
+  );
+}
+
+export function useNotificacoesDosCds() {
+  return useQuery({ queryKey: CHAVES.notificacoesDosCds, queryFn: listarNotificacoesDosCds });
+}
+
+export function useSalvarNotificacaoDoCd() {
+  return useMutacaoDeAdministracao(
+    (notificacao: NotificacaoDoCd) => salvarNotificacaoDoCd(notificacao),
+    [CHAVES.notificacoesDosCds],
+    "E-mails do CD salvos.",
   );
 }
 

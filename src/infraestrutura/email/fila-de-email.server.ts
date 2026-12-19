@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 import type { FilaDeEmail } from "@/aplicacao/email/processar-fila-de-email";
-import { chamarRpcDoServidor } from "@/infraestrutura/servidor/rpc-do-servidor.server";
+import {
+  chamarRpcDoServidor,
+  chamarRpcDoServidorSemTipo,
+} from "@/infraestrutura/servidor/rpc-do-servidor.server";
 
 // Só no servidor: as funções da fila são executáveis apenas pela service role.
 
@@ -20,6 +23,10 @@ export const filaDeEmailNoBanco: FilaDeEmail = {
       ids ? { ids_dos_emails: [...ids] } : {},
     );
     return z.array(esquemaDoEmailReservado).parse(dados ?? []);
+  },
+  async prepararRodadaAgendada() {
+    // 0013: enfileira os relatórios na hora (sem tipo até o Lovable regenerar types.ts).
+    await chamarRpcDoServidorSemTipo("enfileirar_relatorios_devidos");
   },
   async marcarComoEnviado(id) {
     await chamarRpcDoServidor("marcar_email_como_enviado", { id_do_email: id });

@@ -214,6 +214,55 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     - A coluna `id_da_linha` é oculta e raramente vem na cópia: a colagem reconhece a
       linha por solicitação + número da linha (e pelo id, quando vier).
 
+30. **Notificações por CD (0012):** cada CD tem `emails_como_origem` e
+    `emails_como_destino` (`cd_notificacao`, aba Admin → "E-mails por CD"). Todo evento
+    gera um e-mail só, com a solicitação inteira, para o solicitante (menos na
+    inativação) + a união das listas dos CDs de **todas** as linhas da solicitação
+    (`calcular_destinatarios_do_evento`). A lista por evento saiu; o evento continua
+    podendo ser desligado (`ligar_notificacao`).
+
+31. **Relatórios por e-mail (0013):** página `/relatorios` (só admin). Cada relatório tem
+    nome, destinatários, dias da semana + horário (Brasília), filtro opcional de CDs e
+    blocos em ordem (montados com drag-and-drop, `@dnd-kit`). Os tipos de bloco estão em
+    `calcular_tipos_de_bloco_do_relatorio()` e no espelho `TIPOS_DE_BLOCO`
+    (`dominio/relatorio.ts`).
+    - **Período = desde o último envio** (`ultimo_envio_em`); o primeiro cobre as últimas
+      24 horas. "Enviar teste agora" não mexe no último envio.
+    - **Agenda sem workflow novo:** a rodada da fila (`POST /api/emails/processar-fila`,
+      a cada 5 min) chama antes `enfileirar_relatorios_devidos()` (service role,
+      `skip locked`), que enfileira os que chegaram na hora e não saíram hoje.
+    - O banco monta os dados (`calcular_dados_do_relatorio`, payload do evento
+      `relatorio`). O e-mail é montado em `dominio/email-do-relatorio.ts` (e a prévia
+      da tela usa o mesmo HTML num iframe). O Excel anexo (uma aba por bloco, uma linha
+      por produto) é gerado no servidor pela porta `GeradorDeAnexos`
+      (`infraestrutura/arquivos/excel-do-relatorio.ts`) e vai ao Resend em base64. Se o
+      anexo falhar, o e-mail fica com erro (não sai pela metade).
+
+32. **Chat da solicitação (0014):** painel "Conversa" à esquerda da página da solicitação.
+    Escreve e lê quem vê a solicitação (a regra de visibilidade é
+    `calcular_usuario_ve_solicitacao`, usada pela policy de `solicitacao` e pelas RPCs).
+    Rascunho não tem chat; mensagens não são editadas nem apagadas. Sem e-mail e sem tempo
+    real: o chat aberto busca as novas a cada 20 s, e as listas (Início e fila) mostram o selo
+    de não lidas (`resumo_das_mensagens_da_solicitacao`, a partir do "lido até" de cada um).
+    A operação abre a página da solicitação, mas só acompanha e conversa: a tela trava as
+    alterações para quem não é solicitante (`ajustarSolicitacaoAoPerfil`).
+33. **Portal (`/portal`):** primeira tela depois do login (e para onde volta quem abre o que
+    não é do perfil). Um card quadrado com ilustração (SVG com os tokens da marca) para cada
+    área: Planejamento e Comercial levam ao Início (`/`), Operação, Relatórios, Administração
+    e Dashboard às suas telas. Todos os cards aparecem; os que o perfil não abre ficam
+    bloqueados (`dominio/portal.ts`). A sidebar não muda.
+
+34. **Rotas entre CDs (0015):** tabela `rota` (origem, destino, `esta_habilitada`, SLA em dias
+    úteis), cadastrada no Admin → "Rotas entre CDs" pela tela ou por CSV
+    (`origem;destino;habilitado;sla`, códigos ou siglas; prévia com
+    `simular_importacao_de_rotas`, gravação tudo ou nada com `importar_rotas`).
+    - **Rota sem cadastro = bloqueada.** `calcular_erro_do_item` recusa linha nova ou alterada
+      com rota não habilitada (`SOL_ROTA_NAO_HABILITADA`). O processamento não confere a rota.
+    - **Previsão de entrega** = data de execução + SLA em dias úteis (seg a sex, sem feriados),
+      só para transferido e parcial. Gravada na linha por trigger quando o resultado entra
+      (`solicitacao_item.previsao_de_entrega`), com o SLA daquele momento; desfazer apaga.
+    - Habilitada exige SLA; desabilitada pode ficar sem.
+
 ## Estrutura de pastas
 
 ```

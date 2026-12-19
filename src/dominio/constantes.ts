@@ -41,3 +41,25 @@ export const QUANTIDADE_DE_ROTAS_NO_PAINEL = 5;
 export const MINUTOS_POR_HORA = 60;
 export const HORAS_POR_DIA = 24;
 export const MESES_POR_ANO = 12;
+
+// Relatórios (0013).
+/** Linhas de cada bloco no corpo do e-mail; o resto fica no Excel anexo. */
+export const LINHAS_POR_BLOCO_NO_EMAIL = 15;
+/** Igual a solicitacoes_mais_antigas_no_relatorio no banco (só para o texto da tela). */
+export const SOLICITACOES_MAIS_ANTIGAS_NO_RELATORIO = 10;
+
+// Chat da solicitação (0014).
+/** Igual a tamanho_maximo_da_mensagem no banco. */
+export const TAMANHO_MAXIMO_DA_MENSAGEM = 2000;
+/** O chat aberto busca mensagens novas neste intervalo (chat assíncrono, sem tempo real). */
+export const INTERVALO_DE_ATUALIZACAO_DO_CHAT_EM_MS = 20 * 1000;
+/** Os selos de não lidas nas listas se atualizam neste intervalo. */
+export const INTERVALO_DE_ATUALIZACAO_DAS_NAO_LIDAS_EM_MS = 60 * 1000;
+/** Abaixo disso o contador de caracteres fica escondido. */
+export const CARACTERES_RESTANTES_PARA_AVISAR = 200;
+
+// Rotas entre CDs (0015).
+/** Igual a sla_maximo_em_dias_uteis no banco. */
+export const SLA_MAXIMO_EM_DIAS_UTEIS = 90;
+export const NOME_DO_MODELO_DO_CSV_DE_ROTAS = "modelo-rotas-entre-cds.csv";
+export const NOME_DO_CSV_DE_ROTAS = "rotas-entre-cds.csv";

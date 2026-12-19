@@ -5,6 +5,7 @@ import {
 import { INTERVALO_ENTRE_ENVIOS_DE_EMAIL_EM_MS } from "@/dominio/constantes";
 import { lerConfiguracaoDoEmail } from "./configuracao-do-email";
 import { filaDeEmailNoBanco } from "./fila-de-email.server";
+import { geradorDeAnexosDoServidor } from "./gerador-de-anexos.server";
 import { criarProvedorResend } from "./provedor-resend";
 
 function esperarEntreEnvios(): Promise<void> {
@@ -24,6 +25,7 @@ export async function processarFilaNoServidor(
     {
       fila: filaDeEmailNoBanco,
       provedor: criarProvedorResend({ chaveDaApi: configuracao.chaveDoResend }),
+      geradorDeAnexos: geradorDeAnexosDoServidor,
       remetente: configuracao.remetente,
       urlDoAplicativo: configuracao.urlDoAplicativo,
       esperar: esperarEntreEnvios,

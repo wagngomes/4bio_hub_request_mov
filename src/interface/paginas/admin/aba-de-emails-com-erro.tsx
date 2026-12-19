@@ -83,8 +83,11 @@ function LinhaDoEmailComErro({ email }: { email: EmailComErro }) {
       <TableCell className="text-right tabular-nums">
         {email.tentativas}/{MAXIMO_DE_TENTATIVAS_DE_EMAIL}
       </TableCell>
-      <TableCell className="max-w-md text-sm text-destructive">
-        <span className="line-clamp-3" title={email.erro ?? undefined}>
+      <TableCell className="text-sm text-destructive">
+        <span
+          className="line-clamp-3 block max-w-md whitespace-normal"
+          title={email.erro ?? undefined}
+        >
           {email.erro ?? TEXTO_PARA_VALOR_AUSENTE}
         </span>
       </TableCell>

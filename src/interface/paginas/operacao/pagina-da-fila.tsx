@@ -6,6 +6,7 @@ import {
   FileSpreadsheet,
   Inbox,
   ListChecks,
+  MessagesSquare,
   Package,
   Search,
   Wallet,
@@ -18,6 +19,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { useIndicadoresDaOperacao, useSolicitacoesDaFila } from "@/aplicacao/hooks/use-operacao";
+import { useMensagensNaoLidas } from "@/aplicacao/hooks/use-chat-da-solicitacao";
 import { useLinhasDaSolicitacao } from "@/aplicacao/hooks/use-solicitacoes";
 import { useValorComAtraso } from "@/aplicacao/hooks/use-valor-com-atraso";
 import { TEMPO_DE_ESPERA_DA_BUSCA_EM_MS } from "@/dominio/constantes";
@@ -28,6 +30,7 @@ import {
   TEXTO_PARA_VALOR_AUSENTE,
 } from "@/dominio/formatos";
 import type { DestinoDoRetorno, LinhaParaProcessar } from "@/dominio/operacao";
+import { SeloDeMensagensNaoLidas } from "@/interface/comum/selo-de-mensagens-nao-lidas";
 import {
   formatarNumeroDaSolicitacao,
   type LinhaDaSolicitacao,
@@ -192,6 +195,7 @@ function IndicadoresDaFila() {
 
 function SolicitacaoDaFila({ solicitacao }: { solicitacao: ResumoDaSolicitacao }) {
   const [estaAberta, setEstaAberta] = useState(false);
+  const naoLidas = useMensagensNaoLidas();
 
   return (
     <Collapsible
@@ -207,7 +211,10 @@ function SolicitacaoDaFila({ solicitacao }: { solicitacao: ResumoDaSolicitacao }
         <span className="w-32 font-mono text-sm">
           {formatarNumeroDaSolicitacao(solicitacao.numero)}
         </span>
-        <span className="min-w-40 flex-1 truncate font-medium">{solicitacao.titulo}</span>
+        <span className="flex min-w-40 flex-1 items-center gap-2 font-medium">
+          <span className="truncate">{solicitacao.titulo}</span>
+          <SeloDeMensagensNaoLidas quantidade={naoLidas.data?.get(solicitacao.id)} />
+        </span>
         <span className="text-sm text-muted-foreground">{solicitacao.criadoPorNome}</span>
         <SeloDoStatusDaSolicitacao status={solicitacao.status} />
         <span className="w-36">
@@ -281,6 +288,14 @@ function LinhasDaSolicitacaoNaFila({ solicitacao }: { solicitacao: ResumoDaSolic
           Marcar todas as pendentes ({formatarNumero(processaveis.length)})
         </label>
         <div className="flex flex-wrap gap-2">
+          <Link
+            to="/solicitacoes/$id"
+            params={{ id: solicitacao.id }}
+            className={buttonVariants({ size: "sm", variant: "ghost" })}
+          >
+            <MessagesSquare aria-hidden="true" />
+            Abrir e conversar
+          </Link>
           <Button
             size="sm"
             variant="outline"

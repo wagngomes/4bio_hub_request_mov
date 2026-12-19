@@ -16,10 +16,13 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/index'
 import { Route as AutenticadoPainelRouteImport } from './routes/_autenticado/painel'
+import { Route as AutenticadoPortalRouteImport } from './routes/_autenticado/portal'
 import { Route as AutenticadoAdminIndexRouteImport } from './routes/_autenticado/admin/index'
 import { Route as AutenticadoOperacaoIndexRouteImport } from './routes/_autenticado/operacao/index'
 import { Route as AutenticadoOperacaoLakeRouteImport } from './routes/_autenticado/operacao/lake'
 import { Route as AutenticadoOperacaoLotesRouteImport } from './routes/_autenticado/operacao/lotes'
+import { Route as AutenticadoRelatoriosIndexRouteImport } from './routes/_autenticado/relatorios/index'
+import { Route as AutenticadoRelatoriosIdRouteImport } from './routes/_autenticado/relatorios/$id'
 import { Route as AutenticadoSolicitacoesIdRouteImport } from './routes/_autenticado/solicitacoes/$id'
 import { Route as AutenticadoSolicitacoesNovaRouteImport } from './routes/_autenticado/solicitacoes/nova'
 import { Route as ApiEmailsProcessarFilaRouteImport } from './routes/api/emails/processar-fila'
@@ -59,6 +62,11 @@ const AutenticadoPainelRoute = AutenticadoPainelRouteImport.update({
   path: '/painel',
   getParentRoute: () => AutenticadoRoute,
 } as any)
+const AutenticadoPortalRoute = AutenticadoPortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
+  getParentRoute: () => AutenticadoRoute,
+} as any)
 const AutenticadoAdminIndexRoute = AutenticadoAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -81,6 +89,17 @@ const AutenticadoOperacaoLotesRoute =
     path: '/operacao/lotes',
     getParentRoute: () => AutenticadoRoute,
   } as any)
+const AutenticadoRelatoriosIndexRoute =
+  AutenticadoRelatoriosIndexRouteImport.update({
+    id: '/relatorios/',
+    path: '/relatorios/',
+    getParentRoute: () => AutenticadoRoute,
+  } as any)
+const AutenticadoRelatoriosIdRoute = AutenticadoRelatoriosIdRouteImport.update({
+  id: '/relatorios/$id',
+  path: '/relatorios/$id',
+  getParentRoute: () => AutenticadoRoute,
+} as any)
 const AutenticadoSolicitacoesIdRoute =
   AutenticadoSolicitacoesIdRouteImport.update({
     id: '/solicitacoes/$id',
@@ -112,14 +131,17 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/painel': typeof AutenticadoPainelRoute
+  '/portal': typeof AutenticadoPortalRoute
   '/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
+  '/relatorios/$id': typeof AutenticadoRelatoriosIdRoute
   '/solicitacoes/$id': typeof AutenticadoSolicitacoesIdRoute
   '/solicitacoes/nova': typeof AutenticadoSolicitacoesNovaRoute
   '/api/emails/processar-fila': typeof ApiEmailsProcessarFilaRoute
   '/api/operacao/fechar-execucoes': typeof ApiOperacaoFecharExecucoesRoute
   '/admin/': typeof AutenticadoAdminIndexRoute
   '/operacao/': typeof AutenticadoOperacaoIndexRoute
+  '/relatorios/': typeof AutenticadoRelatoriosIndexRoute
 }
 export interface FileRoutesByTo {
   '/aguardando': typeof AguardandoRoute
@@ -127,15 +149,18 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/painel': typeof AutenticadoPainelRoute
+  '/portal': typeof AutenticadoPortalRoute
   '/': typeof AutenticadoIndexRoute
   '/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
+  '/relatorios/$id': typeof AutenticadoRelatoriosIdRoute
   '/solicitacoes/$id': typeof AutenticadoSolicitacoesIdRoute
   '/solicitacoes/nova': typeof AutenticadoSolicitacoesNovaRoute
   '/api/emails/processar-fila': typeof ApiEmailsProcessarFilaRoute
   '/api/operacao/fechar-execucoes': typeof ApiOperacaoFecharExecucoesRoute
   '/admin': typeof AutenticadoAdminIndexRoute
   '/operacao': typeof AutenticadoOperacaoIndexRoute
+  '/relatorios': typeof AutenticadoRelatoriosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -145,15 +170,18 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/_autenticado/painel': typeof AutenticadoPainelRoute
+  '/_autenticado/portal': typeof AutenticadoPortalRoute
   '/_autenticado/': typeof AutenticadoIndexRoute
   '/_autenticado/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/_autenticado/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
+  '/_autenticado/relatorios/$id': typeof AutenticadoRelatoriosIdRoute
   '/_autenticado/solicitacoes/$id': typeof AutenticadoSolicitacoesIdRoute
   '/_autenticado/solicitacoes/nova': typeof AutenticadoSolicitacoesNovaRoute
   '/api/emails/processar-fila': typeof ApiEmailsProcessarFilaRoute
   '/api/operacao/fechar-execucoes': typeof ApiOperacaoFecharExecucoesRoute
   '/_autenticado/admin/': typeof AutenticadoAdminIndexRoute
   '/_autenticado/operacao/': typeof AutenticadoOperacaoIndexRoute
+  '/_autenticado/relatorios/': typeof AutenticadoRelatoriosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -164,14 +192,17 @@ export interface FileRouteTypes {
     | '/login'
     | '/redefinir-senha'
     | '/painel'
+    | '/portal'
     | '/operacao/lake'
     | '/operacao/lotes'
+    | '/relatorios/$id'
     | '/solicitacoes/$id'
     | '/solicitacoes/nova'
     | '/api/emails/processar-fila'
     | '/api/operacao/fechar-execucoes'
     | '/admin/'
     | '/operacao/'
+    | '/relatorios/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/aguardando'
@@ -179,15 +210,18 @@ export interface FileRouteTypes {
     | '/login'
     | '/redefinir-senha'
     | '/painel'
+    | '/portal'
     | '/'
     | '/operacao/lake'
     | '/operacao/lotes'
+    | '/relatorios/$id'
     | '/solicitacoes/$id'
     | '/solicitacoes/nova'
     | '/api/emails/processar-fila'
     | '/api/operacao/fechar-execucoes'
     | '/admin'
     | '/operacao'
+    | '/relatorios'
   id:
     | '__root__'
     | '/_autenticado'
@@ -196,15 +230,18 @@ export interface FileRouteTypes {
     | '/login'
     | '/redefinir-senha'
     | '/_autenticado/painel'
+    | '/_autenticado/portal'
     | '/_autenticado/'
     | '/_autenticado/operacao/lake'
     | '/_autenticado/operacao/lotes'
+    | '/_autenticado/relatorios/$id'
     | '/_autenticado/solicitacoes/$id'
     | '/_autenticado/solicitacoes/nova'
     | '/api/emails/processar-fila'
     | '/api/operacao/fechar-execucoes'
     | '/_autenticado/admin/'
     | '/_autenticado/operacao/'
+    | '/_autenticado/relatorios/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -268,6 +305,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AutenticadoPainelRouteImport
       parentRoute: typeof AutenticadoRoute
     }
+    '/_autenticado/portal': {
+      id: '/_autenticado/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof AutenticadoPortalRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
     '/_autenticado/admin/': {
       id: '/_autenticado/admin/'
       path: '/admin'
@@ -294,6 +338,20 @@ declare module '@tanstack/react-router' {
       path: '/operacao/lotes'
       fullPath: '/operacao/lotes'
       preLoaderRoute: typeof AutenticadoOperacaoLotesRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
+    '/_autenticado/relatorios/': {
+      id: '/_autenticado/relatorios/'
+      path: '/relatorios'
+      fullPath: '/relatorios/'
+      preLoaderRoute: typeof AutenticadoRelatoriosIndexRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
+    '/_autenticado/relatorios/$id': {
+      id: '/_autenticado/relatorios/$id'
+      path: '/relatorios/$id'
+      fullPath: '/relatorios/$id'
+      preLoaderRoute: typeof AutenticadoRelatoriosIdRouteImport
       parentRoute: typeof AutenticadoRoute
     }
     '/_autenticado/solicitacoes/$id': {
@@ -329,24 +387,30 @@ declare module '@tanstack/react-router' {
 
 interface AutenticadoRouteChildren {
   AutenticadoPainelRoute: typeof AutenticadoPainelRoute
+  AutenticadoPortalRoute: typeof AutenticadoPortalRoute
   AutenticadoIndexRoute: typeof AutenticadoIndexRoute
   AutenticadoOperacaoLakeRoute: typeof AutenticadoOperacaoLakeRoute
   AutenticadoOperacaoLotesRoute: typeof AutenticadoOperacaoLotesRoute
+  AutenticadoRelatoriosIdRoute: typeof AutenticadoRelatoriosIdRoute
   AutenticadoSolicitacoesIdRoute: typeof AutenticadoSolicitacoesIdRoute
   AutenticadoSolicitacoesNovaRoute: typeof AutenticadoSolicitacoesNovaRoute
   AutenticadoAdminIndexRoute: typeof AutenticadoAdminIndexRoute
   AutenticadoOperacaoIndexRoute: typeof AutenticadoOperacaoIndexRoute
+  AutenticadoRelatoriosIndexRoute: typeof AutenticadoRelatoriosIndexRoute
 }
 
 const AutenticadoRouteChildren: AutenticadoRouteChildren = {
   AutenticadoPainelRoute: AutenticadoPainelRoute,
+  AutenticadoPortalRoute: AutenticadoPortalRoute,
   AutenticadoIndexRoute: AutenticadoIndexRoute,
   AutenticadoOperacaoLakeRoute: AutenticadoOperacaoLakeRoute,
   AutenticadoOperacaoLotesRoute: AutenticadoOperacaoLotesRoute,
+  AutenticadoRelatoriosIdRoute: AutenticadoRelatoriosIdRoute,
   AutenticadoSolicitacoesIdRoute: AutenticadoSolicitacoesIdRoute,
   AutenticadoSolicitacoesNovaRoute: AutenticadoSolicitacoesNovaRoute,
   AutenticadoAdminIndexRoute: AutenticadoAdminIndexRoute,
   AutenticadoOperacaoIndexRoute: AutenticadoOperacaoIndexRoute,
+  AutenticadoRelatoriosIndexRoute: AutenticadoRelatoriosIndexRoute,
 }
 
 const AutenticadoRouteWithChildren = AutenticadoRoute._addFileChildren(
