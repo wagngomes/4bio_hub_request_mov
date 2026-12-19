@@ -1,4 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -12,9 +11,12 @@ import {
 } from "@/dominio/painel";
 import { traduzirErroDoBanco } from "./erros";
 
-// As views da 0011 ainda não estão nos tipos gerados: até o Lovable aplicar a
-// migration e regenerar os tipos, o acesso a elas é sem tipo. O zod confere tudo.
-const clienteDasViewsDoPainel = supabase as unknown as SupabaseClient;
+// Nos tipos gerados, as colunas das views podem ser nulas: o zod confere e converte.
+type ViewDoPainel =
+  | "painel_tempo_das_etapas"
+  | "painel_situacao_atual"
+  | "painel_rotas_por_mes"
+  | "painel_processado_por_mes";
 
 const numeroDoBanco = z.coerce.number();
 
@@ -98,8 +100,8 @@ const esquemaDoProcessado = z
     valorTransferido: processado.valor_transferido,
   }));
 
-async function lerView(nome: string): Promise<unknown[]> {
-  const { data, error } = await clienteDasViewsDoPainel.from(nome).select("*");
+async function lerView(nome: ViewDoPainel): Promise<unknown[]> {
+  const { data, error } = await supabase.from(nome).select("*");
   if (error) throw traduzirErroDoBanco(error);
   return data ?? [];
 }
