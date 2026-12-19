@@ -74,7 +74,9 @@ export function PaginaDeInicio({
         </Button>
       </div>
 
-      <div className="space-y-4">
+      {/* Os filtros começam em ~35% da altura da tela e a tabela logo abaixo, um
+          pouco acima do meio. Em telas baixas o espaço extra some (max com 0). */}
+      <div className="space-y-4 pt-[max(0rem,calc(35vh_-_10.5rem))]">
         <div className="flex flex-wrap items-center gap-3">
           <Tabs
             value={abaAtiva}
