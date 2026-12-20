@@ -40,17 +40,14 @@ Já aplicados e testados no Cloud:
 - `0015_rotas_entre_cds.sql` (→ `drizzle/migrations/0014_rotas_entre_cds.sql`). **Logo
   depois, importe as rotas** (Admin → Rotas entre CDs): sem rota habilitada,
   nenhuma linha nova é aceita.
+- `0016_remover_lista_por_evento.sql` (→ `drizzle/migrations/0015_remover_lista_por_evento.sql`).
+  Remove o que a 0012 deixou para trás (`calcular_destinatarios_configurados`,
+  `salvar_config_notificacao` e a coluna `config_notificacao.emails`). A partir dela,
+  o trecho de `salvar_config_notificacao` e de `config_notificacao.emails` do teste
+  da 0003 deixa de valer.
+- `0017_indices_das_chaves_estrangeiras.sql` (→ `drizzle/migrations/0016_indices_das_chaves_estrangeiras.sql`)
 
-A aplicar, depois de publicar a versão nova do app:
-
-- `0016_remover_lista_por_evento.sql`: remove o que a 0012 deixou para trás
-  (`calcular_destinatarios_configurados`, `salvar_config_notificacao` e a coluna
-  `config_notificacao.emails`). Só depois do publish: a versão antiga ainda usa
-  a coluna. A partir dela, o trecho de `salvar_config_notificacao` e de
-  `config_notificacao.emails` do teste da 0003 deixa de valer.
-- `0017_indices_das_chaves_estrangeiras.sql`: índices das quatro chaves
-  estrangeiras que o Cloud apontou sem índice (0013 a 0015). Não quebra nada;
-  vai no mesmo prompt da 0016 para economizar créditos.
+Nenhum rascunho pendente.
 
 ## QA de segurança
 
