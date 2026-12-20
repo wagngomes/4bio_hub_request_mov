@@ -101,6 +101,12 @@ describe("perfilPodeAcessar", () => {
     expect(perfilPodeAcessar("admin", "/relatorios/novo")).toBe(true);
   });
 
+  it("a prévia da tela de espera é só da administração", () => {
+    expect(perfilPodeAcessar("admin", "/admin/tela-de-espera")).toBe(true);
+    expect(perfilPodeAcessar("operacao", "/admin/tela-de-espera")).toBe(false);
+    expect(perfilPodeAcessar("comercial", "/admin/tela-de-espera")).toBe(false);
+  });
+
   it("sem perfil não acessa nada", () => {
     expect(perfilPodeAcessar(null, "/inicio")).toBe(false);
   });

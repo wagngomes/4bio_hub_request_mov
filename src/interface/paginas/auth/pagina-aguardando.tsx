@@ -10,8 +10,17 @@ import type { UsuarioAtual } from "@/dominio/usuario";
 import { EstruturaDeAutenticacao } from "./estrutura-de-autenticacao";
 import { FluxoAnimadoDoApp } from "./fluxo-animado-do-app";
 
-/** Conta confirmada, mas ainda sem perfil (ou desativada por um admin). */
-export function PaginaAguardando({ usuario }: { usuario: UsuarioAtual }) {
+/**
+ * Conta confirmada, mas ainda sem perfil (ou desativada por um admin).
+ * Em modo de prévia (Admin → "Ver tela de espera"), os botões ficam desativados.
+ */
+export function PaginaAguardando({
+  usuario,
+  eModoDePrevia = false,
+}: {
+  usuario: UsuarioAtual;
+  eModoDePrevia?: boolean;
+}) {
   const clienteDeConsultas = useQueryClient();
   const roteador = useRouter();
   const sair = useSair();
@@ -57,11 +66,18 @@ export function PaginaAguardando({ usuario }: { usuario: UsuarioAtual }) {
         )}
         <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-center">
           {!contaFoiDesativada && (
-            <Button onClick={() => void verificarDeNovo()} disabled={estaVerificando}>
+            <Button
+              onClick={() => void verificarDeNovo()}
+              disabled={eModoDePrevia || estaVerificando}
+            >
               Verificar de novo
             </Button>
           )}
-          <Button variant="outline" onClick={() => sair.mutate()} disabled={sair.isPending}>
+          <Button
+            variant="outline"
+            onClick={() => sair.mutate()}
+            disabled={eModoDePrevia || sair.isPending}
+          >
             Sair
           </Button>
         </div>

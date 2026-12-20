@@ -19,6 +19,7 @@ import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/inde
 import { Route as AutenticadoInicioRouteImport } from './routes/_autenticado/inicio'
 import { Route as AutenticadoPainelRouteImport } from './routes/_autenticado/painel'
 import { Route as AutenticadoAdminIndexRouteImport } from './routes/_autenticado/admin/index'
+import { Route as AutenticadoAdminTelaDeEsperaRouteImport } from './routes/_autenticado/admin/tela-de-espera'
 import { Route as AutenticadoOperacaoIndexRouteImport } from './routes/_autenticado/operacao/index'
 import { Route as AutenticadoOperacaoLakeRouteImport } from './routes/_autenticado/operacao/lake'
 import { Route as AutenticadoOperacaoLotesRouteImport } from './routes/_autenticado/operacao/lotes'
@@ -78,6 +79,12 @@ const AutenticadoAdminIndexRoute = AutenticadoAdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => AutenticadoRoute,
 } as any)
+const AutenticadoAdminTelaDeEsperaRoute =
+  AutenticadoAdminTelaDeEsperaRouteImport.update({
+    id: '/admin/tela-de-espera',
+    path: '/admin/tela-de-espera',
+    getParentRoute: () => AutenticadoRoute,
+  } as any)
 const AutenticadoOperacaoIndexRoute =
   AutenticadoOperacaoIndexRouteImport.update({
     id: '/operacao/',
@@ -139,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/inicio': typeof AutenticadoInicioRoute
   '/painel': typeof AutenticadoPainelRoute
+  '/admin/tela-de-espera': typeof AutenticadoAdminTelaDeEsperaRoute
   '/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
   '/relatorios/$id': typeof AutenticadoRelatoriosIdRoute
@@ -159,6 +167,7 @@ export interface FileRoutesByTo {
   '/inicio': typeof AutenticadoInicioRoute
   '/painel': typeof AutenticadoPainelRoute
   '/': typeof AutenticadoIndexRoute
+  '/admin/tela-de-espera': typeof AutenticadoAdminTelaDeEsperaRoute
   '/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
   '/relatorios/$id': typeof AutenticadoRelatoriosIdRoute
@@ -181,6 +190,7 @@ export interface FileRoutesById {
   '/_autenticado/inicio': typeof AutenticadoInicioRoute
   '/_autenticado/painel': typeof AutenticadoPainelRoute
   '/_autenticado/': typeof AutenticadoIndexRoute
+  '/_autenticado/admin/tela-de-espera': typeof AutenticadoAdminTelaDeEsperaRoute
   '/_autenticado/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/_autenticado/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
   '/_autenticado/relatorios/$id': typeof AutenticadoRelatoriosIdRoute
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/inicio'
     | '/painel'
+    | '/admin/tela-de-espera'
     | '/operacao/lake'
     | '/operacao/lotes'
     | '/relatorios/$id'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/painel'
     | '/'
+    | '/admin/tela-de-espera'
     | '/operacao/lake'
     | '/operacao/lotes'
     | '/relatorios/$id'
@@ -244,6 +256,7 @@ export interface FileRouteTypes {
     | '/_autenticado/inicio'
     | '/_autenticado/painel'
     | '/_autenticado/'
+    | '/_autenticado/admin/tela-de-espera'
     | '/_autenticado/operacao/lake'
     | '/_autenticado/operacao/lotes'
     | '/_autenticado/relatorios/$id'
@@ -339,6 +352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AutenticadoAdminIndexRouteImport
       parentRoute: typeof AutenticadoRoute
     }
+    '/_autenticado/admin/tela-de-espera': {
+      id: '/_autenticado/admin/tela-de-espera'
+      path: '/admin/tela-de-espera'
+      fullPath: '/admin/tela-de-espera'
+      preLoaderRoute: typeof AutenticadoAdminTelaDeEsperaRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
     '/_autenticado/operacao/': {
       id: '/_autenticado/operacao/'
       path: '/operacao'
@@ -409,6 +429,7 @@ interface AutenticadoRouteChildren {
   AutenticadoInicioRoute: typeof AutenticadoInicioRoute
   AutenticadoPainelRoute: typeof AutenticadoPainelRoute
   AutenticadoIndexRoute: typeof AutenticadoIndexRoute
+  AutenticadoAdminTelaDeEsperaRoute: typeof AutenticadoAdminTelaDeEsperaRoute
   AutenticadoOperacaoLakeRoute: typeof AutenticadoOperacaoLakeRoute
   AutenticadoOperacaoLotesRoute: typeof AutenticadoOperacaoLotesRoute
   AutenticadoRelatoriosIdRoute: typeof AutenticadoRelatoriosIdRoute
@@ -423,6 +444,7 @@ const AutenticadoRouteChildren: AutenticadoRouteChildren = {
   AutenticadoInicioRoute: AutenticadoInicioRoute,
   AutenticadoPainelRoute: AutenticadoPainelRoute,
   AutenticadoIndexRoute: AutenticadoIndexRoute,
+  AutenticadoAdminTelaDeEsperaRoute: AutenticadoAdminTelaDeEsperaRoute,
   AutenticadoOperacaoLakeRoute: AutenticadoOperacaoLakeRoute,
   AutenticadoOperacaoLotesRoute: AutenticadoOperacaoLotesRoute,
   AutenticadoRelatoriosIdRoute: AutenticadoRelatoriosIdRoute,

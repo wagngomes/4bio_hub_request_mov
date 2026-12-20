@@ -1,4 +1,5 @@
-import { Lock, Search, Users } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Eye, Lock, Search, Users } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 
 import {
@@ -12,6 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -104,11 +106,20 @@ export function AbaDeUsuarios({ idDoUsuarioAtual }: { idDoUsuarioAtual: string }
             className="pl-9"
           />
         </div>
-        {quantidadeAguardando > 0 && (
-          <Badge variant="secondary" className="tabular-nums">
-            {quantidadeAguardando} aguardando liberação
-          </Badge>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {quantidadeAguardando > 0 && (
+            <Badge variant="secondary" className="tabular-nums">
+              {quantidadeAguardando} aguardando liberação
+            </Badge>
+          )}
+          <Link
+            to="/admin/tela-de-espera"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <Eye aria-hidden="true" />
+            Ver tela de espera
+          </Link>
+        </div>
       </div>
 
       {usuariosFiltrados.length === 0 ? (
