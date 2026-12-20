@@ -8,7 +8,11 @@ import { extrairPrimeiroNome } from "@/dominio/usuario";
 import { cn } from "@/lib/utils";
 import { IlustracaoDoPortal } from "./ilustracoes-do-portal";
 
-/** Primeira tela: um card quadrado por área; os que o perfil não abre ficam bloqueados. */
+/**
+ * Primeira tela: um card quadrado por área; os que o perfil não abre ficam bloqueados.
+ * Do md para cima a página tem a altura da tela (3 × 2, sem rolagem): cada célula é
+ * um container de tamanho, e o card mede 100cqmin (o menor lado da célula).
+ */
 export function PaginaDoPortal() {
   const usuario = useUsuarioAtual();
   const perfil = usePerfil();
@@ -16,8 +20,8 @@ export function PaginaDoPortal() {
   const primeiroNome = usuario ? extrairPrimeiroNome(usuario.nome) : "";
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 py-2">
-      <div className="space-y-1">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 md:h-[calc(100dvh-7rem)] md:min-h-[30rem]">
+      <div className="shrink-0 space-y-1">
         <h1 className="text-3xl font-semibold tracking-tight text-marca-escura dark:text-foreground">
           {primeiroNome ? `Olá, ${primeiroNome}` : "Olá"}
         </h1>
@@ -27,9 +31,9 @@ export function PaginaDoPortal() {
         </p>
       </div>
 
-      <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid min-h-0 flex-1 grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 md:grid-rows-2">
         {cards.map((card) => (
-          <li key={card.area}>
+          <li key={card.area} className="md:grid md:place-items-center md:[container-type:size]">
             <CardDaArea card={card} />
           </li>
         ))}
@@ -63,7 +67,7 @@ function ConteudoDoCard({ card }: { card: CardDoPortalComAcesso }) {
       <div className="flex items-end justify-between gap-3 border-t p-4">
         <div className="min-w-0">
           <h2 className="font-semibold tracking-tight">{card.titulo}</h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="line-clamp-2 text-sm text-muted-foreground">
             {card.estaLiberado ? card.descricao : "Seu perfil não acessa esta área."}
           </p>
         </div>
@@ -78,7 +82,7 @@ function ConteudoDoCard({ card }: { card: CardDoPortalComAcesso }) {
 }
 
 const CLASSE_DO_CARD =
-  "group flex aspect-square flex-col overflow-hidden rounded-2xl border bg-card shadow-xs";
+  "group flex aspect-square w-full flex-col overflow-hidden rounded-2xl border bg-card shadow-xs md:size-[100cqmin]";
 
 function CardDaArea({ card }: { card: CardDoPortalComAcesso }) {
   if (!card.estaLiberado) {

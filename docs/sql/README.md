@@ -34,30 +34,23 @@ Já aplicados e testados no Cloud:
 - `0010_execucao_da_tela_fecha_na_hora.sql` (→ `drizzle/migrations/0009_execucao_da_tela_fecha_na_hora.sql`).
   A partir dela, o trecho "execução pela tela" do teste da 0008 deixa de valer.
 - `0011_painel.sql` (→ `drizzle/migrations/0010_painel.sql`)
+- `0012_notificacao_por_cd.sql` (→ `drizzle/migrations/0011_notificacao_por_cd.sql`)
+- `0013_relatorios.sql` (→ `drizzle/migrations/0012_relatorios.sql`)
+- `0014_chat_da_solicitacao.sql` (→ `drizzle/migrations/0013_chat_da_solicitacao.sql`)
+- `0015_rotas_entre_cds.sql` (→ `drizzle/migrations/0014_rotas_entre_cds.sql`). **Logo
+  depois, importe as rotas** (Admin → Rotas entre CDs): sem rota habilitada,
+  nenhuma linha nova é aceita.
 
-A aplicar:
-
-- `0012_notificacao_por_cd.sql`: e-mails por CD (origem e destino) no lugar da
-  lista por evento. Não remove nada (a versão publicada ainda usa a lista antiga).
-- `0013_relatorios.sql`: relatórios por e-mail (tabela `relatorio`, blocos,
-  agenda e `enfileirar_relatorios_devidos`, chamada pela rodada da fila a cada
-  5 minutos). Aplicar depois da 0012 (recria `constantes_do_sistema` e o check
-  de `fila_email.evento`).
-- `0014_chat_da_solicitacao.sql`: chat da solicitação (mensagens e "lido até").
-  Reescreve a policy `solicitacao_leitura` com `calcular_usuario_ve_solicitacao`
-  (mesma regra) e recria `constantes_do_sistema`: aplicar depois da 0013.
-- `0015_rotas_entre_cds.sql`: rotas origem → destino (habilitada + SLA em dias
-  úteis) e previsão de entrega da linha. Aplicar depois da 0014. **Logo depois,
-  importe as rotas** (Admin → Rotas entre CDs): sem rota habilitada, nenhuma linha
-  nova é aceita.
-
-Depois de publicar a versão nova do app:
+A aplicar, depois de publicar a versão nova do app:
 
 - `0016_remover_lista_por_evento.sql`: remove o que a 0012 deixou para trás
   (`calcular_destinatarios_configurados`, `salvar_config_notificacao` e a coluna
   `config_notificacao.emails`). Só depois do publish: a versão antiga ainda usa
   a coluna. A partir dela, o trecho de `salvar_config_notificacao` e de
   `config_notificacao.emails` do teste da 0003 deixa de valer.
+- `0017_indices_das_chaves_estrangeiras.sql`: índices das quatro chaves
+  estrangeiras que o Cloud apontou sem índice (0013 a 0015). Não quebra nada;
+  vai no mesmo prompt da 0016 para economizar créditos.
 
 ## QA de segurança
 

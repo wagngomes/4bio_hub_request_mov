@@ -18,12 +18,23 @@ function caminhosDoPerfil(perfil: Parameters<typeof listarNavegacaoDoPerfil>[0])
 
 describe("listarNavegacaoDoPerfil", () => {
   it("comercial e planejamento veem só as solicitações", () => {
-    expect(caminhosDoPerfil("comercial")).toEqual(["/painel", "/", "/solicitacoes/nova"]);
-    expect(caminhosDoPerfil("planejamento")).toEqual(["/painel", "/", "/solicitacoes/nova"]);
+    expect(caminhosDoPerfil("comercial")).toEqual([
+      "/portal",
+      "/painel",
+      "/",
+      "/solicitacoes/nova",
+    ]);
+    expect(caminhosDoPerfil("planejamento")).toEqual([
+      "/portal",
+      "/painel",
+      "/",
+      "/solicitacoes/nova",
+    ]);
   });
 
   it("operação vê o dashboard e a operação", () => {
     expect(caminhosDoPerfil("operacao")).toEqual([
+      "/portal",
       "/painel",
       "/operacao",
       "/operacao/lake",

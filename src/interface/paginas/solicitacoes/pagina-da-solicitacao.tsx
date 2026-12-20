@@ -176,13 +176,13 @@ function ConteudoDaSolicitacao({
         )}
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)]">
         <ChatDaSolicitacao
           idDaSolicitacao={solicitacao.id}
           estaDisponivel={!eRascunho}
-          className="order-2 h-[36rem] lg:sticky lg:top-20 lg:order-1 lg:h-[calc(100dvh-7rem)]"
+          className="order-2 h-[36rem] lg:sticky lg:top-20 lg:h-[calc(100dvh-7rem)]"
         />
-        <div className="order-1 min-w-0 space-y-6 lg:order-2">
+        <div className="order-1 min-w-0 space-y-6">
           <Card>
             <CardHeader className="border-b bg-muted/50 py-4">
               <CardTitle className="text-base">Cabeçalho</CardTitle>

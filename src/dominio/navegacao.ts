@@ -9,7 +9,15 @@ import { calcularUsuarioEstaLiberado, type UsuarioAtual } from "./usuario";
 
 /** Nome do ícone; a interface traduz para o componente lucide. */
 export type IconeDeNavegacao =
-  "painel" | "inicio" | "nova-solicitacao" | "operacao" | "lake" | "lotes" | "admin" | "relatorios";
+  | "portal"
+  | "painel"
+  | "inicio"
+  | "nova-solicitacao"
+  | "operacao"
+  | "lake"
+  | "lotes"
+  | "admin"
+  | "relatorios";
 
 export interface ItemDeNavegacao {
   rotulo: string;
@@ -25,17 +33,19 @@ export interface GrupoDeNavegacao {
 
 export const CAMINHO_DE_AGUARDANDO_LIBERACAO = "/aguardando";
 export const CAMINHO_DE_LOGIN = "/login";
-/** Tela inicial: cards das áreas. Todos os perfis abrem; fora da sidebar. */
+/** Tela inicial: cards das áreas. Todos os perfis abrem. */
 export const CAMINHO_DO_PORTAL = "/portal";
-export const TITULO_DO_PORTAL = "Início";
 /** Criar solicitação é só dos solicitantes; abrir uma, de qualquer perfil que a veja (RLS). */
 const CAMINHO_DA_NOVA_SOLICITACAO = "/solicitacoes/nova";
 
 export const GRUPOS_DE_NAVEGACAO: readonly GrupoDeNavegacao[] = [
   {
     titulo: "Visão geral",
-    // Todos os perfis: cada um vê os números que o RLS deixa ler.
-    itens: [{ rotulo: "Dashboard", caminho: "/painel", icone: "painel", perfis: PERFIS }],
+    itens: [
+      { rotulo: "Portal", caminho: CAMINHO_DO_PORTAL, icone: "portal", perfis: PERFIS },
+      // Todos os perfis: cada um vê os números que o RLS deixa ler.
+      { rotulo: "Dashboard", caminho: "/painel", icone: "painel", perfis: PERFIS },
+    ],
   },
   {
     titulo: "Solicitações",
@@ -105,7 +115,6 @@ function encontrarItemMaisEspecifico(caminho: string): ItemDeNavegacao | undefin
 /** O perfil pode abrir o caminho? Vale para o item e para as sub-rotas dele. */
 export function perfilPodeAcessar(perfil: Perfil | null, caminho: string): boolean {
   if (perfil === null) return false;
-  if (caminho === CAMINHO_DO_PORTAL) return true;
   if (caminho === CAMINHO_DA_NOVA_SOLICITACAO) return PERFIS_SOLICITANTES.includes(perfil);
   // Página de uma solicitação: o banco decide se ela aparece (RLS).
   if (caminho.startsWith("/solicitacoes/")) return true;
@@ -116,7 +125,6 @@ export function perfilPodeAcessar(perfil: Perfil | null, caminho: string): boole
 
 /** Título do cabeçalho: o rótulo do item de navegação do caminho. */
 export function calcularTituloDoCaminho(caminho: string): string | undefined {
-  if (caminho === CAMINHO_DO_PORTAL) return TITULO_DO_PORTAL;
   return encontrarItemMaisEspecifico(caminho)?.rotulo;
 }
 

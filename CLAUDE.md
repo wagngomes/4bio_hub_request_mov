@@ -240,7 +240,7 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
       (`infraestrutura/arquivos/excel-do-relatorio.ts`) e vai ao Resend em base64. Se o
       anexo falhar, o e-mail fica com erro (não sai pela metade).
 
-32. **Chat da solicitação (0014):** painel "Conversa" à esquerda da página da solicitação.
+32. **Chat da solicitação (0014):** painel "Conversa" à direita da página da solicitação.
     Escreve e lê quem vê a solicitação (a regra de visibilidade é
     `calcular_usuario_ve_solicitacao`, usada pela policy de `solicitacao` e pelas RPCs).
     Rascunho não tem chat; mensagens não são editadas nem apagadas. Sem e-mail e sem tempo
@@ -252,7 +252,9 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     não é do perfil). Um card quadrado com ilustração (SVG com os tokens da marca) para cada
     área: Planejamento e Comercial levam ao Início (`/`), Operação, Relatórios, Administração
     e Dashboard às suas telas. Todos os cards aparecem; os que o perfil não abre ficam
-    bloqueados (`dominio/portal.ts`). A sidebar não muda.
+    bloqueados (`dominio/portal.ts`). A sidebar tem o item "Portal" (Visão geral, todos os
+    perfis). Do md para cima os 6 cards cabem na tela sem rolagem (3 × 2, card = `100cqmin`
+    da célula).
 
 34. **Rotas entre CDs (0015):** tabela `rota` (origem, destino, `esta_habilitada`, SLA em dias
     úteis), cadastrada no Admin → "Rotas entre CDs" pela tela ou por CSV
