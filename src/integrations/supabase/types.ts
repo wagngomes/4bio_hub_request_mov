@@ -506,6 +506,106 @@ export type Database = {
         }
         Relationships: []
       }
+      relatorio: {
+        Row: {
+          blocos: string[]
+          cds: string[]
+          created_at: string
+          criado_por: string | null
+          destinatarios: string[]
+          dias_da_semana: number[]
+          esta_ativo: boolean
+          horario: string
+          id: string
+          nome: string
+          ultimo_envio_em: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocos: string[]
+          cds?: string[]
+          created_at?: string
+          criado_por?: string | null
+          destinatarios: string[]
+          dias_da_semana: number[]
+          esta_ativo?: boolean
+          horario: string
+          id?: string
+          nome: string
+          ultimo_envio_em?: string | null
+          updated_at?: string
+        }
+        Update: {
+          blocos?: string[]
+          cds?: string[]
+          created_at?: string
+          criado_por?: string | null
+          destinatarios?: string[]
+          dias_da_semana?: number[]
+          esta_ativo?: boolean
+          horario?: string
+          id?: string
+          nome?: string
+          ultimo_envio_em?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relatorio_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rota: {
+        Row: {
+          created_at: string
+          destino_cd: string
+          esta_habilitada: boolean
+          id: string
+          origem_cd: string
+          sla_em_dias_uteis: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          destino_cd: string
+          esta_habilitada: boolean
+          id?: string
+          origem_cd: string
+          sla_em_dias_uteis?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          destino_cd?: string
+          esta_habilitada?: boolean
+          id?: string
+          origem_cd?: string
+          sla_em_dias_uteis?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rota_destino_cd_fkey"
+            columns: ["destino_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "rota_origem_cd_fkey"
+            columns: ["origem_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+        ]
+      }
       solicitacao: {
         Row: {
           concluida_em: string | null
@@ -587,6 +687,7 @@ export type Database = {
           lote_id: string | null
           motivo: string | null
           origem_cd: string
+          previsao_de_entrega: string | null
           produto_codigo: number
           quantidade_executada: number | null
           quantidade_solicitada: number
@@ -607,6 +708,7 @@ export type Database = {
           lote_id?: string | null
           motivo?: string | null
           origem_cd: string
+          previsao_de_entrega?: string | null
           produto_codigo: number
           quantidade_executada?: number | null
           quantidade_solicitada: number
@@ -626,6 +728,7 @@ export type Database = {
           lote_id?: string | null
           motivo?: string | null
           origem_cd?: string
+          previsao_de_entrega?: string | null
           produto_codigo?: number
           quantidade_executada?: number | null
           quantidade_solicitada?: number
@@ -702,6 +805,94 @@ export type Database = {
             columns: ["solicitacao_id"]
             isOneToOne: false
             referencedRelation: "solicitacao_resumo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      solicitacao_mensagem: {
+        Row: {
+          autor_id: string
+          created_at: string
+          id: string
+          solicitacao_id: string
+          texto: string
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id: string
+          created_at?: string
+          id?: string
+          solicitacao_id: string
+          texto: string
+        }
+        Update: {
+          autor_id?: string
+          created_at?: string
+          id?: string
+          solicitacao_id?: string
+          texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solicitacao_mensagem_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_mensagem_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_mensagem_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao_resumo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      solicitacao_mensagem_leitura: {
+        Row: {
+          lida_ate: string
+          solicitacao_id: string
+          usuario_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          lida_ate: string
+          solicitacao_id: string
+          usuario_id: string
+        }
+        Update: {
+          lida_ate?: string
+          solicitacao_id?: string
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solicitacao_mensagem_leitura_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_mensagem_leitura_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao_resumo"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_mensagem_leitura_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: false
+            referencedRelation: "usuario"
             referencedColumns: ["id"]
           },
         ]
@@ -859,6 +1050,93 @@ export type Database = {
           },
         ]
       }
+      linha_do_relatorio: {
+        Row: {
+          cmv_unitario: number | null
+          destino_cd: string | null
+          destino_nome: string | null
+          execucao_fechada_em: string | null
+          execucao_status: Database["public"]["Enums"]["status_execucao"] | null
+          executado_em: string | null
+          item_id: string | null
+          lote_id: string | null
+          lote_numero: string | null
+          motivo: string | null
+          numero_da_linha: number | null
+          origem_cd: string | null
+          origem_nome: string | null
+          produto_codigo: number | null
+          produto_descricao: string | null
+          produto_laboratorio: string | null
+          produto_tributacao: string | null
+          quantidade_executada: number | null
+          quantidade_solicitada: number | null
+          solicitacao_enviada_em: string | null
+          solicitacao_id: string | null
+          solicitacao_numero: string | null
+          solicitacao_status:
+            | Database["public"]["Enums"]["status_solicitacao"]
+            | null
+          solicitacao_titulo: string | null
+          solicitante_nome: string | null
+          status: Database["public"]["Enums"]["status_item"] | null
+          valor: number | null
+          valor_executado: number | null
+          calcular_json_da_linha_do_relatorio: Json | null
+        }
+        ComputedFields: "calcular_json_da_linha_do_relatorio"
+        Relationships: [
+          {
+            foreignKeyName: "solicitacao_item_destino_cd_fkey"
+            columns: ["destino_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lote"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lote_resumo"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_origem_cd_fkey"
+            columns: ["origem_cd"]
+            isOneToOne: false
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_produto_codigo_fkey"
+            columns: ["produto_codigo"]
+            isOneToOne: false
+            referencedRelation: "produto"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_item_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao_resumo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lote_resumo: {
         Row: {
           cancelado_em: string | null
@@ -973,6 +1251,31 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      resumo_das_mensagens_da_solicitacao: {
+        Row: {
+          quantidade_de_mensagens: number | null
+          quantidade_nao_lida: number | null
+          solicitacao_id: string | null
+          ultima_mensagem_em: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "solicitacao_mensagem_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_mensagem_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao_resumo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       solicitacao_item_detalhado: {
         Row: {
           cmv_unitario: number | null
@@ -990,6 +1293,7 @@ export type Database = {
           motivo: string | null
           origem_cd: string | null
           pode_ser_editada: boolean | null
+          previsao_de_entrega: string | null
           produto_codigo: number | null
           produto_comprador: string | null
           produto_descricao: string | null
@@ -1078,6 +1382,62 @@ export type Database = {
           },
         ]
       }
+      solicitacao_mensagem_detalhada: {
+        Row: {
+          autor_id: string | null
+          autor_nome: string | null
+          autor_perfil: Database["public"]["Enums"]["perfil_usuario"] | null
+          created_at: string | null
+          e_minha: boolean | null
+          id: string | null
+          solicitacao_id: string | null
+          texto: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id?: string | null
+          autor_nome?: never
+          autor_perfil?: never
+          created_at?: string | null
+          e_minha?: never
+          id?: string | null
+          solicitacao_id?: string | null
+          texto?: string | null
+        }
+        Update: {
+          autor_id?: string | null
+          autor_nome?: never
+          autor_perfil?: never
+          created_at?: string | null
+          e_minha?: never
+          id?: string | null
+          solicitacao_id?: string | null
+          texto?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solicitacao_mensagem_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "usuario"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_mensagem_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitacao_mensagem_solicitacao_id_fkey"
+            columns: ["solicitacao_id"]
+            isOneToOne: false
+            referencedRelation: "solicitacao_resumo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       solicitacao_resumo: {
         Row: {
           aceita_alteracao: boolean | null
@@ -1125,6 +1485,31 @@ export type Database = {
         Args: { id_da_solicitacao: string; observacao?: string; titulo: string }
         Returns: undefined
       }
+      calcular_bloco_de_linhas: {
+        Args: {
+          linhas: Database["public"]["Views"]["linha_do_relatorio"]["Row"][]
+          tipo: string
+        }
+        Returns: Json
+      }
+      calcular_bloco_do_relatorio: {
+        Args: { cds: string[]; fim: string; inicio: string; tipo: string }
+        Returns: Json
+      }
+      calcular_bloco_enviadas_no_periodo: {
+        Args: { cds: string[]; fim: string; inicio: string }
+        Returns: Json
+      }
+      calcular_bloco_linhas_nao_realizadas: {
+        Args: { cds: string[]; fim: string; inicio: string }
+        Returns: Json
+      }
+      calcular_bloco_lotes_abertos: { Args: { cds: string[] }; Returns: Json }
+      calcular_bloco_mais_antigas: { Args: { cds: string[] }; Returns: Json }
+      calcular_bloco_resumo_em_numeros: {
+        Args: { cds: string[]; fim: string; inicio: string }
+        Returns: Json
+      }
       calcular_codigo_do_cd: {
         Args: { codigo_ou_sigla: string }
         Returns: string
@@ -1137,12 +1522,28 @@ export type Database = {
         Args: { antes: Json; depois: Json }
         Returns: string[]
       }
+      calcular_contagem_das_rotas: { Args: { rotas: Json }; Returns: Json }
       calcular_dados_do_email_da_solicitacao: {
         Args: { id_da_solicitacao: string }
         Returns: Json
       }
+      calcular_dados_do_relatorio: {
+        Args: {
+          blocos: string[]
+          cds: string[]
+          e_teste: boolean
+          fim: string
+          inicio: string
+          nome: string
+        }
+        Returns: Json
+      }
       calcular_data_de_hoje: {
         Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      calcular_data_somando_dias_uteis: {
+        Args: { data_inicial: string; dias: number }
         Returns: string
       }
       calcular_destinatarios_configurados: {
@@ -1170,6 +1571,7 @@ export type Database = {
       }
       calcular_e_admin_inicial: { Args: { email: string }; Returns: boolean }
       calcular_email_e_valido: { Args: { email: string }; Returns: boolean }
+      calcular_erro_da_rota: { Args: { rota: Json }; Returns: Json }
       calcular_erro_do_item: {
         Args: { id_da_solicitacao: string; item: Json }
         Returns: Json
@@ -1183,6 +1585,7 @@ export type Database = {
         }
         Returns: Json
       }
+      calcular_erros_das_rotas: { Args: { rotas: Json }; Returns: Json }
       calcular_erros_dos_itens: {
         Args: { id_da_solicitacao: string; itens: Json }
         Returns: Json
@@ -1213,6 +1616,35 @@ export type Database = {
       calcular_horas_entre: {
         Args: { fim: string; inicio: string }
         Returns: number
+      }
+      calcular_inicio_do_periodo_do_relatorio: {
+        Args: { agora: string; ultimo_envio_em: string }
+        Returns: string
+      }
+      calcular_json_da_linha_do_relatorio: {
+        Args: {
+          linha: Omit<
+            Database["public"]["Views"]["linha_do_relatorio"]["Row"],
+            Database["public"]["Views"]["linha_do_relatorio"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      calcular_json_das_linhas: {
+        Args: {
+          linhas: Database["public"]["Views"]["linha_do_relatorio"]["Row"][]
+        }
+        Returns: Json
+      }
+      calcular_json_das_solicitacoes: {
+        Args: {
+          linhas: Database["public"]["Views"]["linha_do_relatorio"]["Row"][]
+        }
+        Returns: Json
+      }
+      calcular_linha_entra_no_relatorio: {
+        Args: { cds: string[]; destino_cd: string; origem_cd: string }
+        Returns: boolean
       }
       calcular_linha_esta_disponivel_para_a_operacao: {
         Args: {
@@ -1246,6 +1678,14 @@ export type Database = {
           valor: number
         }[]
       }
+      calcular_linhas_em_aberto: {
+        Args: { cds: string[] }
+        Returns: Database["public"]["Views"]["linha_do_relatorio"]["Row"][]
+      }
+      calcular_linhas_processadas: {
+        Args: { cds: string[]; fim: string; inicio: string }
+        Returns: Database["public"]["Views"]["linha_do_relatorio"]["Row"][]
+      }
       calcular_lista_de_emails: {
         Args: { emails: string[] }
         Returns: string[]
@@ -1274,6 +1714,10 @@ export type Database = {
         Args: { id_do_usuario: string }
         Returns: string
       }
+      calcular_perfil_do_usuario: {
+        Args: { id_do_usuario: string }
+        Returns: Database["public"]["Enums"]["perfil_usuario"]
+      }
       calcular_perfil_pode_usar_pasta_de_importacao: {
         Args: {
           pasta: string
@@ -1281,12 +1725,44 @@ export type Database = {
         }
         Returns: boolean
       }
+      calcular_previa_do_relatorio: {
+        Args: {
+          blocos: string[]
+          cds: string[]
+          id_do_relatorio: string
+          nome: string
+        }
+        Returns: Json
+      }
       calcular_previa_dos_produtos: { Args: { itens: Json }; Returns: Json }
+      calcular_previsao_de_entrega: {
+        Args: {
+          destino: string
+          executado_em: string
+          origem: string
+          status: Database["public"]["Enums"]["status_item"]
+        }
+        Returns: string
+      }
       calcular_proxima_linha_livre: {
         Args: { id_da_solicitacao: string }
         Returns: number
       }
+      calcular_relatorio_esta_na_hora: {
+        Args: {
+          agora: string
+          registro: Omit<
+            Database["public"]["Tables"]["relatorio"]["Row"],
+            Database["public"]["Tables"]["relatorio"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       calcular_resumo_dos_resultados: { Args: { itens: Json }; Returns: Json }
+      calcular_rota_esta_habilitada: {
+        Args: { destino: string; origem: string }
+        Returns: boolean
+      }
       calcular_solicitacao_aceita_alteracao_de_linhas: {
         Args: { status: Database["public"]["Enums"]["status_solicitacao"] }
         Returns: boolean
@@ -1309,6 +1785,19 @@ export type Database = {
       calcular_status_pelas_linhas: {
         Args: { id_da_solicitacao: string }
         Returns: Database["public"]["Enums"]["status_solicitacao"]
+      }
+      calcular_tipos_de_bloco_do_relatorio: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      calcular_usuario_ve_solicitacao: {
+        Args: {
+          criado_por: string
+          id_do_usuario: string
+          perfil: Database["public"]["Enums"]["perfil_usuario"]
+          status: Database["public"]["Enums"]["status_solicitacao"]
+        }
+        Returns: boolean
       }
       calcular_valor_da_linha: {
         Args: { cmv_unitario: number; quantidade: number }
@@ -1359,11 +1848,38 @@ export type Database = {
         Args: { id_da_solicitacao: string }
         Returns: string
       }
+      enfileirar_email_do_relatorio: {
+        Args: {
+          agora: string
+          e_teste: boolean
+          registro: Omit<
+            Database["public"]["Tables"]["relatorio"]["Row"],
+            Database["public"]["Tables"]["relatorio"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
       enfileirar_emails_de_retorno: {
         Args: { ids_das_execucoes: string[] }
         Returns: string[]
       }
+      enfileirar_relatorios_devidos: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      enviar_mensagem: {
+        Args: { id_da_solicitacao: string; texto: string }
+        Returns: string
+      }
+      enviar_relatorio_agora: {
+        Args: { id_do_relatorio: string }
+        Returns: Json
+      }
       enviar_solicitacao: { Args: { id_da_solicitacao: string }; Returns: Json }
+      excluir_relatorio: {
+        Args: { id_do_relatorio: string }
+        Returns: undefined
+      }
       exigir_acesso_a_solicitacao: {
         Args: { id_da_solicitacao: string }
         Returns: {
@@ -1448,6 +1964,30 @@ export type Database = {
         }
         Returns: Database["public"]["Enums"]["perfil_usuario"]
       }
+      exigir_solicitacao_visivel: {
+        Args: { id_da_solicitacao: string }
+        Returns: {
+          concluida_em: string | null
+          created_at: string
+          criado_por: string
+          enviada_em: string | null
+          id: string
+          inativada_em: string | null
+          inativada_por: string | null
+          motivo_inativacao: string | null
+          numero: string | null
+          observacao: string | null
+          status: Database["public"]["Enums"]["status_solicitacao"]
+          titulo: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "solicitacao"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       exigir_usuario_existente: {
         Args: { id_do_usuario: string }
         Returns: {
@@ -1480,6 +2020,8 @@ export type Database = {
         Returns: Json
       }
       gravar_produtos: { Args: { itens: Json }; Returns: Json }
+      gravar_rotas: { Args: { rotas: Json }; Returns: undefined }
+      importar_rotas: { Args: { rotas: Json }; Returns: Json }
       inativar_solicitacao: {
         Args: { id_da_solicitacao: string; motivo: string }
         Returns: Json
@@ -1554,6 +2096,18 @@ export type Database = {
       marcar_lotes_completos_como_fechados: {
         Args: { ids_dos_lotes: string[] }
         Returns: number
+      }
+      marcar_mensagens_como_lidas: {
+        Args: { id_da_solicitacao: string }
+        Returns: undefined
+      }
+      marcar_mensagens_lidas_ate: {
+        Args: {
+          id_da_solicitacao: string
+          id_do_usuario: string
+          instante: string
+        }
+        Returns: undefined
       }
       marcar_resultados_das_linhas: {
         Args: { id_da_execucao: string; itens: Json }
@@ -1654,6 +2208,28 @@ export type Database = {
         Args: { e_novo: boolean; produto: Json }
         Returns: number
       }
+      salvar_relatorio: {
+        Args: {
+          blocos: string[]
+          cds: string[]
+          destinatarios: string[]
+          dias_da_semana: number[]
+          esta_ativo: boolean
+          horario: string
+          id_do_relatorio: string
+          nome: string
+        }
+        Returns: string
+      }
+      salvar_rota: {
+        Args: {
+          destino: string
+          esta_habilitada: boolean
+          origem: string
+          sla_em_dias_uteis: number
+        }
+        Returns: undefined
+      }
       simular_execucao: {
         Args: {
           id_do_lote: string
@@ -1662,6 +2238,7 @@ export type Database = {
         }
         Returns: Json
       }
+      simular_importacao_de_rotas: { Args: { rotas: Json }; Returns: Json }
       simular_importacao_produtos: { Args: { itens: Json }; Returns: Json }
       simular_itens: {
         Args: { id_da_solicitacao: string; itens: Json }
@@ -1724,11 +2301,32 @@ export type Database = {
         }
         Returns: undefined
       }
+      validar_mensagem: {
+        Args: {
+          registro: Omit<
+            Database["public"]["Tables"]["solicitacao"]["Row"],
+            Database["public"]["Tables"]["solicitacao"]["ComputedFields"]
+          >
+          texto: string
+        }
+        Returns: undefined
+      }
       validar_parametros_dos_lotes: {
         Args: { destino: string; filtros: Json; origem: string; teto: number }
         Returns: undefined
       }
       validar_previa_sem_erros: { Args: { previa: Json }; Returns: undefined }
+      validar_relatorio: {
+        Args: {
+          blocos: string[]
+          cds: string[]
+          destinatarios: string[]
+          dias_da_semana: number[]
+          horario: string
+          nome: string
+        }
+        Returns: undefined
+      }
       validar_solicitacao_aceita_alteracao: {
         Args: {
           registro: Omit<

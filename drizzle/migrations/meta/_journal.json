@@ -85,6 +85,27 @@
       "when": 1797725272714,
       "tag": "0011_notificacao_por_cd",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797725715920,
+      "tag": "0012_relatorios",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797725729714,
+      "tag": "0013_chat_da_solicitacao",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797725757164,
+      "tag": "0014_rotas_entre_cds",
+      "breakpoints": true
     }
   ]
 }
