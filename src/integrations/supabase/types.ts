@@ -106,7 +106,6 @@ export type Database = {
       config_notificacao: {
         Row: {
           created_at: string
-          emails: string[]
           esta_ativo: boolean
           evento: string
           updated_at: string
@@ -114,14 +113,12 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
-          emails?: string[]
           esta_ativo?: boolean
           evento: string
           updated_at?: string
         }
         Update: {
           created_at?: string
-          emails?: string[]
           esta_ativo?: boolean
           evento?: string
           updated_at?: string
@@ -1546,10 +1543,6 @@ export type Database = {
         Args: { data_inicial: string; dias: number }
         Returns: string
       }
-      calcular_destinatarios_configurados: {
-        Args: { evento: string }
-        Returns: string[]
-      }
       calcular_destinatarios_do_evento: {
         Args: { evento: string; id_da_solicitacao: string }
         Returns: string[]
@@ -2186,10 +2179,6 @@ export type Database = {
       }
       salvar_config_app: {
         Args: { dominios_permitidos: string[]; emails_admin_iniciais: string[] }
-        Returns: undefined
-      }
-      salvar_config_notificacao: {
-        Args: { emails: string[]; esta_ativo: boolean; evento: string }
         Returns: undefined
       }
       salvar_itens: {
