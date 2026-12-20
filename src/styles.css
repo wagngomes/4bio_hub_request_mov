@@ -90,6 +90,32 @@
   --color-status-conferencia: var(--status-conferencia);
 }
 
+/* Animações do fluxo da tela de aguardando (fluxo-animado-do-app.tsx). */
+@theme {
+  /* Tracejado andando: o deslocamento de um ciclo é a soma do traço com o vão (6 + 6). */
+  --animate-fluxo-tracejado: fluxo-tracejado 0.9s linear infinite;
+  /* A duração e o atraso de cada etapa vêm do componente (um ciclo do percurso). */
+  --animate-destaque-da-etapa: destaque-da-etapa 14s ease-out infinite;
+
+  @keyframes fluxo-tracejado {
+    to {
+      stroke-dashoffset: -12;
+    }
+  }
+
+  @keyframes destaque-da-etapa {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    10%,
+    100% {
+      opacity: 0;
+      transform: scale(1.45);
+    }
+  }
+}
+
 :root {
   /* Marca (verde) */
   --brand-primary: #386b3d; /* verde do logo */

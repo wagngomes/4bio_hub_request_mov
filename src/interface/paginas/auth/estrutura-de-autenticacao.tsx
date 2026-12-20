@@ -7,6 +7,7 @@ import {
   NOME_DO_SISTEMA,
   SUBTITULO_DO_SISTEMA,
 } from "@/interface/layout/logo";
+import { cn } from "@/lib/utils";
 
 interface DestaqueDoSistema {
   titulo: string;
@@ -24,7 +25,19 @@ const DESTAQUES_DO_SISTEMA: readonly DestaqueDoSistema[] = [
  * Tela de entrada em dois painéis (PRD, Parte E): gradiente da marca à
  * esquerda (só em telas grandes) e o card do formulário à direita.
  */
-export function EstruturaDeAutenticacao({ children }: { children: ReactNode }) {
+const LARGURA_DO_CARD = {
+  padrao: "max-w-md",
+  /** Para conteúdo visual, como o fluxo animado da tela de aguardando. */
+  larga: "max-w-2xl",
+} as const;
+
+export function EstruturaDeAutenticacao({
+  children,
+  larguraDoCard = "padrao",
+}: {
+  children: ReactNode;
+  larguraDoCard?: keyof typeof LARGURA_DO_CARD;
+}) {
   return (
     <div className="flex h-dvh overflow-hidden">
       <aside className="fundo-do-painel-de-entrada relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex lg:w-1/2">
@@ -67,7 +80,14 @@ export function EstruturaDeAutenticacao({ children }: { children: ReactNode }) {
             <LogoDa4bioAdaptavel className="h-10" />
             <span className="text-sm text-muted-foreground">{SUBTITULO_DO_SISTEMA}</span>
           </div>
-          <div className="w-full max-w-md rounded-2xl border bg-card p-8 shadow-xl">{children}</div>
+          <div
+            className={cn(
+              "w-full rounded-2xl border bg-card p-8 shadow-xl",
+              LARGURA_DO_CARD[larguraDoCard],
+            )}
+          >
+            {children}
+          </div>
         </div>
       </main>
     </div>
