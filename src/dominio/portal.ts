@@ -1,4 +1,4 @@
-import { perfilPodeAcessar } from "./navegacao";
+import { CAMINHO_DO_INICIO, perfilPodeAcessar } from "./navegacao";
 import type { Perfil } from "./perfil";
 
 /** Tela inicial (portal): um card por área. A ilustração é traduzida pela interface. */
@@ -17,7 +17,7 @@ export const CARDS_DO_PORTAL: readonly CardDoPortal[] = [
     area: "planejamento",
     titulo: "Planejamento",
     descricao: "Solicitações de transferência e acompanhamento.",
-    caminho: "/",
+    caminho: CAMINHO_DO_INICIO,
   },
   {
     area: "operacao",
@@ -29,7 +29,7 @@ export const CARDS_DO_PORTAL: readonly CardDoPortal[] = [
     area: "comercial",
     titulo: "Comercial",
     descricao: "Suas solicitações e o andamento de cada uma.",
-    caminho: "/",
+    caminho: CAMINHO_DO_INICIO,
   },
   {
     area: "relatorios",

@@ -13,10 +13,11 @@ import { Route as AutenticadoRouteImport } from './routes/_autenticado'
 import { Route as AguardandoRouteImport } from './routes/aguardando'
 import { Route as EsqueciSenhaRouteImport } from './routes/esqueci-senha'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PortalRouteImport } from './routes/portal'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/index'
+import { Route as AutenticadoInicioRouteImport } from './routes/_autenticado/inicio'
 import { Route as AutenticadoPainelRouteImport } from './routes/_autenticado/painel'
-import { Route as AutenticadoPortalRouteImport } from './routes/_autenticado/portal'
 import { Route as AutenticadoAdminIndexRouteImport } from './routes/_autenticado/admin/index'
 import { Route as AutenticadoOperacaoIndexRouteImport } from './routes/_autenticado/operacao/index'
 import { Route as AutenticadoOperacaoLakeRouteImport } from './routes/_autenticado/operacao/lake'
@@ -47,6 +48,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortalRoute = PortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
   id: '/redefinir-senha',
   path: '/redefinir-senha',
@@ -57,14 +63,14 @@ const AutenticadoIndexRoute = AutenticadoIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AutenticadoRoute,
 } as any)
+const AutenticadoInicioRoute = AutenticadoInicioRouteImport.update({
+  id: '/inicio',
+  path: '/inicio',
+  getParentRoute: () => AutenticadoRoute,
+} as any)
 const AutenticadoPainelRoute = AutenticadoPainelRouteImport.update({
   id: '/painel',
   path: '/painel',
-  getParentRoute: () => AutenticadoRoute,
-} as any)
-const AutenticadoPortalRoute = AutenticadoPortalRouteImport.update({
-  id: '/portal',
-  path: '/portal',
   getParentRoute: () => AutenticadoRoute,
 } as any)
 const AutenticadoAdminIndexRoute = AutenticadoAdminIndexRouteImport.update({
@@ -129,9 +135,10 @@ export interface FileRoutesByFullPath {
   '/aguardando': typeof AguardandoRoute
   '/esqueci-senha': typeof EsqueciSenhaRoute
   '/login': typeof LoginRoute
+  '/portal': typeof PortalRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/inicio': typeof AutenticadoInicioRoute
   '/painel': typeof AutenticadoPainelRoute
-  '/portal': typeof AutenticadoPortalRoute
   '/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
   '/relatorios/$id': typeof AutenticadoRelatoriosIdRoute
@@ -147,9 +154,10 @@ export interface FileRoutesByTo {
   '/aguardando': typeof AguardandoRoute
   '/esqueci-senha': typeof EsqueciSenhaRoute
   '/login': typeof LoginRoute
+  '/portal': typeof PortalRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/inicio': typeof AutenticadoInicioRoute
   '/painel': typeof AutenticadoPainelRoute
-  '/portal': typeof AutenticadoPortalRoute
   '/': typeof AutenticadoIndexRoute
   '/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
@@ -168,9 +176,10 @@ export interface FileRoutesById {
   '/aguardando': typeof AguardandoRoute
   '/esqueci-senha': typeof EsqueciSenhaRoute
   '/login': typeof LoginRoute
+  '/portal': typeof PortalRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/_autenticado/inicio': typeof AutenticadoInicioRoute
   '/_autenticado/painel': typeof AutenticadoPainelRoute
-  '/_autenticado/portal': typeof AutenticadoPortalRoute
   '/_autenticado/': typeof AutenticadoIndexRoute
   '/_autenticado/operacao/lake': typeof AutenticadoOperacaoLakeRoute
   '/_autenticado/operacao/lotes': typeof AutenticadoOperacaoLotesRoute
@@ -190,9 +199,10 @@ export interface FileRouteTypes {
     | '/aguardando'
     | '/esqueci-senha'
     | '/login'
-    | '/redefinir-senha'
-    | '/painel'
     | '/portal'
+    | '/redefinir-senha'
+    | '/inicio'
+    | '/painel'
     | '/operacao/lake'
     | '/operacao/lotes'
     | '/relatorios/$id'
@@ -208,9 +218,10 @@ export interface FileRouteTypes {
     | '/aguardando'
     | '/esqueci-senha'
     | '/login'
-    | '/redefinir-senha'
-    | '/painel'
     | '/portal'
+    | '/redefinir-senha'
+    | '/inicio'
+    | '/painel'
     | '/'
     | '/operacao/lake'
     | '/operacao/lotes'
@@ -228,9 +239,10 @@ export interface FileRouteTypes {
     | '/aguardando'
     | '/esqueci-senha'
     | '/login'
+    | '/portal'
     | '/redefinir-senha'
+    | '/_autenticado/inicio'
     | '/_autenticado/painel'
-    | '/_autenticado/portal'
     | '/_autenticado/'
     | '/_autenticado/operacao/lake'
     | '/_autenticado/operacao/lotes'
@@ -249,6 +261,7 @@ export interface RootRouteChildren {
   AguardandoRoute: typeof AguardandoRoute
   EsqueciSenhaRoute: typeof EsqueciSenhaRoute
   LoginRoute: typeof LoginRoute
+  PortalRoute: typeof PortalRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   ApiEmailsProcessarFilaRoute: typeof ApiEmailsProcessarFilaRoute
   ApiOperacaoFecharExecucoesRoute: typeof ApiOperacaoFecharExecucoesRoute
@@ -284,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portal': {
+      id: '/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof PortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/redefinir-senha': {
       id: '/redefinir-senha'
       path: '/redefinir-senha'
@@ -298,18 +318,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AutenticadoIndexRouteImport
       parentRoute: typeof AutenticadoRoute
     }
+    '/_autenticado/inicio': {
+      id: '/_autenticado/inicio'
+      path: '/inicio'
+      fullPath: '/inicio'
+      preLoaderRoute: typeof AutenticadoInicioRouteImport
+      parentRoute: typeof AutenticadoRoute
+    }
     '/_autenticado/painel': {
       id: '/_autenticado/painel'
       path: '/painel'
       fullPath: '/painel'
       preLoaderRoute: typeof AutenticadoPainelRouteImport
-      parentRoute: typeof AutenticadoRoute
-    }
-    '/_autenticado/portal': {
-      id: '/_autenticado/portal'
-      path: '/portal'
-      fullPath: '/portal'
-      preLoaderRoute: typeof AutenticadoPortalRouteImport
       parentRoute: typeof AutenticadoRoute
     }
     '/_autenticado/admin/': {
@@ -386,8 +406,8 @@ declare module '@tanstack/react-router' {
 }
 
 interface AutenticadoRouteChildren {
+  AutenticadoInicioRoute: typeof AutenticadoInicioRoute
   AutenticadoPainelRoute: typeof AutenticadoPainelRoute
-  AutenticadoPortalRoute: typeof AutenticadoPortalRoute
   AutenticadoIndexRoute: typeof AutenticadoIndexRoute
   AutenticadoOperacaoLakeRoute: typeof AutenticadoOperacaoLakeRoute
   AutenticadoOperacaoLotesRoute: typeof AutenticadoOperacaoLotesRoute
@@ -400,8 +420,8 @@ interface AutenticadoRouteChildren {
 }
 
 const AutenticadoRouteChildren: AutenticadoRouteChildren = {
+  AutenticadoInicioRoute: AutenticadoInicioRoute,
   AutenticadoPainelRoute: AutenticadoPainelRoute,
-  AutenticadoPortalRoute: AutenticadoPortalRoute,
   AutenticadoIndexRoute: AutenticadoIndexRoute,
   AutenticadoOperacaoLakeRoute: AutenticadoOperacaoLakeRoute,
   AutenticadoOperacaoLotesRoute: AutenticadoOperacaoLotesRoute,
@@ -422,6 +442,7 @@ const rootRouteChildren: RootRouteChildren = {
   AguardandoRoute: AguardandoRoute,
   EsqueciSenhaRoute: EsqueciSenhaRoute,
   LoginRoute: LoginRoute,
+  PortalRoute: PortalRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   ApiEmailsProcessarFilaRoute: ApiEmailsProcessarFilaRoute,
   ApiOperacaoFecharExecucoesRoute: ApiOperacaoFecharExecucoesRoute,

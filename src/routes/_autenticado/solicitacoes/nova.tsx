@@ -4,6 +4,6 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 // antigos) só abre o modal.
 export const Route = createFileRoute("/_autenticado/solicitacoes/nova")({
   beforeLoad: () => {
-    throw redirect({ to: "/", search: { nova: true } });
+    throw redirect({ to: "/inicio", search: { nova: true } });
   },
 });

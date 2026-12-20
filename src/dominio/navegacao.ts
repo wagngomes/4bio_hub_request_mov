@@ -33,8 +33,10 @@ export interface GrupoDeNavegacao {
 
 export const CAMINHO_DE_AGUARDANDO_LIBERACAO = "/aguardando";
 export const CAMINHO_DE_LOGIN = "/login";
-/** Tela inicial: cards das áreas. Todos os perfis abrem. */
-export const CAMINHO_DO_PORTAL = "/portal";
+/** Tela inicial (endereço principal): cards das áreas. Todos os perfis abrem. */
+export const CAMINHO_DO_PORTAL = "/";
+/** Lista de solicitações do solicitante (planejamento, comercial e admin). */
+export const CAMINHO_DO_INICIO = "/inicio";
 /** Criar solicitação é só dos solicitantes; abrir uma, de qualquer perfil que a veja (RLS). */
 const CAMINHO_DA_NOVA_SOLICITACAO = "/solicitacoes/nova";
 
@@ -50,7 +52,12 @@ export const GRUPOS_DE_NAVEGACAO: readonly GrupoDeNavegacao[] = [
   {
     titulo: "Solicitações",
     itens: [
-      { rotulo: "Início", caminho: "/", icone: "inicio", perfis: PERFIS_SOLICITANTES },
+      {
+        rotulo: "Início",
+        caminho: CAMINHO_DO_INICIO,
+        icone: "inicio",
+        perfis: PERFIS_SOLICITANTES,
+      },
       {
         rotulo: "Nova solicitação",
         caminho: "/solicitacoes/nova",

@@ -60,7 +60,7 @@ export function PaginaDaSolicitacao({ id }: { id: string }) {
         titulo="Solicitação não encontrada"
         descricao="Ela não existe ou você não tem acesso a ela."
         acao={
-          <Link to="/" className={buttonVariants({ variant: "outline" })}>
+          <Link to="/inicio" className={buttonVariants({ variant: "outline" })}>
             Voltar ao início
           </Link>
         }

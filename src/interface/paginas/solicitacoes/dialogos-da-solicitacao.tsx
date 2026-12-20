@@ -148,7 +148,7 @@ function TelaDeSucessoDoEnvio({
         </Button>
       </div>
       <div className="flex gap-2">
-        <Link to="/" className={buttonVariants({ variant: "outline" })}>
+        <Link to="/inicio" className={buttonVariants({ variant: "outline" })}>
           Voltar ao início
         </Link>
         <Button onClick={aoVerASolicitacao}>Ver a solicitação</Button>

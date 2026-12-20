@@ -128,7 +128,7 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     `usuario` (o RLS só deixa ler a si mesmo). O nome vem de
     `calcular_nome_do_usuario(id)` (0006), que expõe só o nome.
 21. **Tela da solicitação (T8):** "Nova solicitação" é um **modal no Início**
-    (`/?nova=true`; `/solicitacoes/nova` só redireciona para lá). No modal: título
+    (`/inicio?nova=true`; `/solicitacoes/nova` só redireciona para lá). No modal: título
     e observação → "Continuar" cria o rascunho → no mesmo modal, digitar ou importar
     as linhas → enviar. Fechar o modal mantém o rascunho. Cada linha digitada é
     gravada na hora (`salvar_itens` com 1 item). Origem e destino continuam escolhidos
@@ -248,9 +248,10 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     de não lidas (`resumo_das_mensagens_da_solicitacao`, a partir do "lido até" de cada um).
     A operação abre a página da solicitação, mas só acompanha e conversa: a tela trava as
     alterações para quem não é solicitante (`ajustarSolicitacaoAoPerfil`).
-33. **Portal (`/portal`):** primeira tela depois do login (e para onde volta quem abre o que
-    não é do perfil). Um card com ilustração (SVG com os tokens da marca) para cada
-    área: Planejamento e Comercial levam ao Início (`/`), Operação, Relatórios, Administração
+33. **Portal (`/`, o endereço principal):** primeira tela depois do login, ao abrir o app e
+    para onde volta quem abre o que não é do perfil. O Início das solicitações é `/inicio`;
+    `/portal` (endereço antigo) redireciona para `/`. Um card com ilustração (SVG com os tokens da marca) para cada
+    área: Planejamento e Comercial levam ao Início (`/inicio`), Operação, Relatórios, Administração
     e Dashboard às suas telas. Todos os cards aparecem; os que o perfil não abre ficam
     bloqueados (`dominio/portal.ts`). A sidebar tem o item "Portal" (Visão geral, todos os
     perfis). Do md para cima os 6 cards cabem na tela sem rolagem (3 × 2, cada card
