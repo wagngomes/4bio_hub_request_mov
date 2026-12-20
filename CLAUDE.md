@@ -219,7 +219,9 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     gera um e-mail só, com a solicitação inteira, para o solicitante (menos na
     inativação) + a união das listas dos CDs de **todas** as linhas da solicitação
     (`calcular_destinatarios_do_evento`). A lista por evento saiu; o evento continua
-    podendo ser desligado (`ligar_notificacao`).
+    podendo ser desligado (`ligar_notificacao`). A remoção do que é antigo (coluna
+    `config_notificacao.emails` e as funções da lista) é a `0016`, aplicada só depois
+    do publish: o Lovable recusa migration que quebra a versão publicada.
 
 31. **Relatórios por e-mail (0013):** página `/relatorios` (só admin). Cada relatório tem
     nome, destinatários, dias da semana + horário (Brasília), filtro opcional de CDs e

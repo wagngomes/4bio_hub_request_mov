@@ -153,13 +153,11 @@ update public.config_notificacao set esta_ativo = true;
 
 -- ---------------------------------------------------------------- estrutura
 
+-- A função antiga, a RPC antiga e a coluna emails saem só na 0016 (teste dela).
 select pg_temp.garantir(
-  not exists (select 1 from pg_proc where proname in ('salvar_config_notificacao', 'calcular_destinatarios_configurados'))
-  and not exists (
-    select 1 from information_schema.columns
-    where table_schema = 'public' and table_name = 'config_notificacao' and column_name = 'emails'
-  ),
-  'lista por evento saiu (função antiga e coluna emails)'
+  to_regclass('public.cd_notificacao') is not null
+  and to_regprocedure('public.calcular_destinatarios_do_evento(text, uuid)') is not null,
+  'tabela cd_notificacao e regra nova de destinatários existem'
 );
 
 -- ---------------------------------------------------------------- salvar (admin)

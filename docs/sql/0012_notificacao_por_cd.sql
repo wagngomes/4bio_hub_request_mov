@@ -13,10 +13,12 @@
 -- 1. Tabela cd_notificacao (RLS, leitura do admin, histórico).
 -- 2. calcular_destinatarios_dos_cds / calcular_destinatarios_do_evento.
 -- 3. As três funções que enfileiram e-mail de solicitação passam a usar a nova
---    regra; calcular_destinatarios_configurados sai.
+--    regra.
 -- 4. RPCs do admin: salvar_notificacao_do_cd e ligar_notificacao (troca
---    salvar_config_notificacao). A coluna config_notificacao.emails sai: os
---    valores antigos continuam no historico.
+--    salvar_config_notificacao).
+-- Sem remoção aqui: calcular_destinatarios_configurados, salvar_config_notificacao
+-- e a coluna config_notificacao.emails ficam até a versão publicada do app deixar
+-- de usá-las (a remoção é a 0016, aplicada depois do publish).
 -- =============================================================================
 
 
@@ -168,9 +170,6 @@ begin
 end;
 $$;
 
-drop function public.calcular_destinatarios_configurados(text);
-
-
 -- -----------------------------------------------------------------------------
 -- 4. RPCs do admin
 -- -----------------------------------------------------------------------------
@@ -235,10 +234,6 @@ begin
   end if;
 end;
 $$;
-
-drop function public.salvar_config_notificacao(text, text[], boolean);
-alter table public.config_notificacao drop column emails;
-
 
 -- -----------------------------------------------------------------------------
 -- Grants

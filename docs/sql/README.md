@@ -38,8 +38,7 @@ Já aplicados e testados no Cloud:
 A aplicar:
 
 - `0012_notificacao_por_cd.sql`: e-mails por CD (origem e destino) no lugar da
-  lista por evento. A partir dela, o trecho de `salvar_config_notificacao` e de
-  `config_notificacao.emails` do teste da 0003 deixa de valer.
+  lista por evento. Não remove nada (a versão publicada ainda usa a lista antiga).
 - `0013_relatorios.sql`: relatórios por e-mail (tabela `relatorio`, blocos,
   agenda e `enfileirar_relatorios_devidos`, chamada pela rodada da fila a cada
   5 minutos). Aplicar depois da 0012 (recria `constantes_do_sistema` e o check
@@ -51,6 +50,14 @@ A aplicar:
   úteis) e previsão de entrega da linha. Aplicar depois da 0014. **Logo depois,
   importe as rotas** (Admin → Rotas entre CDs): sem rota habilitada, nenhuma linha
   nova é aceita.
+
+Depois de publicar a versão nova do app:
+
+- `0016_remover_lista_por_evento.sql`: remove o que a 0012 deixou para trás
+  (`calcular_destinatarios_configurados`, `salvar_config_notificacao` e a coluna
+  `config_notificacao.emails`). Só depois do publish: a versão antiga ainda usa
+  a coluna. A partir dela, o trecho de `salvar_config_notificacao` e de
+  `config_notificacao.emails` do teste da 0003 deixa de valer.
 
 ## QA de segurança
 
