@@ -45,6 +45,39 @@ export type Database = {
         }
         Relationships: []
       }
+      cd_notificacao: {
+        Row: {
+          cd_codigo: string
+          created_at: string
+          emails_como_destino: string[]
+          emails_como_origem: string[]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cd_codigo: string
+          created_at?: string
+          emails_como_destino?: string[]
+          emails_como_origem?: string[]
+          updated_at?: string
+        }
+        Update: {
+          cd_codigo?: string
+          created_at?: string
+          emails_como_destino?: string[]
+          emails_como_origem?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cd_notificacao_cd_codigo_fkey"
+            columns: ["cd_codigo"]
+            isOneToOne: true
+            referencedRelation: "cd"
+            referencedColumns: ["codigo"]
+          },
+        ]
+      }
       config_app: {
         Row: {
           created_at: string
@@ -1116,6 +1149,14 @@ export type Database = {
         Args: { evento: string }
         Returns: string[]
       }
+      calcular_destinatarios_do_evento: {
+        Args: { evento: string; id_da_solicitacao: string }
+        Returns: string[]
+      }
+      calcular_destinatarios_dos_cds: {
+        Args: { id_da_solicitacao: string }
+        Returns: string[]
+      }
       calcular_dominio_e_permitido: {
         Args: { email: string }
         Returns: boolean
@@ -1447,6 +1488,10 @@ export type Database = {
         Args: { codigo: string; mensagem: string }
         Returns: undefined
       }
+      ligar_notificacao: {
+        Args: { esta_ativo: boolean; evento: string }
+        Returns: undefined
+      }
       listar_dominios_permitidos: {
         Args: Record<PropertyKey, never>
         Returns: string[]
@@ -1597,6 +1642,14 @@ export type Database = {
         Args: { id_da_solicitacao: string; itens: Json }
         Returns: Json
       }
+      salvar_notificacao_do_cd: {
+        Args: {
+          cd_codigo: string
+          emails_como_destino: string[]
+          emails_como_origem: string[]
+        }
+        Returns: undefined
+      }
       salvar_produto: {
         Args: { e_novo: boolean; produto: Json }
         Returns: number
@@ -1627,6 +1680,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      validar_cd_existe: { Args: { codigo: string }; Returns: undefined }
       validar_email_pode_ser_reenviado: {
         Args: { id_do_email: string }
         Returns: undefined
