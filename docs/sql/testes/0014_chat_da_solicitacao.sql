@@ -9,6 +9,20 @@
 
 begin;
 
+-- 0015: rota sem cadastro = linha recusada. Habilita todas as rotas entre os CDs
+-- que existem agora (o rollback desfaz). Sem a 0015 aplicada, não faz nada.
+do $$
+begin
+  if to_regclass('public.rota') is not null then
+    insert into public.rota (origem_cd, destino_cd, esta_habilitada, sla_em_dias_uteis)
+    select origem.codigo, destino.codigo, true, 2
+    from public.cd origem cross join public.cd destino
+    where origem.codigo <> destino.codigo
+    on conflict (origem_cd, destino_cd) do update
+    set esta_habilitada = true, sla_em_dias_uteis = coalesce(public.rota.sla_em_dias_uteis, 2);
+  end if;
+end $$;
+
 -- ---------------------------------------------------------------- utilitários
 
 create function pg_temp.esperar_erro(comando text, codigo_esperado text)
@@ -138,6 +152,20 @@ select pg_temp.guardar('operacao', pg_temp.criar_conta('operacao.t14@4bio.com.br
 select pg_temp.guardar('admin', pg_temp.criar_conta('admin.t14@4bio.com.br', 'Admin T14', 'admin')::text);
 
 insert into public.cd (codigo, nome, uf) values ('T14A', 'CD TESTE A', 'SP'), ('T14B', 'CD TESTE B', 'SP');
+
+-- 0015: rota sem cadastro = linha recusada. Habilita todas as rotas entre os CDs
+-- que existem agora (o rollback desfaz). Sem a 0015 aplicada, não faz nada.
+do $$
+begin
+  if to_regclass('public.rota') is not null then
+    insert into public.rota (origem_cd, destino_cd, esta_habilitada, sla_em_dias_uteis)
+    select origem.codigo, destino.codigo, true, 2
+    from public.cd origem cross join public.cd destino
+    where origem.codigo <> destino.codigo
+    on conflict (origem_cd, destino_cd) do update
+    set esta_habilitada = true, sla_em_dias_uteis = coalesce(public.rota.sla_em_dias_uteis, 2);
+  end if;
+end $$;
 insert into public.produto (codigo, descricao, situacao_do_produto, cmv, laboratorio, tipo_de_conservacao) values
   (999999141, 'PRODUTO T14', 'ATIVO', 10, 'FORNECEDOR T14', 'AMBIENTE');
 

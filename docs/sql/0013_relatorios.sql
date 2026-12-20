@@ -135,7 +135,9 @@ select
   solicitacao.status as solicitacao_status,
   solicitacao.enviada_em as solicitacao_enviada_em,
   usuario.nome as solicitante_nome,
-  item.linha,
+  -- numero_da_linha (e não linha): os apelidos "linha" das funções abaixo são o
+  -- registro inteiro, e uma coluna com o mesmo nome tomaria o lugar dele.
+  item.linha as numero_da_linha,
   item.produto_codigo,
   produto.descricao as produto_descricao,
   produto.laboratorio as produto_laboratorio,
@@ -190,7 +192,7 @@ as $$
     'solicitacao_titulo', linha.solicitacao_titulo,
     'solicitacao_status', linha.solicitacao_status,
     'solicitante_nome', linha.solicitante_nome,
-    'linha', linha.linha,
+    'linha', linha.numero_da_linha,
     'produto_codigo', linha.produto_codigo,
     'produto_descricao', linha.produto_descricao,
     'produto_laboratorio', linha.produto_laboratorio,
@@ -220,7 +222,7 @@ set search_path = ''
 as $$
   select coalesce(jsonb_agg(
     public.calcular_json_da_linha_do_relatorio(linha)
-    order by linha.solicitacao_enviada_em, linha.solicitacao_numero, linha.linha
+    order by linha.solicitacao_enviada_em, linha.solicitacao_numero, linha.numero_da_linha
   ), '[]')
   from unnest(linhas) linha;
 $$;

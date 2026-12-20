@@ -9,6 +9,20 @@
 
 begin;
 
+-- 0015: rota sem cadastro = linha recusada. Habilita todas as rotas entre os CDs
+-- que existem agora (o rollback desfaz). Sem a 0015 aplicada, não faz nada.
+do $$
+begin
+  if to_regclass('public.rota') is not null then
+    insert into public.rota (origem_cd, destino_cd, esta_habilitada, sla_em_dias_uteis)
+    select origem.codigo, destino.codigo, true, 2
+    from public.cd origem cross join public.cd destino
+    where origem.codigo <> destino.codigo
+    on conflict (origem_cd, destino_cd) do update
+    set esta_habilitada = true, sla_em_dias_uteis = coalesce(public.rota.sla_em_dias_uteis, 2);
+  end if;
+end $$;
+
 -- ---------------------------------------------------------------- utilitários
 
 create function pg_temp.esperar_erro(comando text, codigo_esperado text)
