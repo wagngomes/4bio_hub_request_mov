@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 import { IlustracaoDoPortal } from "./ilustracoes-do-portal";
 
 /**
- * Primeira tela: um card quadrado por área; os que o perfil não abre ficam bloqueados.
- * Do md para cima a página tem a altura da tela (3 × 2, sem rolagem): cada célula é
- * um container de tamanho, e o card mede 100cqmin (o menor lado da célula).
+ * Primeira tela: um card por área; os que o perfil não abre ficam bloqueados.
+ * Do md para cima a página tem a altura da tela (3 × 2, sem rolagem) e cada card
+ * ocupa a célula inteira (retangular); no celular, 4:3 e com rolagem.
  */
 export function PaginaDoPortal() {
   const usuario = useUsuarioAtual();
@@ -33,7 +33,7 @@ export function PaginaDoPortal() {
 
       <ul className="grid min-h-0 flex-1 grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 md:grid-rows-2">
         {cards.map((card) => (
-          <li key={card.area} className="md:grid md:place-items-center md:[container-type:size]">
+          <li key={card.area} className="md:min-h-0">
             <CardDaArea card={card} />
           </li>
         ))}
@@ -45,7 +45,7 @@ export function PaginaDoPortal() {
 function ConteudoDoCard({ card }: { card: CardDoPortalComAcesso }) {
   return (
     <>
-      <div className="relative flex-1 overflow-hidden bg-gradient-to-br from-marca/15 via-marca/5 to-marca-destaque/15">
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-gradient-to-br from-marca/15 via-marca/5 to-marca-destaque/15">
         <div
           aria-hidden="true"
           className="fundo-pontilhado pointer-events-none absolute inset-0 opacity-60"
@@ -82,7 +82,7 @@ function ConteudoDoCard({ card }: { card: CardDoPortalComAcesso }) {
 }
 
 const CLASSE_DO_CARD =
-  "group flex aspect-square w-full flex-col overflow-hidden rounded-2xl border bg-card shadow-xs md:size-[100cqmin]";
+  "group flex aspect-[4/3] w-full flex-col overflow-hidden rounded-2xl border bg-card shadow-xs md:aspect-auto md:h-full";
 
 function CardDaArea({ card }: { card: CardDoPortalComAcesso }) {
   if (!card.estaLiberado) {

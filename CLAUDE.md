@@ -249,12 +249,12 @@ Também não editar: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
     A operação abre a página da solicitação, mas só acompanha e conversa: a tela trava as
     alterações para quem não é solicitante (`ajustarSolicitacaoAoPerfil`).
 33. **Portal (`/portal`):** primeira tela depois do login (e para onde volta quem abre o que
-    não é do perfil). Um card quadrado com ilustração (SVG com os tokens da marca) para cada
+    não é do perfil). Um card com ilustração (SVG com os tokens da marca) para cada
     área: Planejamento e Comercial levam ao Início (`/`), Operação, Relatórios, Administração
     e Dashboard às suas telas. Todos os cards aparecem; os que o perfil não abre ficam
     bloqueados (`dominio/portal.ts`). A sidebar tem o item "Portal" (Visão geral, todos os
-    perfis). Do md para cima os 6 cards cabem na tela sem rolagem (3 × 2, card = `100cqmin`
-    da célula).
+    perfis). Do md para cima os 6 cards cabem na tela sem rolagem (3 × 2, cada card
+    ocupa a célula, retangular).
 
 34. **Rotas entre CDs (0015):** tabela `rota` (origem, destino, `esta_habilitada`, SLA em dias
     úteis), cadastrada no Admin → "Rotas entre CDs" pela tela ou por CSV
